@@ -32,7 +32,7 @@ When creating, modifying, or auditing animations:
    - For Base UI dialog portal exit retention (`keepMounted`), see [Base UI Guidelines](./base-ui.md).
 
 4. **Accessibility & Reduced Motion**:
-   - Honor user motion preferences with `useReducedMotion()` from `motion/react` or `usePrefersReducedMotion()` from [`src/hooks/useMediaQuery.ts`](../../src/hooks/useMediaQuery.ts).
+   - Honor user motion preferences exclusively with `usePrefersReducedMotion()` from [`src/hooks/useMediaQuery.ts`](../../src/hooks/useMediaQuery.ts) (do not use `useReducedMotion()` from `motion/react`, which registers duplicate listeners and freezes the initial snapshot).
    - Provide non-vestibular 150ms opacity cross-fades via `REDUCED_MOTION_TRANSITION`.
    - Suppress child item stagger delays and spring bounce when reduced motion is active.
 
