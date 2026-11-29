@@ -10,7 +10,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
-import { cn } from "../../../utils/cn";
+import { cn } from "cn";
 import Ripple from "./Ripple";
 import {
   CAPSULE_HIGHLIGHT_RADIUS,

@@ -5,7 +5,7 @@ import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { useAppStore } from "../../store/useAppStore";
 import { navigateTo } from "../../hooks/useAppNavigation";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import type { FaqItem as FaqItemType } from "../../data/faqData";
 
 interface FaqItemProps {

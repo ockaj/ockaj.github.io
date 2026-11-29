@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { cn } from "../utils/cn";
+import { cn } from "cn";
 
 interface TooltipProps {
   content: string;

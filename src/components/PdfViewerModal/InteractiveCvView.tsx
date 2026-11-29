@@ -6,7 +6,7 @@ import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import { CV_DATA, type CvDataLanguageSection } from "../../data/cvData";
 import { useCvStore } from "../../store/useCvStore";
 

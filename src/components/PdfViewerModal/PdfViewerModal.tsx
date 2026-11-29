@@ -18,7 +18,7 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import {
   modalVariants,
   getBackdropTransition,

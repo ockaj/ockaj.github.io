@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import { EASE } from "../../utils/springConfig";
 import { BPMN_STEPS } from "./loadingData";
 

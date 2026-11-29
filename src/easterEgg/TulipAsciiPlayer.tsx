@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { TULIP_CONFIG, TULIP_B64, TULIP_CB64 } from "./tulipData";
 import { useResizeObserver } from "../hooks/useResizeObserver";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { cn } from "../utils/cn";
+import { cn } from "cn";
 
 interface TulipAsciiPlayerProps {
   className?: string;

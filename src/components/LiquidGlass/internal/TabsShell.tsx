@@ -8,7 +8,7 @@ import {
 } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { LayoutGroup } from "motion/react";
-import { cn } from "../../../utils/cn";
+import { cn } from "cn";
 import type { TabValue } from "./liquidGlassStore";
 import { getDefaultTabRadius } from "./liquidGlassUtils";
 import { DEFAULT_STYLE, type TabOrientation, type TabVariant } from "./types";
@@ -18,9 +18,10 @@ import {
   type TabsShellController,
 } from "./useTabsShell";
 
-export interface TabsShellProps<
-  T extends TabValue = TabValue,
-> extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "role"> {
+export interface TabsShellProps<T extends TabValue = TabValue> extends Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "onChange" | "role"
+> {
   children: ReactNode;
   value: T;
   onChange?: (value: T) => void;

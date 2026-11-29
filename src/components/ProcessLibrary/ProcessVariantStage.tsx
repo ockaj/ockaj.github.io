@@ -2,7 +2,7 @@ import { memo, useRef, useCallback } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Sparkles, Maximize2 } from "lucide-react";
 import { SPRING } from "../../utils/springConfig";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import {
   getProcessItem,
   type ProcessTopic,

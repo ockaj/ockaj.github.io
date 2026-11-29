@@ -32,7 +32,7 @@ import {
 } from "../hooks/useMediaQuery";
 import { useOverlay } from "../hooks/useAppNavigation";
 import { isVirtualClick } from "../utils/virtualClick";
-import { cn } from "../utils/cn";
+import { cn } from "cn";
 
 interface BaseDrawerProps {
   open?: boolean;

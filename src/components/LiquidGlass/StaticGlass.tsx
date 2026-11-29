@@ -1,5 +1,5 @@
 import { type ElementType, type Ref } from "react";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import { INNER_GLASS_STYLE } from "./internal/config";
 import { type StaticGlassPropsWithRef } from "./internal/types";
 import { InnerBorderOverlay } from "./internal/LiquidGlassOverlays";

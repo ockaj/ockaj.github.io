@@ -10,7 +10,7 @@ import {
 } from "react";
 import { clamp, motion, type MotionStyle } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { cn } from "../../../utils/cn";
+import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
 import { INNER_GLASS_STYLE } from "./config";
 import {
@@ -166,8 +166,8 @@ export function resolveGlassSurfaceProps({
   const borderActiveClasses = resolveBorderActiveClass(isHovered);
   const isDisabled = Boolean(
     domProps?.disabled ||
-      domProps?.["aria-disabled"] === true ||
-      domProps?.["aria-disabled"] === "true",
+    domProps?.["aria-disabled"] === true ||
+    domProps?.["aria-disabled"] === "true",
   );
   const isInteractive =
     !isDisabled && Boolean(as === "button" || href || onClick);

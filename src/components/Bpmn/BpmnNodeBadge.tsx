@@ -1,6 +1,6 @@
 import { memo } from "react";
 import Tooltip from "../Tooltip";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import "../../styles/bpmn-icons.css";
 
 type BpmnType =

@@ -8,7 +8,7 @@ import {
 } from "motion/react";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { PROCESS_TOPICS, type ProcessTopic } from "../../data/processItems";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { isBoneyardBuild } from "../../utils/boneyard";

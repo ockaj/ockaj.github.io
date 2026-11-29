@@ -11,7 +11,7 @@ import {
 import { InteractiveGlass } from "./LiquidGlass/Glass";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { isBoneyardBuild } from "../utils/boneyard";
-import { cn } from "../utils/cn";
+import { cn } from "cn";
 import { SPRING } from "../utils/springConfig";
 import {
   cardStaggerVariants,

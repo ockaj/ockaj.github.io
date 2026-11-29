@@ -7,7 +7,7 @@ import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import { useModal, navigateTo } from "../../hooks/useAppNavigation";
 import { useAppStore } from "../../store/useAppStore";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import { SPRING } from "../../utils/springConfig";
 import MobileMenu from "./MobileMenu";
 

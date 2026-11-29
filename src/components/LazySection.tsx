@@ -11,7 +11,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import { Skeleton, BoneSuspense } from "boneyard-js/react";
 import type { SnapshotConfig } from "boneyard-js";
-import { cn } from "../utils/cn";
+import { cn } from "cn";
 import { getSkeletonStyle } from "../utils/bonesHelper";
 import { isBoneyardBuild } from "../utils/boneyard";
 import { requestIdle, cancelIdle } from "../utils/idleCallback";

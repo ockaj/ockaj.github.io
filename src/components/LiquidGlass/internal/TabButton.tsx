@@ -21,7 +21,7 @@ import {
   type Transition,
 } from "motion/react";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
-import { cn } from "../../../utils/cn";
+import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
 import { useRipple } from "./useRipple";
 import {

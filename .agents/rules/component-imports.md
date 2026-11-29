@@ -71,5 +71,5 @@ Import Base UI components and utilities from direct subpath specifiers (`@base-u
 
 ## 6. Shared Utilities
 
-- **Class Composition**: Use `cn(...)` from [`src/utils/cn.ts`](../../src/utils/cn.ts) (`clsx` + `twMerge`) for conditional class composition.
+- **Class Composition**: Import `cn` directly from `"cn"` for conditional class composition and Tailwind conflict resolution.
 - **Browser API Seams** (`prefetchAsset`, `requestIdle`, `cancelIdle`, etc.): See Canonical Browser API Seams in [Architecture Guide](./architecture.md).

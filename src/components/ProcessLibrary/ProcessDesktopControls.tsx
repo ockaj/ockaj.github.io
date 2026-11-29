@@ -11,7 +11,7 @@ import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { ChevronDown } from "lucide-react";
 import { PROCESS_TOPICS } from "../../data/processItems";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 import {
   useProcessStore,
   selectActiveIndex,

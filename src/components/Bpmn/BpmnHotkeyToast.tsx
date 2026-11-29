@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnNodeBadge from "./BpmnNodeBadge";
-import { cn } from "../../utils/cn";
+import { cn } from "cn";
 
 export interface BpmnHotkeyToastProps {
   readonly toastManager: ToastManager;
