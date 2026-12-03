@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { BookOpen, MessageSquare } from "lucide-react";
+import { BookOpen, MessageSquare } from "../Icons";
 import type { Article } from "../../data/articles";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BaseDrawer from "../BaseDrawer";

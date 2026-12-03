@@ -5,7 +5,7 @@ import {
   useTransformContext,
   useTransformEffect,
 } from "react-zoom-pan-pinch";
-import { Plus, Minus, X } from "lucide-react";
+import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 
 interface LightboxControlsProps {

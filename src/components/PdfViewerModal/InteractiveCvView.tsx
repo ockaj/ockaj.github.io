@@ -1,5 +1,5 @@
 import { m, LayoutGroup } from "motion/react";
-import { Mail, Phone, MapPin, Languages } from "lucide-react";
+import { Mail, Phone, MapPin, Languages } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";

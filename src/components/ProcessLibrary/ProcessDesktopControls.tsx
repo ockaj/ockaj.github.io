@@ -2,7 +2,7 @@ import { useRef, useEffectEvent, useLayoutEffect, useState } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "../Icons";
 import { PROCESS_TOPICS } from "../../data/processItems";
 import { cn } from "cn";
 import {

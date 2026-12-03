@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { FileText } from "lucide-react";
+import { FileText } from "./Icons";
 import {
   m,
   usePageInView,

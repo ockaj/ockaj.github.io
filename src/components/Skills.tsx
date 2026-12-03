@@ -1,12 +1,5 @@
 import { m } from "motion/react";
-import {
-  BoxIcon,
-  Zap,
-  Database,
-  Briefcase,
-  Palette,
-  FileText,
-} from "lucide-react";
+import { BoxIcon, Zap, Database, Briefcase, Palette, FileText } from "./Icons";
 import { InteractiveGlass } from "./LiquidGlass/Glass";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";

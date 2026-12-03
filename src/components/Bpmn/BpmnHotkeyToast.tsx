@@ -1,5 +1,5 @@
 import { Toast, type ToastManager } from "@base-ui/react/toast";
-import { X } from "lucide-react";
+import { X } from "../Icons";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnNodeBadge from "./BpmnNodeBadge";

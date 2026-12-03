@@ -1,4 +1,4 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowUp } from "./Icons";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
 

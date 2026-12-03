@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { m } from "motion/react";
 import { Avatar } from "@base-ui/react/avatar";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {

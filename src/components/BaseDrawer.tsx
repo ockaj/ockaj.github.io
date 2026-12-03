@@ -15,7 +15,7 @@ import {
   DragControls,
   PanInfo,
 } from "motion/react";
-import { X } from "lucide-react";
+import { X } from "./Icons";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { SPRING } from "../utils/springConfig";
 import {

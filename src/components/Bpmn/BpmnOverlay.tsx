@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Toast } from "@base-ui/react/toast";
-import { X } from "lucide-react";
+import { X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnHotkeyToast from "./BpmnHotkeyToast";
 import BpmnDiagram from "./BpmnDiagram";

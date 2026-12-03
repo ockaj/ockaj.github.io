@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";

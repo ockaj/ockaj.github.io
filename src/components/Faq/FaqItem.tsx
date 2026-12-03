@@ -1,4 +1,4 @@
-import { ChevronDown, ArrowUpRight } from "lucide-react";
+import { ChevronDown, ArrowUpRight } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";

@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "./Icons";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { CONTACT_EMAIL } from "../constants/contact";

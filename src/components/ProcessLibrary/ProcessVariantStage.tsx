@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { m } from "motion/react";
-import { Sparkles, Maximize2 } from "lucide-react";
+import { Sparkles, Maximize2 } from "../Icons";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";

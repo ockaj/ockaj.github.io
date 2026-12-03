@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { Activity, FileText } from "lucide-react";
+import { Activity, FileText } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";

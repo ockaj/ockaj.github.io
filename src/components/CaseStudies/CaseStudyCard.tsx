@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import MetricCountUp from "./MetricCountUp";

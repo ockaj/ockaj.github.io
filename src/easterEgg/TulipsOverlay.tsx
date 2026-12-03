@@ -1,6 +1,6 @@
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { X } from "../components/Icons";
 import { useModal } from "../hooks/useAppNavigation";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { getBackdropTransition } from "../utils/motionVariants";

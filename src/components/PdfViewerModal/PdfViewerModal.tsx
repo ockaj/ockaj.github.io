@@ -8,7 +8,7 @@ import {
   FileText,
   Loader2,
   Sparkles,
-} from "lucide-react";
+} from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
