@@ -222,7 +222,6 @@ export function TabButton({
 }: Readonly<TabButtonProps>) {
   const { state, actions, meta } = useTabsContext();
   const {
-    variant,
     orientation,
     isMobileNav,
     isTouchDevice,
@@ -350,8 +349,8 @@ export function TabButton({
 
   const outerHighlightStyle = shouldRenderTabHighlight
     ? computeOuterHighlightStyle(
-        variant,
         effectiveRoundedClass,
+        dimensions.width,
         dimensions.height,
         willChange,
       )
@@ -426,7 +425,6 @@ export function TabButton({
           rippleY={rippleY}
           rippleScale={rippleScale}
           rippleOpacity={rippleOpacity}
-          variant={variant}
           onLayoutAnimationComplete={notifyLayoutComplete}
         />
       ) : null}

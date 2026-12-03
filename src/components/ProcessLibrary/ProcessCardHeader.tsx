@@ -55,16 +55,14 @@ function ProcessCardHeader({
               : `process-view-mode-pill-${topicId}`
           }
           variant="segmented"
-          roundedClass="rounded-xl"
           aria-label="Diagram view mode"
           className={cn(
-            "isolate inline-flex transform-gpu items-center rounded-xl p-1.25 shadow-inset-border backdrop-blur-md select-none",
+            "isolate inline-flex transform-gpu items-center rounded-xl p-1 shadow-inset-border backdrop-blur-md select-none",
             isMobile ? "bg-surface/80 shadow-md" : "bg-surface/90 shadow-lg",
           )}
         >
           <Tab
             value="source"
-            roundedClass="rounded-lg"
             className={cn(
               "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
               isMobile
@@ -77,7 +75,6 @@ function ProcessCardHeader({
           </Tab>
           <Tab
             value="optimized"
-            roundedClass="rounded-lg"
             className={cn(
               "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
               isMobile

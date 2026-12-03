@@ -53,7 +53,7 @@ Import named exports directly from `src/components/LiquidGlass/`.
    - Use `roundedClass` (e.g. `rounded-2xl`, `rounded-full`, `rounded-xl`, `rounded-lg`) to specify border curvature.
 4. **Tabs Variants**:
    - Use `variant="capsule"` (default) for floating stadium pill navigation bars and modals (`rounded-full`).
-   - Use `variant="segmented"` for segmented controls and card selectors. Follow concentric geometry ($R_{\text{inner}} = R_{\text{outer}} - \text{padding}$, e.g. outer `rounded-xl` with `p-1.25` padding and inner `rounded-lg`) with dynamic scale-compensated `borderRadius` on the highlight pill.
+   - Use `variant="segmented"` for segmented controls and card selectors. Follow concentric geometry ($R_{\text{inner}} = R_{\text{outer}} - \text{padding}$, e.g. outer `rounded-xl` with `p-1` padding and inner `rounded-lg`) with dynamic scale-compensated `borderRadius` on the highlight pill.
 5. **Border Geometry & Chromatic Dispersion**:
    - Use inset box shadows instead of external 1px border strokes across glass elements.
    - Glass surfaces employ dual-vertical (12 & 6 o'clock) specular rims: key light on top (`inset 0 1px ...`) and ground bounce reflection on bottom (`inset 0 -1px ...`).

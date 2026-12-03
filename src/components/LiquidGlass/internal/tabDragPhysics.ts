@@ -371,6 +371,36 @@ export function createVelocitySampler(): VelocitySampler {
   };
 }
 
+const LAYOUT_ROUNDING_TOLERANCE_PX = 0.6;
+
+/**
+ * Recovers the ancestor CSS transform scale (e.g. modal enter `scale: 0.95 -> 1`)
+ * by comparing a container's transformed bounding rect against its untransformed layout box.
+ * Returns `1` when within subpixel rounding tolerance so unscaled measurements keep full precision.
+ */
+export function resolveContainerTransformScale(
+  rectWidth: number,
+  rectHeight: number,
+  layoutWidth: number,
+  layoutHeight: number,
+): { scaleX: number; scaleY: number } {
+  const scaleX =
+    layoutWidth > 0 &&
+    Number.isFinite(rectWidth) &&
+    rectWidth > 0 &&
+    Math.abs(rectWidth - layoutWidth) > LAYOUT_ROUNDING_TOLERANCE_PX
+      ? rectWidth / layoutWidth
+      : 1;
+  const scaleY =
+    layoutHeight > 0 &&
+    Number.isFinite(rectHeight) &&
+    rectHeight > 0 &&
+    Math.abs(rectHeight - layoutHeight) > LAYOUT_ROUNDING_TOLERANCE_PX
+      ? rectHeight / layoutHeight
+      : 1;
+  return { scaleX, scaleY };
+}
+
 export function computeDragVelocityScaleY(
   velocity: number,
   tabCount: number,

@@ -1,8 +1,7 @@
 import { type CSSProperties } from "react";
 import { m, type MotionValue, type Transition } from "motion/react";
 import Ripple from "./Ripple";
-import { CAPSULE_HIGHLIGHT_RADIUS } from "./liquidGlassUtils";
-import type { TabVariant } from "./types";
+import { HIGHLIGHT_RADIUS, HIGHLIGHT_TARGET_RADIUS } from "./liquidGlassUtils";
 
 interface TabHighlightProps {
   layoutId: string;
@@ -19,12 +18,8 @@ interface TabHighlightProps {
   rippleY: MotionValue<number>;
   rippleScale: MotionValue<number>;
   rippleOpacity: MotionValue<number>;
-  variant: TabVariant;
   onLayoutAnimationComplete?: () => void;
 }
-
-const SEGMENTED_HIGHLIGHT_RADIUS =
-  "calc((var(--base-radius) + max(0px, var(--pill-h, 36px) * (var(--scale-y) - 1) / 2)) / var(--scale-x)) / calc((var(--base-radius) + max(0px, var(--pill-h, 36px) * (var(--scale-y) - 1) / 2)) / var(--scale-y))";
 
 export function TabHighlight({
   layoutId,
@@ -41,7 +36,6 @@ export function TabHighlight({
   rippleY,
   rippleScale,
   rippleOpacity,
-  variant,
   onLayoutAnimationComplete,
 }: Readonly<TabHighlightProps>) {
   return (
@@ -59,12 +53,10 @@ export function TabHighlight({
           {
             "--scale-x": scaleX,
             "--scale-y": scaleY,
+            "--target-radius": HIGHLIGHT_TARGET_RADIUS,
             scaleX,
             scaleY,
-            borderRadius:
-              variant === "segmented"
-                ? SEGMENTED_HIGHLIGHT_RADIUS
-                : CAPSULE_HIGHLIGHT_RADIUS,
+            borderRadius: HIGHLIGHT_RADIUS,
             transformOrigin: "center center",
             willChange: willChange ? "transform" : "auto",
             ...innerHighlightStyle,

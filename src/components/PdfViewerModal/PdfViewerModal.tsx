@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
-import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
   useIsMobile,
   usePrefersReducedMotion,
@@ -18,7 +18,6 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import { cn } from "cn";
 import {
   modalVariants,
   getBackdropTransition,
@@ -163,43 +162,35 @@ interface PdfModalTabsProps {
 function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
   return (
     <div className="hidden md:flex md:justify-self-center">
-      <Tabs
+      <DraggableTabs
         value={activeTab}
         onChange={onTabChange}
         layoutId="active-viewer-tab"
         aria-label="CV view format"
-        className="isolate flex transform-gpu items-center gap-0.5 overflow-hidden rounded-full border border-white/5 bg-white/3 p-1.5"
+        className="isolate flex transform-gpu items-center gap-0.5 rounded-full bg-white/3 p-1.5 shadow-inset-border"
       >
-        <Tab
+        <DraggableTab
           id="tab-pdf"
           value="pdf"
           aria-controls="tabpanel-pdf"
-          className={cn(
-            "relative z-10 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset",
-            activeTab === "pdf"
-              ? "text-text-primary"
-              : "text-muted hover:text-text-primary",
-          )}
+          className="relative z-10 rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+          activeClassName="text-text-primary"
         >
           <span>PDF Document</span>
-        </Tab>
-        <Tab
+        </DraggableTab>
+        <DraggableTab
           id="tab-interactive"
           value="interactive"
           aria-controls="tabpanel-interactive"
-          className={cn(
-            "relative z-10 rounded-full px-4 py-2 text-sm font-semibold transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset",
-            activeTab === "interactive"
-              ? "text-text-primary"
-              : "text-muted hover:text-text-primary",
-          )}
+          className="relative z-10 rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+          activeClassName="text-text-primary"
         >
           <span className="flex items-center gap-1">
             <Sparkles size={11} className="text-accent" />
             <span>Interactive CV</span>
           </span>
-        </Tab>
-      </Tabs>
+        </DraggableTab>
+      </DraggableTabs>
     </div>
   );
 }

@@ -13,7 +13,9 @@ import { SPRING } from "../../../utils/springConfig";
 import { cn } from "cn";
 import Ripple from "./Ripple";
 import {
-  CAPSULE_HIGHLIGHT_RADIUS,
+  HIGHLIGHT_RADIUS,
+  HIGHLIGHT_TARGET_RADIUS,
+  resolveBaseRadius,
   resolveContextHighlightClass,
 } from "./liquidGlassUtils";
 import type { TabOrientation } from "./types";
@@ -252,13 +254,17 @@ function DraggableTabHighlight({
   } as unknown as CSSProperties;
 
   const innerStyle = {
-    "--base-radius": "9999px",
-    "--pill-h": `${BASE_PILL_HEIGHT}px`,
+    "--base-radius": resolveBaseRadius(effectiveRoundedClass),
+    "--pill-w": `${dimensions.width}px`,
+    "--pill-h": `${dimensions.height}px`,
     "--scale-x": totalScaleX,
     "--scale-y": totalScaleY,
+    "--expand-x": scaleX,
+    "--expand-y": scaleY,
+    "--target-radius": HIGHLIGHT_TARGET_RADIUS,
     scaleX: totalScaleX,
     scaleY: totalScaleY,
-    borderRadius: CAPSULE_HIGHLIGHT_RADIUS,
+    borderRadius: HIGHLIGHT_RADIUS,
     transformOrigin: "center center",
     willChange: snapshot.willChange ? "transform" : "auto",
     ...contextHighlightStyle,

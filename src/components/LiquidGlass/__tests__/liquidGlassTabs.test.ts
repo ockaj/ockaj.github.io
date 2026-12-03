@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SPRING } from "../../../utils/springConfig";
-import { resolveContextHighlightClass } from "../internal/liquidGlassUtils";
+import {
+  HIGHLIGHT_RADIUS,
+  HIGHLIGHT_TARGET_RADIUS,
+  computeOuterHighlightStyle,
+  getDefaultTabRadius,
+  resolveBaseRadius,
+  resolveContextHighlightClass,
+} from "../internal/liquidGlassUtils";
 import {
   createTabsController,
   computeVelocityScales,
@@ -554,6 +561,82 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
       expect(resolveContextHighlightClass(undefined, false)).toBe("");
       expect(resolveContextHighlightClass("custom-accent", true)).toBe(
         "custom-accent",
+      );
+    });
+  });
+
+  describe("unified pill and squircle highlight corner geometry", () => {
+    it("resolves default radius classes per tab variant", () => {
+      expect(getDefaultTabRadius("capsule")).toBe("rounded-full");
+      expect(getDefaultTabRadius("segmented")).toBe("rounded-lg");
+    });
+
+    it("resolves Tailwind v4 radius tokens, full pills, none, and arbitrary lengths", () => {
+      expect(resolveBaseRadius("rounded-full")).toBe("9999px");
+      expect(resolveBaseRadius("rounded-none")).toBe("0px");
+      expect(resolveBaseRadius("rounded-xs")).toBe("var(--radius-xs)");
+      expect(resolveBaseRadius("rounded-sm")).toBe("var(--radius-sm)");
+      expect(resolveBaseRadius("rounded-md")).toBe("var(--radius-md)");
+      expect(resolveBaseRadius("rounded-lg")).toBe("var(--radius-lg)");
+      expect(resolveBaseRadius("rounded-xl")).toBe("var(--radius-xl)");
+      expect(resolveBaseRadius("rounded-2xl")).toBe("var(--radius-2xl)");
+      expect(resolveBaseRadius("rounded-3xl")).toBe("var(--radius-3xl)");
+      expect(resolveBaseRadius("rounded-4xl")).toBe("var(--radius-4xl)");
+      expect(resolveBaseRadius("rounded-[28px]")).toBe("28px");
+      expect(resolveBaseRadius("rounded-[0.625rem]")).toBe("0.625rem");
+    });
+
+    it("follows last-token cascade, ignores responsive variants, and falls back safely", () => {
+      expect(resolveBaseRadius("rounded-xl rounded-lg")).toBe(
+        "var(--radius-lg)",
+      );
+      expect(resolveBaseRadius("rounded-lg md:rounded-2xl")).toBe(
+        "var(--radius-lg)",
+      );
+      expect(resolveBaseRadius("")).toBe("var(--radius-lg)");
+      expect(resolveBaseRadius("   ")).toBe("var(--radius-lg)");
+      expect(resolveBaseRadius("custom-pill-class")).toBe("var(--radius-lg)");
+    });
+
+    it("computes outer highlight CSS variables with safe dimension fallbacks", () => {
+      expect(computeOuterHighlightStyle("rounded-full", 140, 42, true)).toEqual(
+        {
+          "--base-radius": "9999px",
+          "--pill-w": "140px",
+          "--pill-h": "42px",
+          willChange: "transform",
+        },
+      );
+
+      expect(computeOuterHighlightStyle("rounded-2xl", 360, 80, false)).toEqual(
+        {
+          "--base-radius": "var(--radius-2xl)",
+          "--pill-w": "360px",
+          "--pill-h": "80px",
+          willChange: "auto",
+        },
+      );
+
+      expect(computeOuterHighlightStyle("rounded-lg", 0, NaN, false)).toEqual({
+        "--base-radius": "var(--radius-lg)",
+        "--pill-w": "120px",
+        "--pill-h": "36px",
+        willChange: "auto",
+      });
+    });
+
+    it("defines a single unified target-radius and inverse-scale border-radius formula", () => {
+      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--base-radius)");
+      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--pill-w");
+      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--pill-h");
+      expect(HIGHLIGHT_TARGET_RADIUS).toContain(
+        "var(--expand-x, var(--scale-x))",
+      );
+      expect(HIGHLIGHT_TARGET_RADIUS).toContain(
+        "var(--expand-y, var(--scale-y))",
+      );
+      expect(HIGHLIGHT_RADIUS).toBe(
+        "calc(var(--target-radius) / var(--scale-x)) / calc(var(--target-radius) / var(--scale-y))",
       );
     });
   });

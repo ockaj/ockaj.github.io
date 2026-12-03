@@ -20,8 +20,11 @@ import {
   type TabVariant,
 } from "./types";
 
-export const CAPSULE_HIGHLIGHT_RADIUS =
-  "calc((var(--base-radius) * var(--scale-y)) / var(--scale-x)) / var(--base-radius)";
+export const HIGHLIGHT_TARGET_RADIUS =
+  "calc(var(--base-radius) + max(0px, min(var(--pill-w, 120px) * (var(--expand-x, var(--scale-x)) - 1), var(--pill-h, 36px) * (var(--expand-y, var(--scale-y)) - 1)) / 2))";
+
+export const HIGHLIGHT_RADIUS =
+  "calc(var(--target-radius) / var(--scale-x)) / calc(var(--target-radius) / var(--scale-y))";
 
 export const TAP_PRESS_TRANSITION = {
   scaleX: SPRING.glassTouchPress,
@@ -303,43 +306,50 @@ export function getDefaultTabRadius(variant: TabVariant): string {
   return variant === "segmented" ? "rounded-lg" : "rounded-full";
 }
 
-const RADIUS_BY_CLASS = [
-  ["rounded-xl", "12px"],
-  ["rounded-lg", "8px"],
-  ["rounded-md", "6px"],
-  ["rounded-sm", "4px"],
-] as const;
+const RADIUS_TOKEN_MAP: ReadonlyMap<string, string> = new Map([
+  ["rounded-none", "0px"],
+  ["rounded-xs", "var(--radius-xs)"],
+  ["rounded-sm", "var(--radius-sm)"],
+  ["rounded-md", "var(--radius-md)"],
+  ["rounded-lg", "var(--radius-lg)"],
+  ["rounded-xl", "var(--radius-xl)"],
+  ["rounded-2xl", "var(--radius-2xl)"],
+  ["rounded-3xl", "var(--radius-3xl)"],
+  ["rounded-4xl", "var(--radius-4xl)"],
+  ["rounded-full", "9999px"],
+]);
 
-function resolveBaseRadius(
-  variant: TabVariant,
-  roundedClass: string,
-  height: number,
-): string {
-  if (variant === "capsule" || roundedClass.includes("rounded-full")) {
-    return "9999px";
+const ARBITRARY_RADIUS_REGEX = /^rounded-\[([^\]]+)\]$/;
+
+export function resolveBaseRadius(roundedClass: string): string {
+  let resolved: string | undefined;
+  for (const token of roundedClass.trim().split(/\s+/)) {
+    if (!token || token.includes(":")) continue;
+    const mapped = RADIUS_TOKEN_MAP.get(token);
+    if (mapped !== undefined) {
+      resolved = mapped;
+      continue;
+    }
+    const arbitrary = ARBITRARY_RADIUS_REGEX.exec(token);
+    if (arbitrary?.[1]) {
+      resolved = arbitrary[1];
+    }
   }
-  if (roundedClass.includes("rounded-2xl")) {
-    return `${Math.min(height / 2, 16)}px`;
-  }
-  if (roundedClass.includes("rounded-3xl")) {
-    return `${Math.min(height / 2, 24)}px`;
-  }
-  for (const [cls, radius] of RADIUS_BY_CLASS) {
-    if (roundedClass.includes(cls)) return radius;
-  }
-  return "8px";
+  return resolved ?? "var(--radius-lg)";
 }
 
 export function computeOuterHighlightStyle(
-  variant: TabVariant,
   roundedClass: string,
+  width: number,
   height: number,
   willChange: boolean,
 ): CSSProperties {
-  const baseRadius = resolveBaseRadius(variant, roundedClass, height);
+  const safeWidth = Number.isFinite(width) && width > 0 ? width : 120;
+  const safeHeight = Number.isFinite(height) && height > 0 ? height : 36;
   return {
-    "--base-radius": baseRadius,
-    "--pill-h": `${height}px`,
+    "--base-radius": resolveBaseRadius(roundedClass),
+    "--pill-w": `${safeWidth}px`,
+    "--pill-h": `${safeHeight}px`,
     willChange: willChange ? "transform" : "auto",
   } as CSSProperties;
 }

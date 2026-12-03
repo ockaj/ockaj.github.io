@@ -535,13 +535,11 @@ export function InteractiveCvView({
                 onChange={handleLangChange}
                 layoutId="cv-language-pill"
                 variant="segmented"
-                roundedClass="rounded-xl"
                 aria-label="CV language"
-                className="isolate inline-flex transform-gpu items-center rounded-xl bg-surface/80 p-1.25 shadow-inset-border backdrop-blur-md select-none"
+                className="isolate inline-flex transform-gpu items-center rounded-xl bg-surface/80 p-1 shadow-inset-border backdrop-blur-md select-none"
               >
                 <Tab
                   value="en"
-                  roundedClass="rounded-lg"
                   className="relative flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   activeClassName="font-semibold text-text-primary"
                 >
@@ -550,7 +548,6 @@ export function InteractiveCvView({
                 </Tab>
                 <Tab
                   value="sk"
-                  roundedClass="rounded-lg"
                   className="relative flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   activeClassName="font-semibold text-text-primary"
                 >

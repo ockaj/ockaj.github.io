@@ -31,6 +31,7 @@ import {
   createVelocitySampler,
   interpolateTabField,
   projectMomentum,
+  resolveContainerTransformScale,
   resolveNearestTab,
   resolveReleaseRecoilVelocity,
 } from "./tabDragPhysics";
@@ -403,19 +404,29 @@ export function useDraggableTabs({
     const containerRect = containerEl.getBoundingClientRect();
     if (containerRect.width <= 0 || containerRect.height <= 0) return;
 
+    const { scaleX: containerScaleX, scaleY: containerScaleY } =
+      resolveContainerTransformScale(
+        containerRect.width,
+        containerRect.height,
+        containerEl.offsetWidth,
+        containerEl.offsetHeight,
+      );
+
     const nextTabs: TabGeometry[] = [];
     for (const [val, el] of getTabElements().entries()) {
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
-      const left = rect.left - containerRect.left;
-      const top = rect.top - containerRect.top;
+      const left = (rect.left - containerRect.left) / containerScaleX;
+      const top = (rect.top - containerRect.top) / containerScaleY;
+      const width = rect.width / containerScaleX;
+      const height = rect.height / containerScaleY;
       nextTabs.push({
         value: val,
         left,
         top,
-        width: rect.width,
-        height: rect.height,
-        centerX: left + rect.width / 2,
+        width,
+        height,
+        centerX: left + width / 2,
       });
     }
     nextTabs.sort((a, b) => a.centerX - b.centerX);

@@ -3,6 +3,7 @@ import { SPRING } from "../../../utils/springConfig";
 import {
   BASE_PILL_WIDTH,
   computeBoundarySquish,
+  resolveContainerTransformScale,
   resolveReleaseRecoilVelocity,
   MAX_BOUNDARY_SQUISH_SCALE_X,
 } from "../internal/tabDragPhysics";
@@ -205,6 +206,41 @@ describe("tabDragPhysics boundary collision squish & recoil oscillator", () => {
       expect(resolveReleaseRecoilVelocity(0, -10000)).toBe(-4000);
       expect(resolveReleaseRecoilVelocity(NaN, 200)).toBe(200);
       expect(resolveReleaseRecoilVelocity(0, NaN)).toBe(0);
+    });
+  });
+
+  describe("resolveContainerTransformScale", () => {
+    it("recovers ancestor scale during modal enter animation (e.g. 0.95)", () => {
+      const { scaleX, scaleY } = resolveContainerTransformScale(
+        279 * 0.95,
+        48 * 0.95,
+        279,
+        48,
+      );
+      expect(scaleX).toBeCloseTo(0.95, 4);
+      expect(scaleY).toBeCloseTo(0.95, 4);
+    });
+
+    it("returns 1 within subpixel rounding tolerance for unscaled containers", () => {
+      expect(resolveContainerTransformScale(279.33, 48.0, 279, 48)).toEqual({
+        scaleX: 1,
+        scaleY: 1,
+      });
+    });
+
+    it("falls back safely to 1 on zero or invalid dimensions", () => {
+      expect(resolveContainerTransformScale(0, 0, 279, 48)).toEqual({
+        scaleX: 1,
+        scaleY: 1,
+      });
+      expect(resolveContainerTransformScale(NaN, Infinity, 279, 48)).toEqual({
+        scaleX: 1,
+        scaleY: 1,
+      });
+      expect(resolveContainerTransformScale(265, 45, 0, 0)).toEqual({
+        scaleX: 1,
+        scaleY: 1,
+      });
     });
   });
 });
