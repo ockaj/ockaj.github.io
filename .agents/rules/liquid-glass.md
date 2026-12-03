@@ -47,10 +47,12 @@ Import named exports directly from `src/components/LiquidGlass/`.
      `import { InteractiveGlass } from "../LiquidGlass/Glass";`
      `import { LiquidGlassButton } from "../LiquidGlass/Button";`
    - Avoid namespace-style access (`LiquidGlass.Button`).
-3. **Props Allocation**:
+3. **Props Allocation & Surface Variants**:
    - Reserve physics props (`springScale`, `magnetic`, `magneticStrength`) for `InteractiveGlass` and `LiquidGlassButton`.
    - On `InteractiveGlass`, use the `as` prop (`"div"`, `"button"`, `"a"`, `"article"`, `"span"`) to ensure semantic HTML; on `StaticGlass`, use `"div"` or `"span"`.
    - Use `roundedClass` (e.g. `rounded-2xl`, `rounded-full`, `rounded-xl`, `rounded-lg`) to specify border curvature.
+   - On `InteractiveGlass` and `StaticGlass` (glass cards/surfaces), use `variant?: "regular" | "clear"` (omitted = default obsidian glass, `"regular"` = heavily frosted 16px blur, `"clear"` = ultra-clear 0.5px blur for media backdrops) and optional `tint?: string` (tints the glass surface via `color-mix`).
+   - On `LiquidGlassButton`, use `variant?: "glass" | "tinted" | "filled"` (default `"glass"`) and optional `tint?: string` (defaults to `hsl(var(--accent))` on `"tinted"`/`"filled"`; on `"glass"`, tints the label color while keeping clear glass).
 4. **Tabs Variants**:
    - Use `variant="capsule"` (default) for floating stadium pill navigation bars and modals (`rounded-full`).
    - Use `variant="segmented"` for segmented controls and card selectors. Follow concentric geometry ($R_{\text{inner}} = R_{\text{outer}} - \text{padding}$, e.g. outer `rounded-xl` with `p-1` padding and inner `rounded-lg`) with dynamic scale-compensated `borderRadius` on the highlight pill.
@@ -65,7 +67,7 @@ Import named exports directly from `src/components/LiquidGlass/`.
    - Use `useTransform` with MotionValue inputs to interpolate reactive inset specular box shadows directly without React component re-renders or compiler bailouts.
    - Pointer tracking updates MotionValues directly without dispatching React component state on pointer move.
    - Clamped sheen coordinates (`normX` and `normY` clamp to $\pm 0.65$ on hold/drag with $0.75\text{px}$ multiplier via `computeReactiveSheenBoxShadow`) prevent rim mask blowout.
-   - Resting scale remains 1.0x. Scale expansion triggers strictly on pointer hold or touch drag via `computeGlisseBaseScale` and `computeAnisotropicStretch`.
+   - Resting scale remains 1.0x. Scale expansion triggers strictly on pointer hold or touch drag via `computeGlassBaseScale` and `computeAnisotropicStretch`.
    - Dual-stage physical springs (`glassPress`/`glassRelease` for mouse, `glassTouchPress`/`glassTouchRelease` for touch) deliver tactile physical feedback.
    - The specular highlight renders as a reactive inset bevel (`.liquid-glass-specular-bevel`) that shifts toward the cursor angle without any mask-composite exclude stencil cuts, rubber gaskets, or interior surface blobs.
    - Glass containers declare `isolation: isolate` (via Tailwind `isolate`) to bound visual blending to the element.

@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { LiquidGlassDomProps } from "../internal/types";
 import {
   resolveGlassSurfaceProps,
+  resolveGlassVariantPresentation,
   TAP_PRESS_TRANSITION,
   TAP_RELEASE_TRANSITION,
-  computeGlisseBaseScale,
+  computeGlassBaseScale,
   computeReactiveSheenBoxShadow,
 } from "../internal/liquidGlassUtils";
 import {
@@ -331,6 +332,91 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
       expect(articleSurface.tagProps.role).toBeUndefined();
       expect(articleSurface.tagProps.tabIndex).toBeUndefined();
     });
+
+    it("resolves glass surface variants (regular, clear, tinted) and default glass", () => {
+      const defaultGlass = resolveGlassVariantPresentation(
+        undefined,
+        undefined,
+      );
+      expect(defaultGlass.surfaceClasses).toContain("bg-surface/35");
+      expect(defaultGlass.dataVariant).toBeUndefined();
+      expect(defaultGlass.dataTint).toBeUndefined();
+      expect(defaultGlass.tintStyle).toBeUndefined();
+
+      const regularGlass = resolveGlassVariantPresentation(
+        "regular",
+        undefined,
+      );
+      expect(regularGlass.surfaceClasses).toContain("liquid-glass-regular");
+      expect(regularGlass.surfaceClasses).not.toContain(
+        "liquid-glass-surface-tinted",
+      );
+      expect(regularGlass.dataVariant).toBe("regular");
+
+      const clearTinted = resolveGlassVariantPresentation("clear", "#0088ff");
+      expect(clearTinted.surfaceClasses).toContain("liquid-glass-clear");
+      expect(clearTinted.surfaceClasses).toContain(
+        "liquid-glass-surface-tinted",
+      );
+      expect(clearTinted.dataVariant).toBe("clear");
+      expect(clearTinted.dataTint).toBe("");
+      expect(clearTinted.tintStyle).toEqual({ "--glass-tint": "#0088ff" });
+
+      const defaultTinted = resolveGlassVariantPresentation(
+        undefined,
+        "#ff375f",
+      );
+      expect(defaultTinted.surfaceClasses).toContain(
+        "liquid-glass-surface-tinted",
+      );
+      expect(defaultTinted.surfaceClasses).not.toContain("bg-surface/35");
+      expect(defaultTinted.dataTint).toBe("");
+    });
+
+    it("resolves button variants (glass, tinted, filled) and forwards tint CSS variable", () => {
+      const glassButton = resolveGlassSurfaceProps({
+        as: "button",
+        variant: "glass",
+        tint: "#9b9cf2",
+      });
+      expect(glassButton.tagProps.className).toContain("bg-surface/35");
+      expect(glassButton.tagProps.className).toContain(
+        "liquid-glass-btn-glass",
+      );
+      expect(glassButton.tagProps["data-glass-variant"]).toBeUndefined();
+      expect(glassButton.tagProps["data-glass-tint"]).toBe("");
+      expect(glassButton.tagProps.style).toMatchObject({
+        "--glass-tint": "#9b9cf2",
+      });
+
+      const tintedButton = resolveGlassSurfaceProps({
+        as: "button",
+        variant: "tinted",
+      });
+      expect(tintedButton.tagProps.className).toContain(
+        "liquid-glass-btn-tinted",
+      );
+      expect(tintedButton.tagProps.className).toContain("text-text-primary");
+      expect(tintedButton.tagProps["data-glass-variant"]).toBe("tinted");
+      expect(tintedButton.tagProps["data-glass-tint"]).toBeUndefined();
+
+      const filledButton = resolveGlassSurfaceProps({
+        as: "button",
+        variant: "filled",
+        tint: "#ff9500",
+        className: "text-white",
+      });
+      expect(filledButton.tagProps.className).toContain(
+        "liquid-glass-btn-filled",
+      );
+      expect(filledButton.tagProps.className).toContain("text-white");
+      expect(filledButton.tagProps.className).not.toContain("text-bg");
+      expect(filledButton.tagProps["data-glass-variant"]).toBe("filled");
+      expect(filledButton.tagProps["data-glass-tint"]).toBe("");
+      expect(filledButton.tagProps.style).toMatchObject({
+        "--glass-tint": "#ff9500",
+      });
+    });
   });
 
   describe("computeAnisotropicStretch", () => {
@@ -343,7 +429,7 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
       expect(result.scaleY).toBe(1);
     });
 
-    it("returns isotropic bloom base when there is no movement and grow > 0 (Glisse formula)", () => {
+    it("returns isotropic bloom base when there is no movement and grow > 0", () => {
       const pointerGrow = glassFeel.pointer.grow;
       const pointerResult = computeAnisotropicStretch(
         0,
@@ -429,12 +515,12 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
     });
   });
 
-  describe("computeGlisseBaseScale, INNER_GLASS_STYLE, and computeReactiveSheenBoxShadow", () => {
+  describe("computeGlassBaseScale, INNER_GLASS_STYLE, and computeReactiveSheenBoxShadow", () => {
     it("computes uniform scale and falls back safely for NaN/zero dimensions", () => {
-      expect(computeGlisseBaseScale(140, 44, 6)).toBeCloseTo(1 + 6 / 140, 5);
-      expect(computeGlisseBaseScale(0, 0, 6)).toBeCloseTo(1 + 6 / 20, 5);
-      expect(computeGlisseBaseScale(NaN, NaN, 6)).toBeCloseTo(1 + 6 / 20, 5);
-      expect(computeGlisseBaseScale(100, 40, NaN)).toBe(1);
+      expect(computeGlassBaseScale(140, 44, 6)).toBeCloseTo(1 + 6 / 140, 5);
+      expect(computeGlassBaseScale(0, 0, 6)).toBeCloseTo(1 + 6 / 20, 5);
+      expect(computeGlassBaseScale(NaN, NaN, 6)).toBeCloseTo(1 + 6 / 20, 5);
+      expect(computeGlassBaseScale(100, 40, NaN)).toBe(1);
     });
 
     it("provides a hoisted flat inner glass boxShadow with chromatic dispersion", () => {

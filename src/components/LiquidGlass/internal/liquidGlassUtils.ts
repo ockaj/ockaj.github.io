@@ -14,6 +14,7 @@ import { SPRING } from "../../../utils/springConfig";
 import { INNER_GLASS_STYLE } from "./config";
 import {
   DEFAULT_STYLE,
+  type InternalGlassVariant,
   type LiquidGlassTagProps,
   type LiquidGlassAnimationProps,
   type LiquidGlassDomProps,
@@ -81,10 +82,87 @@ interface GlassSurfaceOptions {
   className?: string;
   innerClassName?: string;
   roundedClass?: string;
+  variant?: InternalGlassVariant;
+  tint?: string;
   isHovered?: boolean;
   tagStyle?: CSSProperties | MotionStyle;
   animationProps?: LiquidGlassAnimationProps;
   domProps?: LiquidGlassDomProps;
+}
+
+export interface GlassVariantPresentation {
+  surfaceClasses: string;
+  tintStyle: CSSProperties | undefined;
+  dataVariant: InternalGlassVariant | undefined;
+  dataTint: "" | undefined;
+}
+
+export function resolveGlassVariantPresentation(
+  variant: InternalGlassVariant | undefined,
+  tint: string | undefined,
+): GlassVariantPresentation {
+  const hasTint = Boolean(tint && tint.trim().length > 0);
+  const tintStyle = hasTint
+    ? ({ "--glass-tint": tint } as CSSProperties)
+    : undefined;
+  const dataTint = hasTint ? "" : undefined;
+
+  switch (variant) {
+    case "filled":
+      return {
+        surfaceClasses: "liquid-glass-btn-filled text-bg",
+        tintStyle,
+        dataVariant: "filled",
+        dataTint,
+      };
+    case "tinted":
+      return {
+        surfaceClasses:
+          "liquid-glass-btn-tinted backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+        tintStyle,
+        dataVariant: "tinted",
+        dataTint,
+      };
+    case "glass":
+      return {
+        surfaceClasses: cn(
+          "bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+          hasTint && "liquid-glass-btn-glass",
+        ),
+        tintStyle,
+        dataVariant: undefined,
+        dataTint,
+      };
+    case "regular":
+      return {
+        surfaceClasses: cn(
+          "liquid-glass-regular text-text-primary",
+          hasTint && "liquid-glass-surface-tinted",
+        ),
+        tintStyle,
+        dataVariant: "regular",
+        dataTint,
+      };
+    case "clear":
+      return {
+        surfaceClasses: cn(
+          "liquid-glass-clear text-text-primary",
+          hasTint && "liquid-glass-surface-tinted",
+        ),
+        tintStyle,
+        dataVariant: "clear",
+        dataTint,
+      };
+    default:
+      return {
+        surfaceClasses: hasTint
+          ? "liquid-glass-surface-tinted backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary"
+          : "bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+        tintStyle,
+        dataVariant: undefined,
+        dataTint,
+      };
+  }
 }
 
 interface ResolvedGlassSurface {
@@ -157,12 +235,16 @@ export function resolveGlassSurfaceProps({
   className = "",
   innerClassName = "",
   roundedClass = "rounded-full",
+  variant,
+  tint,
   isHovered = false,
   tagStyle = DEFAULT_STYLE,
   animationProps,
   domProps,
 }: GlassSurfaceOptions): ResolvedGlassSurface {
   const borderActiveClasses = resolveBorderActiveClass(isHovered);
+  const { surfaceClasses, tintStyle, dataVariant, dataTint } =
+    resolveGlassVariantPresentation(variant, tint);
   const isDisabled = Boolean(
     domProps?.disabled ||
     domProps?.["aria-disabled"] === true ||
@@ -175,7 +257,8 @@ export function resolveGlassSurfaceProps({
     : "cursor-default";
 
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    "group relative isolate inline-flex items-center justify-center select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,
     className,
@@ -190,10 +273,14 @@ export function resolveGlassSurfaceProps({
     innerClassName,
   );
 
+  const resolvedStyle = tintStyle ? { ...tintStyle, ...tagStyle } : tagStyle;
+
   const baseSurfaceProps: LiquidGlassTagProps = {
     className: baseClasses,
-    style: tagStyle,
+    style: resolvedStyle,
     "aria-label": ariaLabel,
+    "data-glass-variant": dataVariant,
+    "data-glass-tint": dataTint,
     draggable: false,
   };
 
@@ -251,7 +338,7 @@ export function getEntryDimensions(entry: ResizeObserverEntry): {
   return { width, height };
 }
 
-export function computeGlisseBaseScale(
+export function computeGlassBaseScale(
   width: number,
   height: number,
   grow: number,

@@ -669,6 +669,88 @@ p {
   mask-image: var(--mask-vertical-rim);
 }
 
+/* Glass card / surface variants (regular, clear, tinted) */
+.liquid-glass-regular {
+  background-color: hsl(var(--surface) / 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+
+.liquid-glass-clear {
+  background-color: hsl(0 0% 100% / 0.12);
+  -webkit-backdrop-filter: blur(0.5px) saturate(1.5);
+  backdrop-filter: blur(0.5px) saturate(1.5);
+}
+
+.liquid-glass-surface-tinted {
+  background-color: color-mix(in srgb, var(--glass-tint) 86%, transparent);
+}
+
+.liquid-glass-clear.liquid-glass-surface-tinted {
+  background-color: color-mix(in srgb, var(--glass-tint) 70%, transparent);
+}
+
+/* Button variants (glass + tint label, tinted translucent glass, filled solid) */
+.liquid-glass-btn-glass[data-glass-tint] {
+  color: var(--glass-tint);
+}
+
+.liquid-glass-btn-tinted {
+  --glass-fill: var(--glass-tint, hsl(var(--accent)));
+  background-color: color-mix(
+    in srgb,
+    var(--glass-fill) 26%,
+    hsl(var(--surface) / 0.45)
+  );
+  transition: background-color 200ms ease;
+}
+
+.liquid-glass-btn-tinted:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(
+    in srgb,
+    var(--glass-fill) 20%,
+    hsl(var(--surface) / 0.55)
+  );
+  transition-duration: 0s;
+}
+
+.liquid-glass-btn-filled {
+  --glass-fill: var(--glass-tint, hsl(var(--accent)));
+  background-color: var(--glass-fill);
+  transition: background-color 200ms ease;
+}
+
+.liquid-glass-btn-filled:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--glass-fill) 85%, hsl(0 0% 0%));
+  transition-duration: 0s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .liquid-glass-btn-tinted:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: color-mix(
+      in srgb,
+      var(--glass-fill) 34%,
+      hsl(var(--surface) / 0.45)
+    );
+  }
+
+  .liquid-glass-btn-tinted:hover:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: color-mix(
+      in srgb,
+      var(--glass-fill) 20%,
+      hsl(var(--surface) / 0.55)
+    );
+  }
+
+  .liquid-glass-btn-filled:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--glass-fill) 88%, hsl(0 0% 100%));
+  }
+
+  .liquid-glass-btn-filled:hover:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: color-mix(in srgb, var(--glass-fill) 85%, hsl(0 0% 0%));
+  }
+}
+
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .liquid-glass-specular-bevel {
     display: none;
@@ -694,8 +776,32 @@ p {
   .bg-surface\/85,
   .bg-surface\/90,
   .bg-surface\/95,
-  .md\:bg-surface\/90 {
+  .md\:bg-surface\/90,
+  .liquid-glass-regular:not(.liquid-glass-surface-tinted),
+  .liquid-glass-clear:not(.liquid-glass-surface-tinted) {
     background-color: hsl(var(--surface));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .liquid-glass-surface-tinted {
+    background-color: var(--glass-tint);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .liquid-glass-btn-tinted {
+    background-color: color-mix(
+      in srgb,
+      var(--glass-fill) 32%,
+      hsl(var(--surface))
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .liquid-glass-btn-filled {
+    background-color: var(--glass-fill);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -720,6 +826,16 @@ p {
   .backdrop-blur-2xl {
     border-color: hsl(var(--text));
     background-color: hsl(var(--bg));
+  }
+
+  .liquid-glass-btn-tinted {
+    background-color: color-mix(in srgb, var(--glass-fill) 32%, hsl(var(--bg)));
+    outline: 1px solid hsl(var(--text) / 0.5);
+  }
+
+  .liquid-glass-btn-filled {
+    background-color: var(--glass-fill);
+    outline: 1px solid hsl(var(--text));
   }
 
   [class*="border-white"] {

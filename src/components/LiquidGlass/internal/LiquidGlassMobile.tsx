@@ -13,7 +13,10 @@ import { useResizeObserver } from "../../../hooks/useResizeObserver";
 
 import Ripple from "./Ripple";
 import { useRipple } from "./useRipple";
-import { type InteractiveGlassPropsWithRef, DEFAULT_STYLE } from "./types";
+import {
+  type InternalInteractiveGlassPropsWithRef,
+  DEFAULT_STYLE,
+} from "./types";
 import { glassFeel } from "./config";
 import {
   TAP_PRESS_TRANSITION,
@@ -23,12 +26,12 @@ import {
   TAG_MAP,
   resolveGlassSurfaceProps,
   getEntryDimensions,
-  computeGlisseBaseScale,
+  computeGlassBaseScale,
 } from "./liquidGlassUtils";
 import { InnerBorderOverlay } from "./LiquidGlassOverlays";
 
 type LiquidGlassMobileProps = Omit<
-  InteractiveGlassPropsWithRef,
+  InternalInteractiveGlassPropsWithRef,
   "magnetic" | "magneticStrength"
 >;
 
@@ -81,7 +84,7 @@ function useMobileTapScale(
     isTappingRef.current = true;
     tapWillChange.set("transform");
     stopScaleAnimations();
-    const tapScale = computeGlisseBaseScale(
+    const tapScale = computeGlassBaseScale(
       dimensionsRef.current.width,
       dimensionsRef.current.height,
       glassFeel.touch.grow,
@@ -156,6 +159,8 @@ export default function LiquidGlassMobile(
     style = DEFAULT_STYLE,
     springScale = false,
     roundedClass = "rounded-full",
+    variant,
+    tint,
     ref,
     ...domProps
   } = props;
@@ -221,6 +226,8 @@ export default function LiquidGlassMobile(
     className,
     innerClassName,
     roundedClass,
+    variant,
+    tint,
     tagStyle,
     animationProps: sharedAnimationProps,
     domProps,

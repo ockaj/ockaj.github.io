@@ -14,7 +14,10 @@ import { usePrefersReducedMotion } from "../../../hooks/useMediaQuery";
 import Ripple from "./Ripple";
 import { useRipple } from "./useRipple";
 import { useLiquidGlassPhysics } from "./useLiquidGlassPhysics";
-import { type InteractiveGlassPropsWithRef, DEFAULT_STYLE } from "./types";
+import {
+  type InternalInteractiveGlassPropsWithRef,
+  DEFAULT_STYLE,
+} from "./types";
 import {
   createKeyboardClickHandler,
   TAG_MAP,
@@ -82,11 +85,13 @@ export default function LiquidGlassDesktop({
   style = DEFAULT_STYLE,
   springScale = false,
   roundedClass = "rounded-full",
+  variant,
+  tint,
   magnetic = false,
   magneticStrength = 0.02,
   ref,
   ...domProps
-}: Readonly<InteractiveGlassPropsWithRef>) {
+}: Readonly<InternalInteractiveGlassPropsWithRef>) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { isMotionReduced, effectiveMagnetic, effectiveSpringScale } =
     getEffectiveMotionFlags(prefersReducedMotion, {
@@ -183,6 +188,8 @@ export default function LiquidGlassDesktop({
     className,
     innerClassName,
     roundedClass,
+    variant,
+    tint,
     isHovered: physics.isHovered,
     tagStyle,
     animationProps: sharedAnimationProps,

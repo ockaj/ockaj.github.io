@@ -1,10 +1,13 @@
-import { InteractiveGlass } from "./Glass";
+import { useIsMobile } from "../../hooks/useMediaQuery";
+import LiquidGlassMobile from "./internal/LiquidGlassMobile";
+import LiquidGlassDesktop from "./internal/LiquidGlassDesktop";
 import { type GlassButtonPropsWithRef } from "./internal/types";
 
 /**
  * Tactile glass button and anchor primitive with physical spring feedback.
  */
 export function LiquidGlassButton({
+  ref,
   href,
   springScale,
   disabled,
@@ -12,26 +15,37 @@ export function LiquidGlassButton({
   role,
   tabIndex,
   "aria-disabled": ariaDisabled,
+  variant = "glass",
   magnetic = true,
   magneticStrength = 0.02,
   ...props
 }: Readonly<GlassButtonPropsWithRef>) {
+  const isMobile = useIsMobile();
   const isLink = Boolean(href);
   const isDisabledLink = isLink && Boolean(disabled);
+  const sharedProps = {
+    ...props,
+    as: (isLink ? "a" : "button") as "a" | "button",
+    href: isDisabledLink ? undefined : href,
+    disabled: isLink ? undefined : disabled,
+    role: isDisabledLink ? "link" : role,
+    "aria-disabled": isDisabledLink ? ("true" as const) : ariaDisabled,
+    tabIndex: isDisabledLink ? -1 : tabIndex,
+    onClick: isDisabledLink ? undefined : onClick,
+    springScale: springScale ?? !disabled,
+    variant,
+  };
+
+  if (isMobile) {
+    return <LiquidGlassMobile ref={ref} {...sharedProps} />;
+  }
 
   return (
-    <InteractiveGlass
-      {...props}
-      as={isLink ? "a" : "button"}
-      href={isDisabledLink ? undefined : href}
-      disabled={isLink ? undefined : disabled}
-      role={isDisabledLink ? "link" : role}
-      aria-disabled={isDisabledLink ? "true" : ariaDisabled}
-      tabIndex={isDisabledLink ? -1 : tabIndex}
-      onClick={isDisabledLink ? undefined : onClick}
-      springScale={springScale ?? !disabled}
+    <LiquidGlassDesktop
+      ref={ref}
       magnetic={disabled ? false : magnetic}
       magneticStrength={magneticStrength}
+      {...sharedProps}
     />
   );
 }

@@ -2,6 +2,7 @@ import { type ElementType, type Ref } from "react";
 import { cn } from "cn";
 import { INNER_GLASS_STYLE } from "./internal/config";
 import { type StaticGlassPropsWithRef } from "./internal/types";
+import { resolveGlassVariantPresentation } from "./internal/liquidGlassUtils";
 import { InnerBorderOverlay } from "./internal/LiquidGlassOverlays";
 
 /**
@@ -14,20 +15,28 @@ export function StaticGlass({
   innerClassName = "",
   style,
   roundedClass = "rounded-full",
+  variant,
+  tint,
   ref,
   ...domProps
 }: Readonly<StaticGlassPropsWithRef>) {
   const isInline = as === "span";
   const ContentTag = isInline ? "span" : "div";
   const Tag = as as ElementType;
+  const { surfaceClasses, tintStyle, dataVariant, dataTint } =
+    resolveGlassVariantPresentation(variant, tint);
+  const resolvedStyle = tintStyle ? { ...tintStyle, ...style } : style;
 
   return (
     <Tag
       ref={ref as Ref<HTMLDivElement | HTMLSpanElement>}
       draggable={false}
-      style={style}
+      style={resolvedStyle}
+      data-glass-variant={dataVariant}
+      data-glass-tint={dataTint}
       className={cn(
-        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden bg-surface/35 text-text-primary backdrop-blur-sm backdrop-saturate-150 select-none [-webkit-user-drag:none] [user-drag:none] md:backdrop-blur-lg",
+        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden select-none [-webkit-user-drag:none] [user-drag:none]",
+        surfaceClasses,
         roundedClass,
         className,
       )}
