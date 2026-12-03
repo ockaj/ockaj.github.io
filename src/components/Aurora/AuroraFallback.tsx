@@ -1,5 +1,3 @@
-import { memo } from "react";
-
 const FALLBACK_SVG = (
   <svg
     width="100%"
@@ -43,4 +41,4 @@ function AuroraFallback() {
   );
 }
 
-export default memo(AuroraFallback);
+export default AuroraFallback;

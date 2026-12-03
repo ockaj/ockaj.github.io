@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, memo } from "react";
-import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useEffect, useState, useRef } from "react";
+import { animate, m, useMotionValue, useTransform } from "motion/react";
 import {
   useIsMobile,
   usePrefersReducedMotion,
@@ -198,7 +198,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   );
 
   return (
-    <motion.output
+    <m.output
       aria-live="polite"
       aria-busy="true"
       aria-label="Loading portfolio system models"
@@ -211,15 +211,15 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
 
       {/* Top Header Row */}
       <div className="relative z-10 flex w-full items-center justify-between">
-        <motion.div
+        <m.div
           className="font-sans text-sm font-semibold text-muted"
           initial={HEADER_INITIAL}
           animate={SECTION_ANIMATE}
           transition={HEADER_TRANSITION}
         >
           Ondrej Michal Očkaj
-        </motion.div>
-        <motion.button
+        </m.div>
+        <m.button
           onClick={handleSkip}
           className="pointer-events-auto z-20 flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/3 px-4 py-2 text-sm text-muted transition-colors duration-200 hover:border-white/20 hover:bg-white/8 hover:text-text-primary active:scale-95"
           initial={HEADER_INITIAL}
@@ -227,7 +227,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
           transition={HEADER_TRANSITION}
         >
           Skip
-        </motion.button>
+        </m.button>
       </div>
 
       {/* Center: BPMN Diagram Area */}
@@ -249,9 +249,9 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
         {/* Right column: Large tabular counter & progress indicator */}
         <div className="flex flex-col items-start justify-end gap-3 md:col-span-6 md:items-end">
           <div className="flex items-baseline gap-1 select-none">
-            <motion.span className="inline-block min-w-3ch text-right font-display text-5xl leading-none text-text-primary tabular-nums md:text-7xl">
+            <m.span className="inline-block min-w-3ch text-right font-display text-5xl leading-none text-text-primary tabular-nums md:text-7xl">
               {displayText}
-            </motion.span>
+            </m.span>
             <span className="font-display text-lg text-muted/80 md:text-2xl">
               %
             </span>
@@ -263,8 +263,8 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
           </div>
         </div>
       </div>
-    </motion.output>
+    </m.output>
   );
 }
 
-export default memo(LoadingScreen);
+export default LoadingScreen;

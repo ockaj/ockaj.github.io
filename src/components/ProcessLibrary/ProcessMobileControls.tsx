@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -61,4 +60,4 @@ function ProcessMobileControls() {
   );
 }
 
-export default memo(ProcessMobileControls);
+export default ProcessMobileControls;

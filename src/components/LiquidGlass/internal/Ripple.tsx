@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { motion, type MotionValue } from "motion/react";
+import { m, type MotionValue } from "motion/react";
 
 interface RippleProps {
   rippleX: MotionValue<number>;
@@ -10,7 +9,6 @@ interface RippleProps {
   rippleScaleY?: MotionValue<number>;
 }
 
-// memoize Ripple to prevent unnecessary virtual DOM reconstruction when parent scale/dimensions re-render
 function Ripple({
   rippleX,
   rippleY,
@@ -20,8 +18,8 @@ function Ripple({
   rippleScaleY,
 }: Readonly<RippleProps>) {
   return (
-    <motion.span
-      className="pointer-events-none absolute z-10 size-24 rounded-full bg-white blur-subtle mix-blend-screen"
+    <m.span
+      className="pointer-events-none absolute z-10 size-24 rounded-full bg-white mix-blend-screen blur-subtle"
       style={
         rippleScaleX && rippleScaleY
           ? {
@@ -48,4 +46,4 @@ function Ripple({
 
 Ripple.displayName = "Ripple";
 
-export default memo(Ripple);
+export default Ripple;

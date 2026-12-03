@@ -1,5 +1,5 @@
-import { useEffect, useState, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useState, useRef } from "react";
+import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Toast } from "@base-ui/react/toast";
 import { X } from "lucide-react";
@@ -85,13 +85,10 @@ export default function BpmnOverlay() {
     };
   }, [isMobile, isOpen, hotkeyToastManager]);
 
-  const handleTaskClick = useCallback(
-    (sectionId: string) => {
-      close();
-      navigateTo(sectionId);
-    },
-    [close],
-  );
+  const handleTaskClick = (sectionId: string) => {
+    close();
+    navigateTo(sectionId);
+  };
 
   if (typeof document === "undefined") return null;
 
@@ -118,7 +115,7 @@ export default function BpmnOverlay() {
               <Dialog.Backdrop
                 onClick={close}
                 render={
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0 }}
                     animate={{
                       opacity: 1,
@@ -137,7 +134,7 @@ export default function BpmnOverlay() {
               <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
                 <Dialog.Popup
                   render={
-                    <motion.div
+                    <m.div
                       custom={{ prefersReducedMotion, isMobile }}
                       initial="hidden"
                       animate="visible"

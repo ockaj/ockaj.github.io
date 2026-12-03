@@ -1,9 +1,8 @@
-import { useEffect, useState, memo, MouseEvent, useCallback } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { FileText } from "lucide-react";
 import {
-  motion,
+  m,
   usePageInView,
-  useReducedMotion,
   useScroll,
   useTransform,
   useMotionValueEvent,
@@ -12,7 +11,7 @@ import "slot-text/style.css";
 import { SlotText } from "slot-text/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
-import { useIsMobile } from "../hooks/useMediaQuery";
+import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
@@ -107,7 +106,7 @@ function HeroScrollIndicatorDesktop({
   const shouldAnimate = !prefersReducedMotion && !isPastThreshold;
 
   return (
-    <motion.a
+    <m.a
       href="#work"
       aria-label="Scroll process flow"
       className="group hidden cursor-pointer flex-col items-center gap-2.5 rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:absolute md:bottom-8 md:left-1/2 md:z-20 md:flex md:-translate-x-1/2"
@@ -134,7 +133,7 @@ function HeroScrollIndicatorDesktop({
         aria-hidden="true"
       >
         {/* Top Open Circle (BPMN Message Flow Start) */}
-        <motion.circle
+        <m.circle
           cx="12"
           cy="6"
           r="3"
@@ -145,7 +144,7 @@ function HeroScrollIndicatorDesktop({
         />
 
         {/* Dashed Line */}
-        <motion.line
+        <m.line
           x1="12"
           y1="10"
           x2="12"
@@ -156,7 +155,7 @@ function HeroScrollIndicatorDesktop({
         />
 
         {/* Bottom Open Arrowhead (BPMN Message Flow Target) */}
-        <motion.polygon
+        <m.polygon
           points="8,36 12,44 16,36"
           strokeWidth="1.5"
           fill="none"
@@ -165,12 +164,12 @@ function HeroScrollIndicatorDesktop({
           style={{ transformOrigin: "12px 40px" }}
         />
       </svg>
-    </motion.a>
+    </m.a>
   );
 }
 
 function Hero() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -189,26 +188,26 @@ function Hero() {
     };
   }, []);
 
-  const handleCvPreload = useCallback(() => {
+  const handleCvPreload = () => {
     useAppStore.getState().mountCv();
     void loadPdfViewerModal();
     prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
-  }, []);
+  };
 
-  const handleViewCv = useCallback(() => {
+  const handleViewCv = () => {
     useAppStore.getState().mountCv();
     void loadPdfViewerModal();
     useAppStore.getState().openModal("cv");
-  }, []);
+  };
 
-  const handleViewWork = useCallback((e: MouseEvent<HTMLElement>) => {
+  const handleViewWork = (e: MouseEvent<HTMLElement>) => {
     e.preventDefault();
     navigateTo("work");
-  }, []);
+  };
 
   return (
     <section className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0">
-      <motion.div
+      <m.div
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
         initial="hidden"
@@ -216,24 +215,24 @@ function Hero() {
         className="relative z-10 mx-auto flex w-full max-w-350 flex-col items-center px-6 text-center md:items-start md:px-16 md:text-left lg:px-24"
       >
         {/* Eyebrow */}
-        <motion.p
+        <m.p
           variants={heroItemVariants}
           className="mb-4 flex items-center gap-2 text-base font-medium text-pretty text-muted/95 md:mb-6"
         >
           {EYEBROW_BADGE}
           Business Analyst Portfolio
-        </motion.p>
+        </m.p>
 
         {/* Name */}
-        <motion.h1
+        <m.h1
           variants={heroNameVariants}
           className="leading-1.1 mb-5 pb-1 font-display text-headline-hero tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
         >
           Ondrej Michal Očkaj
-        </motion.h1>
+        </m.h1>
 
         {/* Role line */}
-        <motion.p
+        <m.p
           data-nosnippet
           variants={heroItemVariants}
           className="mb-4 max-w-full text-base leading-relaxed text-balance text-muted md:text-lg"
@@ -253,19 +252,19 @@ function Hero() {
               />
             </span>
           </span>
-        </motion.p>
+        </m.p>
 
         {/* Description */}
-        <motion.p
+        <m.p
           variants={heroItemVariants}
           className="mb-10 max-w-md text-base leading-relaxed text-balance text-muted md:mb-12 md:max-w-xl md:text-lg"
         >
           Specializing in process analysis, BPMN modeling, and digital
           transformation solutions for enterprises.
-        </motion.p>
+        </m.p>
 
         {/* CTA Buttons */}
-        <motion.div
+        <m.div
           variants={heroItemVariants}
           className="inline-flex flex-wrap justify-center gap-3 sm:gap-4 md:justify-start"
         >
@@ -289,8 +288,8 @@ function Hero() {
           >
             View Case Studies
           </LiquidGlassButton>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
 
       {!isMobile ? (
         <HeroScrollIndicatorDesktop
@@ -301,4 +300,4 @@ function Hero() {
   );
 }
 
-export default memo(Hero);
+export default Hero;

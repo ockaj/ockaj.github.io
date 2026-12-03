@@ -1,7 +1,7 @@
-import { memo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { ARTICLES, ARTICLES_BY_ID } from "../../data/articles";
 import { useEntityModal } from "../../hooks/useEntityModal";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import JournalEntry from "./JournalEntry";
 import JournalDrawer from "./JournalDrawer";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
@@ -18,7 +18,7 @@ const containerVariants = containerStaggerVariants();
 const cardVariants = cardStaggerVariants;
 
 function Journal() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const modal = useEntityModal("article", ARTICLES_BY_ID);
 
   return (
@@ -35,7 +35,7 @@ function Journal() {
             </p>
           </InteractiveGlass>
         ) : (
-          <motion.div
+          <m.div
             custom={prefersReducedMotion}
             className="flex flex-col gap-8 md:gap-10"
             variants={containerVariants}
@@ -44,15 +44,15 @@ function Journal() {
             viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
           >
             {ARTICLES.map((article) => (
-              <motion.div
+              <m.div
                 key={article.id}
                 variants={cardVariants}
                 custom={prefersReducedMotion}
               >
                 <JournalEntry article={article} onOpen={modal.open} />
-              </motion.div>
+              </m.div>
             ))}
-          </motion.div>
+          </m.div>
         )}
       </div>
 
@@ -62,4 +62,4 @@ function Journal() {
   );
 }
 
-export default memo(Journal);
+export default Journal;

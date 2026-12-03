@@ -199,6 +199,14 @@ for (const [file, content] of allSourceCorpus.entries()) {
       );
     }
 
+    if (/\buseReducedMotion\b/.test(line)) {
+      fail(
+        "ReducedMotion Seam",
+        loc,
+        "Use usePrefersReducedMotion from src/hooks/useMediaQuery.ts instead of useReducedMotion from motion/react.",
+      );
+    }
+
     if (/\bdangerouslySetInnerHTML\b/.test(line)) {
       fail(
         "Zero innerHTML",

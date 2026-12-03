@@ -1,12 +1,5 @@
-import {
-  memo,
-  useRef,
-  useCallback,
-  useLayoutEffect,
-  useState,
-  useMemo,
-} from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useRef, useEffectEvent, useLayoutEffect, useState } from "react";
+import { m, AnimatePresence } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { ChevronDown } from "lucide-react";
@@ -35,23 +28,20 @@ function ProcessDesktopControls() {
 
   const effectiveVisibleCount = Math.max(visibleCount, activeIndex + 1);
 
-  const visibleTopics = useMemo(
-    () => PROCESS_TOPICS.slice(0, effectiveVisibleCount),
-    [effectiveVisibleCount],
-  );
+  const visibleTopics = PROCESS_TOPICS.slice(0, effectiveVisibleCount);
 
   const hasMore = effectiveVisibleCount < PROCESS_TOPICS.length;
 
-  const handleShowMore = useCallback(() => {
+  const handleShowMore = () => {
     setVisibleCount((prev) =>
       Math.min(
         Math.max(prev, activeIndex + 1) + PAGE_SIZE,
         PROCESS_TOPICS.length,
       ),
     );
-  }, [activeIndex]);
+  };
 
-  const checkOverflow = useCallback(() => {
+  const checkOverflow = () => {
     const el = containerRef.current;
     if (!el) return;
     const overflowing = el.scrollHeight > el.clientHeight;
@@ -59,11 +49,13 @@ function ProcessDesktopControls() {
     if (el.dataset.overflow !== nextValue) {
       el.dataset.overflow = nextValue;
     }
-  }, []);
+  };
+
+  const onCheckOverflow = useEffectEvent(checkOverflow);
 
   useLayoutEffect(() => {
-    checkOverflow();
-  }, [checkOverflow, effectiveVisibleCount]);
+    onCheckOverflow();
+  }, [effectiveVisibleCount]);
 
   useResizeObserver(containerRef, checkOverflow);
 
@@ -125,7 +117,7 @@ function ProcessDesktopControls() {
 
           <AnimatePresence>
             {hasMore ? (
-              <motion.div
+              <m.div
                 layout
                 key="show-more-button"
                 exit={{
@@ -156,7 +148,7 @@ function ProcessDesktopControls() {
                     />
                   </span>
                 </LiquidGlassButton>
-              </motion.div>
+              </m.div>
             ) : null}
           </AnimatePresence>
         </div>
@@ -165,4 +157,4 @@ function ProcessDesktopControls() {
   );
 }
 
-export default memo(ProcessDesktopControls);
+export default ProcessDesktopControls;

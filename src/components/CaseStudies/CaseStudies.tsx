@@ -1,7 +1,7 @@
-import { memo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { CASE_STUDIES, CASE_STUDIES_BY_ID } from "../../data/caseStudies";
 import { useEntityModal } from "../../hooks/useEntityModal";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import CaseStudyCard from "./CaseStudyCard";
 import CaseStudyDrawer from "./CaseStudyDrawer";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
@@ -17,7 +17,7 @@ const containerVariants = containerStaggerVariants();
 const cardVariants = cardStaggerVariants;
 
 function CaseStudies() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const modal = useEntityModal("case-study", CASE_STUDIES_BY_ID);
 
   return (
@@ -32,7 +32,7 @@ function CaseStudies() {
             <p className="text-base">No case studies currently available.</p>
           </InteractiveGlass>
         ) : (
-          <motion.div
+          <m.div
             custom={prefersReducedMotion}
             className="space-y-6 md:space-y-8"
             variants={containerVariants}
@@ -41,15 +41,15 @@ function CaseStudies() {
             viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
           >
             {CASE_STUDIES.map((study) => (
-              <motion.div
+              <m.div
                 key={study.id}
                 variants={cardVariants}
                 custom={prefersReducedMotion}
               >
                 <CaseStudyCard study={study} onOpen={modal.open} />
-              </motion.div>
+              </m.div>
             ))}
-          </motion.div>
+          </m.div>
         )}
       </div>
 
@@ -59,4 +59,4 @@ function CaseStudies() {
   );
 }
 
-export default memo(CaseStudies);
+export default CaseStudies;

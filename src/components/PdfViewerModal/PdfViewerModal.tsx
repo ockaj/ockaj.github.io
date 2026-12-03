@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, memo } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useState, useEffect } from "react";
+import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   X,
@@ -38,7 +38,7 @@ const MODAL_SHEEN_OVERLAY = (
   <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-1/2 bg-linear-to-b from-white/5 to-transparent" />
 );
 
-const PdfModalTitle = memo(function PdfModalTitle() {
+function PdfModalTitle() {
   return (
     <div className="flex items-center gap-3">
       <div className="size-8 shrink-0 overflow-hidden rounded-full border border-white/10 bg-bg">
@@ -64,9 +64,9 @@ const PdfModalTitle = memo(function PdfModalTitle() {
       </div>
     </div>
   );
-});
+}
 
-const PdfModalCloseButton = memo(function PdfModalCloseButton() {
+function PdfModalCloseButton() {
   return (
     <Dialog.Close
       render={
@@ -76,7 +76,7 @@ const PdfModalCloseButton = memo(function PdfModalCloseButton() {
       }
     />
   );
-});
+}
 
 function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
   return (
@@ -91,29 +91,29 @@ function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
   );
 }
 
-const PdfModalMobileActions = memo(function PdfModalMobileActions() {
+function PdfModalMobileActions() {
   return (
     <div className="flex items-center gap-2.5 md:hidden">
       <PdfModalDownloadButton size={15} />
       <PdfModalCloseButton />
     </div>
   );
-});
+}
 
 interface PdfModalDesktopActionsProps {
   activeTab: "pdf" | "interactive";
 }
 
-const PdfModalDesktopActions = memo(function PdfModalDesktopActions({
+function PdfModalDesktopActions({
   activeTab,
-}: PdfModalDesktopActionsProps) {
+}: Readonly<PdfModalDesktopActionsProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="hidden items-center gap-2 md:flex md:justify-self-end">
       <AnimatePresence mode="popLayout">
         {activeTab === "pdf" ? (
-          <motion.div
+          <m.div
             key="pdf-actions"
             initial={{
               opacity: 0,
@@ -146,24 +146,21 @@ const PdfModalDesktopActions = memo(function PdfModalDesktopActions({
             >
               <ExternalLink size={14} className="text-text-primary" />
             </LiquidGlassButton>
-          </motion.div>
+          </m.div>
         ) : null}
       </AnimatePresence>
 
       <PdfModalCloseButton />
     </div>
   );
-});
+}
 
 interface PdfModalTabsProps {
   activeTab: "pdf" | "interactive";
   onTabChange: (tab: "pdf" | "interactive") => void;
 }
 
-const PdfModalTabs = memo(function PdfModalTabs({
-  activeTab,
-  onTabChange,
-}: PdfModalTabsProps) {
+function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
   return (
     <div className="hidden md:flex md:justify-self-center">
       <Tabs
@@ -205,22 +202,20 @@ const PdfModalTabs = memo(function PdfModalTabs({
       </Tabs>
     </div>
   );
-});
+}
 
 interface PdfDocumentPanelProps {
   isActive: boolean;
 }
 
-const PdfDocumentPanel = memo(function PdfDocumentPanel({
-  isActive,
-}: PdfDocumentPanelProps) {
+function PdfDocumentPanel({ isActive }: Readonly<PdfDocumentPanelProps>) {
   const [pdfLoading, setPdfLoading] = useState(true);
   const [hasDeferredMount, setHasDeferredMount] = useState(false);
   const shouldMountPdf = hasDeferredMount || isActive;
 
-  const handlePdfLoaded = useCallback(() => {
+  const handlePdfLoaded = () => {
     setPdfLoading(false);
-  }, []);
+  };
 
   useEffect(() => {
     if (shouldMountPdf) return;
@@ -280,20 +275,18 @@ const PdfDocumentPanel = memo(function PdfDocumentPanel({
       ) : null}
     </div>
   );
-});
+}
 
-const InteractiveCvContent = memo(function InteractiveCvContent() {
+function InteractiveCvContent() {
   const cvLang = useCvStore((state) => state.lang);
   return <InteractiveCvView activeCv={CV_DATA[cvLang]} lang={cvLang} />;
-});
+}
 
 interface PdfModalBodyProps {
   activeTab: "pdf" | "interactive";
 }
 
-const PdfModalBody = memo(function PdfModalBody({
-  activeTab,
-}: PdfModalBodyProps) {
+function PdfModalBody({ activeTab }: Readonly<PdfModalBodyProps>) {
   return (
     <>
       <PdfDocumentPanel isActive={activeTab === "pdf"} />
@@ -311,7 +304,7 @@ const PdfModalBody = memo(function PdfModalBody({
       </div>
     </>
   );
-});
+}
 
 function PdfViewerModal() {
   const isMobile = useIsMobile();
@@ -326,14 +319,11 @@ function PdfViewerModal() {
     }
   }, [isOpen]);
 
-  const handleOpenChange = useCallback(
-    (open: boolean) => {
-      if (!open) {
-        close();
-      }
-    },
-    [close],
-  );
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      close();
+    }
+  };
 
   return (
     <Dialog.Root
@@ -349,7 +339,7 @@ function PdfViewerModal() {
             <Dialog.Backdrop
               onClick={close}
               render={
-                <motion.div
+                <m.div
                   initial={{ opacity: 0 }}
                   animate={{
                     opacity: 1,
@@ -368,7 +358,7 @@ function PdfViewerModal() {
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
               <Dialog.Popup
                 render={
-                  <motion.div
+                  <m.div
                     custom={{ prefersReducedMotion, isMobile }}
                     initial="hidden"
                     animate="visible"
@@ -415,4 +405,4 @@ function PdfViewerModal() {
   );
 }
 
-export default memo(PdfViewerModal);
+export default PdfViewerModal;

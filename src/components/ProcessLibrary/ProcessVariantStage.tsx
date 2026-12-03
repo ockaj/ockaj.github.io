@@ -1,6 +1,7 @@
-import { memo, useRef, useCallback } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
+import { m } from "motion/react";
 import { Sparkles, Maximize2 } from "lucide-react";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";
 import {
@@ -38,7 +39,7 @@ interface DiagramCanvasItemProps {
   setLightboxItem: ProcessVariantStageProps["setLightboxItem"];
 }
 
-const DiagramCanvasItem = memo(function DiagramCanvasItem({
+function DiagramCanvasItem({
   topicId,
   variant,
   mode,
@@ -51,7 +52,7 @@ const DiagramCanvasItem = memo(function DiagramCanvasItem({
   const xOffset = prefersReducedMotion ? 0 : 14 * offsetDirection;
 
   return (
-    <motion.div
+    <m.div
       key={mode}
       aria-hidden={!isSelected}
       inert={!isSelected}
@@ -88,9 +89,9 @@ const DiagramCanvasItem = memo(function DiagramCanvasItem({
           decoding={isFirstSlide && isSelected ? "sync" : "async"}
         />
       </button>
-    </motion.div>
+    </m.div>
   );
-});
+}
 
 interface FooterDetailsItemProps {
   variant: ProcessVariant;
@@ -104,50 +105,35 @@ interface ScrollableBadgeListProps {
   tags: string[];
 }
 
-const ScrollableBadgeList = memo(function ScrollableBadgeList({
-  tags,
-}: Readonly<ScrollableBadgeListProps>) {
+function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isPointerDownRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
 
-  const handlePointerDown = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (
-        e.pointerType !== "mouse" ||
-        e.button !== 0 ||
-        !containerRef.current
-      ) {
-        return;
-      }
-      isPointerDownRef.current = true;
-      startXRef.current = e.clientX;
-      scrollLeftStartRef.current = containerRef.current.scrollLeft;
-      containerRef.current.setPointerCapture(e.pointerId);
-    },
-    [],
-  );
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !containerRef.current) {
+      return;
+    }
+    isPointerDownRef.current = true;
+    startXRef.current = e.clientX;
+    scrollLeftStartRef.current = containerRef.current.scrollLeft;
+    containerRef.current.setPointerCapture(e.pointerId);
+  };
 
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!isPointerDownRef.current || !containerRef.current) return;
-      const deltaX = e.clientX - startXRef.current;
-      containerRef.current.scrollLeft = scrollLeftStartRef.current - deltaX;
-    },
-    [],
-  );
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPointerDownRef.current || !containerRef.current) return;
+    const deltaX = e.clientX - startXRef.current;
+    containerRef.current.scrollLeft = scrollLeftStartRef.current - deltaX;
+  };
 
-  const handlePointerUp = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (!isPointerDownRef.current || !containerRef.current) return;
-      isPointerDownRef.current = false;
-      if (containerRef.current.hasPointerCapture(e.pointerId)) {
-        containerRef.current.releasePointerCapture(e.pointerId);
-      }
-    },
-    [],
-  );
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPointerDownRef.current || !containerRef.current) return;
+    isPointerDownRef.current = false;
+    if (containerRef.current.hasPointerCapture(e.pointerId)) {
+      containerRef.current.releasePointerCapture(e.pointerId);
+    }
+  };
 
   return (
     <div
@@ -172,9 +158,9 @@ const ScrollableBadgeList = memo(function ScrollableBadgeList({
       ))}
     </div>
   );
-});
+}
 
-const FooterDetailsItem = memo(function FooterDetailsItem({
+function FooterDetailsItem({
   variant,
   mode,
   isSelected,
@@ -185,7 +171,7 @@ const FooterDetailsItem = memo(function FooterDetailsItem({
   const xOffset = prefersReducedMotion ? 0 : 10 * offsetDirection;
 
   return (
-    <motion.div
+    <m.div
       key={mode}
       aria-hidden={!isSelected}
       inert={!isSelected}
@@ -214,9 +200,9 @@ const FooterDetailsItem = memo(function FooterDetailsItem({
       {badges && variant.specTags && variant.specTags.length > 0 ? (
         <ScrollableBadgeList tags={variant.specTags} />
       ) : null}
-    </motion.div>
+    </m.div>
   );
-});
+}
 
 function ProcessVariantStage({
   topic,
@@ -225,7 +211,7 @@ function ProcessVariantStage({
   isFirstSlide = false,
   badges = true,
 }: Readonly<ProcessVariantStageProps>) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="flex w-full flex-1 flex-col justify-start">
@@ -272,4 +258,4 @@ function ProcessVariantStage({
   );
 }
 
-export default memo(ProcessVariantStage);
+export default ProcessVariantStage;

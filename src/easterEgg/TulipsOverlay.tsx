@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
 import { useModal } from "../hooks/useAppNavigation";
@@ -26,7 +26,7 @@ export default function TulipsOverlay() {
           <Dialog.Portal keepMounted>
             <Dialog.Backdrop
               render={
-                <motion.div
+                <m.div
                   initial={{ opacity: 0 }}
                   animate={{
                     opacity: 1,
@@ -44,7 +44,7 @@ export default function TulipsOverlay() {
             <Dialog.Viewport className="fixed inset-0 z-100 flex h-dvh flex-col overflow-hidden">
               <Dialog.Popup
                 render={
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0 }}
                     animate={{
                       opacity: 1,

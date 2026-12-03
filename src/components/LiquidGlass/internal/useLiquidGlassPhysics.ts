@@ -1,8 +1,8 @@
 import {
   useState,
   useRef,
-  useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -582,83 +582,58 @@ export function useLiquidGlassPhysics({
   const sheenOpacity = useSpring(rawSheenOpacity, SPRING.glassOpacity);
   const springHolding = useSpring(rawHolding, SPRING.glassPress);
 
-  const syncMotionTargets = useCallback(
-    (targets: GlassPhysicsTargets) => {
-      rawPullX.set(targets.pullX);
-      rawPullY.set(targets.pullY);
-      rawScaleX.set(targets.scaleX);
-      rawScaleY.set(targets.scaleY);
-      mouseX.set(targets.mouseX);
-      mouseY.set(targets.mouseY);
-      rawSheenOpacity.set(targets.sheenOpacity);
-      rawHolding.set(targets.holding);
-    },
-    [
-      mouseX,
-      mouseY,
-      rawHolding,
-      rawPullX,
-      rawPullY,
-      rawScaleX,
-      rawScaleY,
-      rawSheenOpacity,
-    ],
-  );
+  const syncMotionTargets = (targets: GlassPhysicsTargets) => {
+    rawPullX.set(targets.pullX);
+    rawPullY.set(targets.pullY);
+    rawScaleX.set(targets.scaleX);
+    rawScaleY.set(targets.scaleY);
+    mouseX.set(targets.mouseX);
+    mouseY.set(targets.mouseY);
+    rawSheenOpacity.set(targets.sheenOpacity);
+    rawHolding.set(targets.holding);
+  };
 
-  const syncDimensions = useCallback(
-    (dims: { width: number; height: number }) => {
-      if (width.get() !== dims.width) width.set(dims.width);
-      if (height.get() !== dims.height) height.set(dims.height);
-    },
-    [height, width],
-  );
+  const syncDimensions = (dims: { width: number; height: number }) => {
+    if (width.get() !== dims.width) width.set(dims.width);
+    if (height.get() !== dims.height) height.set(dims.height);
+  };
 
-  const handleResize = useCallback(
-    (entry: ResizeObserverEntry) => {
-      const { width: nextWidth, height: nextHeight } =
-        getEntryDimensions(entry);
-      const committed = engine.resize(nextWidth, nextHeight, syncDimensions);
-      if (committed) {
-        syncDimensions(committed);
-      }
-    },
-    [engine, syncDimensions],
-  );
+  const handleResize = (entry: ResizeObserverEntry) => {
+    const { width: nextWidth, height: nextHeight } = getEntryDimensions(entry);
+    const committed = engine.resize(nextWidth, nextHeight, syncDimensions);
+    if (committed) {
+      syncDimensions(committed);
+    }
+  };
 
   useResizeObserver(isHovered ? elementRef : null, handleResize);
 
-  const endHold = useCallback(
-    (e?: Event) => {
-      const pointerEvent =
-        e && "pointerId" in e ? (e as PointerEvent) : undefined;
-      frame.read(() => {
-        const liveRect = elementRef.current?.getBoundingClientRect() ?? null;
-        const next = engine.pointerUpOrCancel({
-          pointerId: pointerEvent?.pointerId,
-          clientX: pointerEvent?.clientX,
-          clientY: pointerEvent?.clientY,
-          liveRect,
-        });
-        if (!next) return;
-        setIsHolding(false);
-        setIsHovered(next.isHovered);
-        syncMotionTargets(next);
+  const onEndHold = useEffectEvent((e?: Event) => {
+    const pointerEvent =
+      e && "pointerId" in e ? (e as PointerEvent) : undefined;
+    frame.read(() => {
+      const liveRect = elementRef.current?.getBoundingClientRect() ?? null;
+      const next = engine.pointerUpOrCancel({
+        pointerId: pointerEvent?.pointerId,
+        clientX: pointerEvent?.clientX,
+        clientY: pointerEvent?.clientY,
+        liveRect,
       });
-    },
-    [engine, syncMotionTargets],
-  );
+      if (!next) return;
+      setIsHolding(false);
+      setIsHovered(next.isHovered);
+      syncMotionTargets(next);
+    });
+  });
 
-  const onWindowPointerMove = useCallback(
-    (e: PointerEvent) => {
-      const { pointerId, clientX, clientY } = e;
-      frame.read(() => {
-        const next = engine.pointerMove({ pointerId, clientX, clientY });
-        if (!next) return;
-        syncMotionTargets(next);
-      });
-    },
-    [engine, syncMotionTargets],
-  );
+  const onWindowPointerMove = useEffectEvent((e: PointerEvent) => {
+    const { pointerId, clientX, clientY } = e;
+    frame.read(() => {
+      const next = engine.pointerMove({ pointerId, clientX, clientY });
+      if (!next) return;
+      syncMotionTargets(next);
+    });
+  });
 
   useEffect(() => {
     if (!isHolding) return;
@@ -666,99 +641,90 @@ export function useLiquidGlassPhysics({
     window.addEventListener("pointermove", onWindowPointerMove, {
       passive: true,
     });
-    window.addEventListener("pointerup", endHold);
-    window.addEventListener("pointercancel", endHold);
-    window.addEventListener("blur", endHold);
+    window.addEventListener("pointerup", onEndHold);
+    window.addEventListener("pointercancel", onEndHold);
+    window.addEventListener("blur", onEndHold);
 
     return () => {
       window.removeEventListener("pointermove", onWindowPointerMove);
-      window.removeEventListener("pointerup", endHold);
-      window.removeEventListener("pointercancel", endHold);
-      window.removeEventListener("blur", endHold);
+      window.removeEventListener("pointerup", onEndHold);
+      window.removeEventListener("pointercancel", onEndHold);
+      window.removeEventListener("blur", onEndHold);
     };
-  }, [endHold, isHolding, onWindowPointerMove]);
+  }, [isHolding]);
 
-  const handlePointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      if (e.button !== 0 || e.isPrimary === false) return;
-      const target = e.currentTarget;
-      const {
+  const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || e.isPrimary === false) return;
+    const target = e.currentTarget;
+    const {
+      pointerId,
+      pointerType: rawType,
+      button,
+      isPrimary,
+      clientX,
+      clientY,
+    } = e;
+    const detectedType: "mouse" | "touch" =
+      rawType === "touch" || rawType === "pen" ? "touch" : "mouse";
+    setPointerType(detectedType);
+    setIsHolding(true);
+
+    frame.read(() => {
+      const rect = target.getBoundingClientRect();
+      const next = engine.pointerDown({
         pointerId,
         pointerType: rawType,
         button,
         isPrimary,
         clientX,
         clientY,
-      } = e;
-      const detectedType: "mouse" | "touch" =
-        rawType === "touch" || rawType === "pen" ? "touch" : "mouse";
-      setPointerType(detectedType);
-      setIsHolding(true);
-
-      frame.read(() => {
-        const rect = target.getBoundingClientRect();
-        const next = engine.pointerDown({
-          pointerId,
-          pointerType: rawType,
-          button,
-          isPrimary,
-          clientX,
-          clientY,
-          rect,
-        });
-        if (!next) return;
-        syncDimensions(next.dimensions);
-        syncMotionTargets(next);
+        rect,
       });
-    },
-    [engine, syncDimensions, syncMotionTargets],
-  );
+      if (!next) return;
+      syncDimensions(next.dimensions);
+      syncMotionTargets(next);
+    });
+  };
 
-  const handleMouseEnter = useCallback(
-    (e: ReactMouseEvent<HTMLElement>) => {
-      const currentTarget = e.currentTarget;
-      const { clientX, clientY } = e;
-      setIsHovered(true);
+  const handleMouseEnter = (e: ReactMouseEvent<HTMLElement>) => {
+    const currentTarget = e.currentTarget;
+    const { clientX, clientY } = e;
+    setIsHovered(true);
 
-      frame.read(() => {
-        if (!currentTarget) return;
-        const rect = currentTarget.getBoundingClientRect();
-        const next = engine.mouseEnter({ clientX, clientY, rect });
-        if (!next) return;
-        syncDimensions(next.dimensions);
-        syncMotionTargets(next);
-      });
-    },
-    [engine, syncDimensions, syncMotionTargets],
-  );
+    frame.read(() => {
+      if (!currentTarget) return;
+      const rect = currentTarget.getBoundingClientRect();
+      const next = engine.mouseEnter({ clientX, clientY, rect });
+      if (!next) return;
+      syncDimensions(next.dimensions);
+      syncMotionTargets(next);
+    });
+  };
 
-  const handleMouseMove = useCallback(
-    (e: ReactMouseEvent<HTMLElement>) => {
-      if (isHolding) return;
-      const currentTarget = e.currentTarget;
-      const { clientX, clientY } = e;
+  const handleMouseMove = (e: ReactMouseEvent<HTMLElement>) => {
+    if (isHolding) return;
+    const currentTarget = e.currentTarget;
+    const { clientX, clientY } = e;
 
-      frame.read(() => {
-        if (!currentTarget) return;
-        const rect = currentTarget.getBoundingClientRect();
-        const next = engine.mouseMove({ clientX, clientY, rect });
-        if (!next) return;
-        syncMotionTargets(next);
-      });
-    },
-    [engine, isHolding, syncMotionTargets],
-  );
+    frame.read(() => {
+      if (!currentTarget) return;
+      const rect = currentTarget.getBoundingClientRect();
+      const next = engine.mouseMove({ clientX, clientY, rect });
+      if (!next) return;
+      syncMotionTargets(next);
+    });
+  };
 
-  const handleMouseLeave = useCallback(() => {
+  const handleMouseLeave = () => {
     const next = engine.mouseLeave();
     if (!next) return;
     setIsHovered(false);
     syncMotionTargets(next);
-  }, [engine, syncMotionTargets]);
+  };
 
-  const setElementRef = useCallback((node: HTMLElement | null) => {
+  const setElementRef = (node: HTMLElement | null) => {
     elementRef.current = node;
-  }, []);
+  };
 
   return {
     setElementRef,

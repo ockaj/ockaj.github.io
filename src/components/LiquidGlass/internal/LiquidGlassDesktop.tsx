@@ -1,24 +1,22 @@
 import {
-  useMemo,
-  useCallback,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
-  motion,
+  m,
   useComposedRefs,
-  useReducedMotion,
   useTransform,
   type MotionStyle,
   type MotionValue,
 } from "motion/react";
+import { usePrefersReducedMotion } from "../../../hooks/useMediaQuery";
 
 import Ripple from "./Ripple";
 import { useRipple } from "./useRipple";
 import { useLiquidGlassPhysics } from "./useLiquidGlassPhysics";
 import { type InteractiveGlassPropsWithRef, DEFAULT_STYLE } from "./types";
 import {
-  useKeyboardClick,
+  createKeyboardClickHandler,
   TAG_MAP,
   resolveGlassSurfaceProps,
   computeReactiveSheenBoxShadow,
@@ -89,7 +87,7 @@ export default function LiquidGlassDesktop({
   ref,
   ...domProps
 }: Readonly<InteractiveGlassPropsWithRef>) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { isMotionReduced, effectiveMagnetic, effectiveSpringScale } =
     getEffectiveMotionFlags(prefersReducedMotion, {
       magnetic,
@@ -122,75 +120,50 @@ export default function LiquidGlassDesktop({
     onPointerDown: handleRipplePointerDown,
   } = useRipple(rendersRipple);
 
-  const handlePointerDown = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
-      handleRipplePointerDown(e);
-      physicsHandlePointerDown(e);
-    },
-    [handleRipplePointerDown, physicsHandlePointerDown],
-  );
+  const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    handleRipplePointerDown(e);
+    physicsHandlePointerDown(e);
+  };
 
-  const handleKeyDown = useKeyboardClick(onClick);
+  const handleKeyDown = createKeyboardClickHandler(onClick);
 
   const isPhysicsActive = physics.isHovered || physics.isHolding;
 
-  const tagStyle = useMemo(
-    () =>
-      computeTagStyle(
-        style,
-        effectiveMagnetic,
-        effectiveSpringScale,
-        isPhysicsActive,
-        physics.springPullX,
-        physics.springPullY,
-        physics.springScaleX,
-        physics.springScaleY,
-      ),
-    [
-      style,
-      effectiveMagnetic,
-      effectiveSpringScale,
-      isPhysicsActive,
-      physics.springPullX,
-      physics.springPullY,
-      physics.springScaleX,
-      physics.springScaleY,
-    ],
+  const tagStyle = computeTagStyle(
+    style,
+    effectiveMagnetic,
+    effectiveSpringScale,
+    isPhysicsActive,
+    physics.springPullX,
+    physics.springPullY,
+    physics.springScaleX,
+    physics.springScaleY,
   );
 
-  const sharedAnimationProps = useMemo(
-    () => ({
-      onMouseEnter: handleMouseEnter,
-      onMouseMove: handleMouseMove,
-      onMouseLeave: handleMouseLeave,
-      onPointerDown: handlePointerDown,
-    }),
-    [handleMouseEnter, handleMouseMove, handleMouseLeave, handlePointerDown],
-  );
+  const sharedAnimationProps = {
+    onMouseEnter: handleMouseEnter,
+    onMouseMove: handleMouseMove,
+    onMouseLeave: handleMouseLeave,
+    onPointerDown: handlePointerDown,
+  };
 
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLElement>) => {
-      if (e.defaultPrevented || shouldSuppressClick()) {
-        e.preventDefault();
-        e.stopPropagation();
-        return;
-      }
-      if (typeof onClick === "function") {
-        (onClick as (event: React.MouseEvent<HTMLElement>) => void)(e);
-      }
-    },
-    [onClick, shouldSuppressClick],
-  );
+  const handleClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (e.defaultPrevented || shouldSuppressClick()) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (typeof onClick === "function") {
+      (onClick as (event: React.MouseEvent<HTMLElement>) => void)(e);
+    }
+  };
 
-  const handleClickCapture = useCallback(
-    (e: React.MouseEvent<HTMLElement>) => {
-      if (shouldSuppressClick()) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    },
-    [shouldSuppressClick],
-  );
+  const handleClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (shouldSuppressClick()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
 
   const {
     isInline,
@@ -217,7 +190,7 @@ export default function LiquidGlassDesktop({
   });
 
   const ContentTag = isInline ? "span" : "div";
-  const Tag = href ? motion.a : (TAG_MAP[as] ?? motion.div);
+  const Tag = href ? m.a : (TAG_MAP[as] ?? m.div);
   const rendersFullEffects = !isMotionReduced;
 
   const reactiveBoxShadow = useTransform(() =>

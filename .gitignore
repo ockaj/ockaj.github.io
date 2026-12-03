@@ -9,8 +9,9 @@ pnpm-debug.log*
 # Dependency directories
 node_modules/
 
-# TypeScript cache
+# TypeScript & ESLint caches
 *.tsbuildinfo
+.eslintcache
 
 # dotenv environment variables files
 .env

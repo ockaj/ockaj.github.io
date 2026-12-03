@@ -1,6 +1,4 @@
 import {
-  memo,
-  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -14,12 +12,7 @@ import {
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { mergeProps } from "@base-ui/react/merge-props";
-import {
-  animate,
-  motion,
-  type MotionValue,
-  type Transition,
-} from "motion/react";
+import { animate, m, type MotionValue, type Transition } from "motion/react";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
@@ -49,7 +42,7 @@ export interface DraggableTabBridge {
 }
 
 export interface TabButtonBaseProps extends Omit<
-  ComponentPropsWithoutRef<typeof motion.button>,
+  ComponentPropsWithoutRef<typeof m.button>,
   "value" | "children"
 > {
   value: TabValue;
@@ -96,9 +89,7 @@ const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
 function computeTabAriaProps(
   restAriaSelected: boolean | undefined,
   restTabIndex: number | undefined,
-  restAriaCurrent: ComponentPropsWithoutRef<
-    typeof motion.button
-  >["aria-current"],
+  restAriaCurrent: ComponentPropsWithoutRef<typeof m.button>["aria-current"],
   isTabRole: boolean,
   isActive: boolean,
 ) {
@@ -216,7 +207,7 @@ function resolveTabTouchClass(
   return showHighlight ? "touch-none" : "touch-pan-y";
 }
 
-export const TabButton = memo(function TabButton({
+export function TabButton({
   value,
   children,
   className = "",
@@ -313,50 +304,41 @@ export const TabButton = memo(function TabButton({
     scaleSpringY,
   );
 
-  const handlePointerDown = useCallback(
-    (e: PointerEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      if (isDraggable && dragBridge) {
-        dragBridge.handleTabPointerDown(value, e);
-        return;
-      }
-      onPointerDown(e);
-      pressTab(value, e.pointerType);
-    },
-    [disabled, dragBridge, isDraggable, onPointerDown, pressTab, value],
-  );
+  const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (isDraggable && dragBridge) {
+      dragBridge.handleTabPointerDown(value, e);
+      return;
+    }
+    onPointerDown(e);
+    pressTab(value, e.pointerType);
+  };
 
-  const handlePointerUp = useCallback(
-    (e: PointerEvent<HTMLButtonElement>) => {
-      if (isDraggable && dragBridge?.isGrabActive()) return;
-      releaseTab(value, e.pointerType);
-    },
-    [dragBridge, isDraggable, releaseTab, value],
-  );
+  const handlePointerUp = (e: PointerEvent<HTMLButtonElement>) => {
+    if (isDraggable && dragBridge?.isGrabActive()) return;
+    releaseTab(value, e.pointerType);
+  };
 
-  const handleMouseLeave = useCallback(() => {
+  const handleMouseLeave = () => {
     if (isDraggable && dragBridge?.isGrabActive()) return;
     leaveTab(value);
-  }, [dragBridge, isDraggable, leaveTab, value]);
+  };
 
-  const handleMouseEnter = useCallback(() => {
+  const handleMouseEnter = () => {
     if (disabled) return;
     hoverTab(value);
-  }, [disabled, hoverTab, value]);
+  };
 
-  const selectOption = useCallback(
-    (e: MouseEvent<HTMLButtonElement>) => {
-      if (disabled) return;
-      if (isDraggable && dragBridge?.consumeDragClickSuppression()) {
-        e.preventDefault();
-        return;
-      }
-      selectTab(value);
-      onChange?.(value);
-      onClick?.(e);
-    },
-    [disabled, dragBridge, isDraggable, onChange, onClick, selectTab, value],
-  );
+  const selectOption = (e: MouseEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    if (isDraggable && dragBridge?.consumeDragClickSuppression()) {
+      e.preventDefault();
+      return;
+    }
+    selectTab(value);
+    onChange?.(value);
+    onClick?.(e);
+  };
 
   const tabRole = resolveTabRole(rest.role, parentRole);
   const isTabRole = tabRole === "tab";
@@ -403,7 +385,7 @@ export const TabButton = memo(function TabButton({
     activeClassName,
   );
 
-  const buttonProps = mergeProps<typeof motion.button>(rest, {
+  const buttonProps = mergeProps<typeof m.button>(rest, {
     type: "button",
     disabled,
     onClick: selectOption,
@@ -427,7 +409,7 @@ export const TabButton = memo(function TabButton({
   });
 
   return (
-    <motion.button ref={buttonRef} {...buttonProps}>
+    <m.button ref={buttonRef} {...buttonProps}>
       {outerHighlightStyle ? (
         <TabHighlight
           layoutId={layoutId}
@@ -449,7 +431,7 @@ export const TabButton = memo(function TabButton({
         />
       ) : null}
       {children}
-    </motion.button>
+    </m.button>
   );
-});
+}
 TabButton.displayName = "TabButton";

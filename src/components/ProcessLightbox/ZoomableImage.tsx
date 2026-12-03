@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { useControls, useTransformContext } from "react-zoom-pan-pinch";
 
 interface ZoomableImageProps {
@@ -6,10 +5,7 @@ interface ZoomableImageProps {
   alt: string;
 }
 
-const ZoomableImage = memo(function ZoomableImage({
-  src,
-  alt,
-}: ZoomableImageProps) {
+function ZoomableImage({ src, alt }: Readonly<ZoomableImageProps>) {
   const { resetTransform, centerView } = useControls();
   const libraryContext = useTransformContext();
 
@@ -51,6 +47,6 @@ const ZoomableImage = memo(function ZoomableImage({
       />
     </button>
   );
-});
+}
 
 export default ZoomableImage;

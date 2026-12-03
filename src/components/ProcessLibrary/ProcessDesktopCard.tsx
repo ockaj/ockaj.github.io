@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { motion, AnimatePresence, type Variants } from "motion/react";
+import { m, AnimatePresence, type Variants } from "motion/react";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import ProcessCardHeader from "./ProcessCardHeader";
 import ProcessVariantStage from "./ProcessVariantStage";
@@ -70,7 +69,7 @@ function ProcessDesktopCard({
         initial={false}
         custom={{ prefersReducedMotion, direction }}
       >
-        <motion.div
+        <m.div
           key={activeTopic.id}
           id={`tabpanel-${activeTopic.id}`}
           role="tabpanel"
@@ -101,10 +100,10 @@ function ProcessDesktopCard({
               setLightboxItem={onOpenLightbox}
             />
           </InteractiveGlass>
-        </motion.div>
+        </m.div>
       </AnimatePresence>
     </div>
   );
 }
 
-export default memo(ProcessDesktopCard);
+export default ProcessDesktopCard;

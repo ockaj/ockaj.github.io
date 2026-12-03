@@ -1,10 +1,4 @@
-import {
-  useState,
-  useCallback,
-  useMemo,
-  useEffect,
-  startTransition,
-} from "react";
+import { useState, useEffect, startTransition } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { resolveSectionFromHash } from "../utils/sectionResolution";
 import { safeReplaceState } from "./useAppNavigation";
@@ -124,10 +118,7 @@ export function useEntityModal<
     return modal.slice(normalizedPrefix.length);
   });
 
-  const selected = useMemo(() => {
-    if (!activeId) return null;
-    return resolveEntity(lookup, activeId);
-  }, [activeId, lookup]);
+  const selected = activeId ? resolveEntity(lookup, activeId) : null;
 
   // Buffer state during render to preserve content during drawer exit transitions
   const [displayed, setDisplayed] = useState<T | null>(selected);
@@ -154,38 +145,32 @@ export function useEntityModal<
     }
   }, [activeId, selected, fallbackHash, normalizedPrefix]);
 
-  const open = useCallback(
-    (target: T | IdentifiableEntity | string | number) => {
-      const modalId = formatEntityModalId(normalizedPrefix, target);
-      if (!modalId) return;
+  const open = (target: T | IdentifiableEntity | string | number) => {
+    const modalId = formatEntityModalId(normalizedPrefix, target);
+    if (!modalId) return;
 
-      startTransition(() => {
-        useAppStore.getState().openModal(modalId);
-      });
-    },
-    [normalizedPrefix],
-  );
+    startTransition(() => {
+      useAppStore.getState().openModal(modalId);
+    });
+  };
 
-  const close = useCallback(() => {
+  const close = () => {
     startTransition(() => {
       useAppStore.getState().closeModal();
     });
-  }, []);
+  };
 
-  const onExitComplete = useCallback(() => {
+  const onExitComplete = () => {
     setDisplayed(null);
-  }, []);
+  };
 
   const isOpen = selected !== null;
 
-  const drawerProps = useMemo<DrawerBindings>(
-    () => ({
-      open: isOpen,
-      onClose: close,
-      onExitComplete,
-    }),
-    [isOpen, close, onExitComplete],
-  );
+  const drawerProps: DrawerBindings = {
+    open: isOpen,
+    onClose: close,
+    onExitComplete,
+  };
 
   return {
     isOpen,

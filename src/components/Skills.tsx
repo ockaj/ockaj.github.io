@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import {
   BoxIcon,
   Zap,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { InteractiveGlass } from "./LiquidGlass/Glass";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
+import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { isBoneyardBuild } from "../utils/boneyard";
 import { cn } from "cn";
 import { SPRING } from "../utils/springConfig";
@@ -114,12 +114,12 @@ const containerVariants = containerStaggerVariants();
 const cardVariants = cardStaggerVariants;
 
 function Skills() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div className="px-6 md:px-10 lg:px-16">
       {/* Skills Bento Grid */}
-      <motion.div
+      <m.div
         custom={prefersReducedMotion}
         className="grid grid-cols-1 gap-5 md:grid-cols-3"
         variants={containerVariants}
@@ -128,7 +128,7 @@ function Skills() {
         viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
       >
         {SKILL_CATEGORIES.map((category) => (
-          <motion.div
+          <m.div
             key={category.title}
             variants={cardVariants}
             custom={prefersReducedMotion}
@@ -139,12 +139,12 @@ function Skills() {
             ) : (
               <CompactSkillCard category={category} />
             )}
-          </motion.div>
+          </m.div>
         ))}
-      </motion.div>
+      </m.div>
 
       {/* Languages — inline tags */}
-      <motion.div
+      <m.div
         initial={
           isBuildMode
             ? SECTION_ANIMATE
@@ -177,7 +177,7 @@ function Skills() {
             </InteractiveGlass>
           ))}
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -190,7 +190,7 @@ interface Category {
   isWide: boolean;
 }
 
-const SkillItem = memo(function SkillItem({ skill }: { skill: string }) {
+function SkillItem({ skill }: Readonly<{ skill: string }>) {
   return (
     <p className="skill-item-hover group/item flex cursor-default items-start gap-1 text-sm text-pretty text-muted/80">
       <span className="flex h-5 w-4 shrink-0 items-center justify-start">
@@ -199,15 +199,13 @@ const SkillItem = memo(function SkillItem({ skill }: { skill: string }) {
       <span className="skill-item-text flex-1">{skill}</span>
     </p>
   );
-});
+}
 
 interface SkillCardVariantProps {
   category: Category;
 }
 
-const WideSkillCard = memo(function WideSkillCard({
-  category,
-}: SkillCardVariantProps) {
+function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
   const Icon = category.icon;
 
   return (
@@ -237,11 +235,9 @@ const WideSkillCard = memo(function WideSkillCard({
       </div>
     </InteractiveGlass>
   );
-});
+}
 
-const CompactSkillCard = memo(function CompactSkillCard({
-  category,
-}: SkillCardVariantProps) {
+function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
   const Icon = category.icon;
 
   return (
@@ -271,6 +267,6 @@ const CompactSkillCard = memo(function CompactSkillCard({
       </div>
     </InteractiveGlass>
   );
-});
+}
 
-export default memo(Skills);
+export default Skills;

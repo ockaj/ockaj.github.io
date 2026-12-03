@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { cn } from "cn";
 
 interface BpmnDiagramProps {
@@ -505,4 +504,4 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
   );
 }
 
-export default memo(BpmnDiagram);
+export default BpmnDiagram;

@@ -1,12 +1,12 @@
-import { useRef, memo } from "react";
+import { useRef } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  motion,
-  AnimatePresence,
-} from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { useOverlay } from "../../hooks/useAppNavigation";
-import { useIsMobile, usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import {
+  useIsMobile,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 import {
   modalVariants,
   getBackdropTransition,
@@ -72,10 +72,7 @@ interface LightboxFooterProps {
   description: string;
 }
 
-const LightboxFooter = memo(function LightboxFooter({
-  title,
-  description,
-}: LightboxFooterProps) {
+function LightboxFooter({ title, description }: Readonly<LightboxFooterProps>) {
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/95 via-black/40 to-transparent p-5 pb-safe-5">
       <Dialog.Title
@@ -89,7 +86,7 @@ const LightboxFooter = memo(function LightboxFooter({
       </Dialog.Description>
     </div>
   );
-});
+}
 
 function ProcessLightbox({
   open = true,
@@ -125,7 +122,7 @@ function ProcessLightbox({
             <Dialog.Backdrop
               onClick={onClose}
               render={
-                <motion.div
+                <m.div
                   initial={{ opacity: 0 }}
                   animate={{
                     opacity: 1,
@@ -144,7 +141,7 @@ function ProcessLightbox({
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex touch-none items-center justify-center p-0 md:p-6">
               <Dialog.Popup
                 render={
-                  <motion.div
+                  <m.div
                     className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-2xl md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
                     custom={{ prefersReducedMotion, isMobile }}
                     variants={modalVariants}
@@ -223,4 +220,4 @@ function ProcessLightbox({
   );
 }
 
-export default memo(ProcessLightbox);
+export default ProcessLightbox;

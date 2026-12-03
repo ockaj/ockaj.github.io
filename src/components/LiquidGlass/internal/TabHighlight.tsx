@@ -1,5 +1,5 @@
-import { memo, type CSSProperties } from "react";
-import { motion, type MotionValue, type Transition } from "motion/react";
+import { type CSSProperties } from "react";
+import { m, type MotionValue, type Transition } from "motion/react";
 import Ripple from "./Ripple";
 import { CAPSULE_HIGHLIGHT_RADIUS } from "./liquidGlassUtils";
 import type { TabVariant } from "./types";
@@ -26,7 +26,7 @@ interface TabHighlightProps {
 const SEGMENTED_HIGHLIGHT_RADIUS =
   "calc((var(--base-radius) + max(0px, var(--pill-h, 36px) * (var(--scale-y) - 1) / 2)) / var(--scale-x)) / calc((var(--base-radius) + max(0px, var(--pill-h, 36px) * (var(--scale-y) - 1) / 2)) / var(--scale-y))";
 
-export const TabHighlight = memo(function TabHighlight({
+export function TabHighlight({
   layoutId,
   layoutTransition,
   outerHighlightClass,
@@ -45,7 +45,7 @@ export const TabHighlight = memo(function TabHighlight({
   onLayoutAnimationComplete,
 }: Readonly<TabHighlightProps>) {
   return (
-    <motion.span
+    <m.span
       layoutId={layoutId}
       initial={false}
       className={outerHighlightClass}
@@ -53,7 +53,7 @@ export const TabHighlight = memo(function TabHighlight({
       transition={layoutTransition}
       onLayoutAnimationComplete={onLayoutAnimationComplete}
     >
-      <motion.span
+      <m.span
         className={innerHighlightClass}
         style={
           {
@@ -79,8 +79,8 @@ export const TabHighlight = memo(function TabHighlight({
             rippleOpacity={rippleOpacity}
           />
         ) : null}
-      </motion.span>
-    </motion.span>
+      </m.span>
+    </m.span>
   );
-});
+}
 TabHighlight.displayName = "TabHighlight";

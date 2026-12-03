@@ -1,4 +1,4 @@
-import { memo, useRef } from "react";
+import { useRef } from "react";
 import { useInView } from "motion/react";
 import NumberFlow from "@number-flow/react";
 import { EASE } from "../../utils/springConfig";
@@ -11,9 +11,7 @@ interface MetricCountUpProps {
 const NUMERIC_REGEX = /[-+]?\d[\d,]*(?:\.\d+)?/;
 const EASING_EXPO_OUT = `cubic-bezier(${EASE.out.join(", ")})`;
 
-const MetricCountUp = memo(function MetricCountUp({
-  value,
-}: MetricCountUpProps) {
+function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const isInView = useInView(containerRef, {
     once: true,
@@ -52,6 +50,6 @@ const MetricCountUp = memo(function MetricCountUp({
       />
     </span>
   );
-});
+}
 
 export default MetricCountUp;

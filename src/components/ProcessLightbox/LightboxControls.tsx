@@ -1,4 +1,4 @@
-import { memo, useRef, useCallback, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   useControls,
@@ -12,9 +12,7 @@ interface LightboxControlsProps {
   isMobile: boolean;
 }
 
-const LightboxControls = memo(function LightboxControls({
-  isMobile,
-}: LightboxControlsProps) {
+function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
   const libraryContext = useTransformContext();
   const scaleTextRef = useRef<HTMLSpanElement>(null);
   const { zoomIn, zoomOut, resetTransform } = useControls();
@@ -33,7 +31,7 @@ const LightboxControls = memo(function LightboxControls({
     () => false,
   );
 
-  const updateText = useCallback(() => {
+  const updateText = () => {
     const scaleVal = currentScaleRef.current;
     const isZoomed = scaleVal > 1.01;
 
@@ -44,7 +42,7 @@ const LightboxControls = memo(function LightboxControls({
         scaleTextRef.current.innerText = `${Math.round(scaleVal * 100)}%`;
       }
     }
-  }, [isMobile]);
+  };
 
   useTransformEffect(({ state }) => {
     currentScaleRef.current = state.scale;
@@ -139,6 +137,6 @@ const LightboxControls = memo(function LightboxControls({
       </div>
     </div>
   );
-});
+}
 
 export default LightboxControls;

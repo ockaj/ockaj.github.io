@@ -1,4 +1,3 @@
-import { memo, useCallback } from "react";
 import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
@@ -12,8 +11,8 @@ interface FaqItemProps {
   item: FaqItemType;
 }
 
-export const FaqItem = memo(function FaqItem({ item }: FaqItemProps) {
-  const handleAction = useCallback((action?: string) => {
+export function FaqItem({ item }: Readonly<FaqItemProps>) {
+  const handleAction = (action?: string) => {
     if (!action) return;
     if (action === "cv") {
       useAppStore.getState().mountCv();
@@ -25,7 +24,7 @@ export const FaqItem = memo(function FaqItem({ item }: FaqItemProps) {
     ) {
       navigateTo(action);
     }
-  }, []);
+  };
 
   return (
     <Accordion.Item value={item.id} className="w-full">
@@ -98,4 +97,4 @@ export const FaqItem = memo(function FaqItem({ item }: FaqItemProps) {
       </InteractiveGlass>
     </Accordion.Item>
   );
-});
+}

@@ -1,11 +1,5 @@
-import {
-  Suspense,
-  useCallback,
-  useState,
-  memo,
-  type ComponentProps,
-} from "react";
-import { AnimatePresence } from "motion/react";
+import { Suspense, useState, type ComponentProps } from "react";
+import { AnimatePresence, LazyMotion, domMax } from "motion/react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 
 import LoadingScreen from "./components/LoadingScreen/LoadingScreen";
@@ -88,16 +82,12 @@ function App() {
 
   useNavigation();
 
-  const handleLoadingComplete = useCallback(() => {
-    useAppStore.getState().completeLoading();
-  }, []);
+  const completeLoading = useAppStore((state) => state.completeLoading);
 
   return (
-    <>
+    <LazyMotion features={domMax} strict>
       <AnimatePresence mode="wait">
-        {isLoading ? (
-          <LoadingScreen onComplete={handleLoadingComplete} />
-        ) : null}
+        {isLoading ? <LoadingScreen onComplete={completeLoading} /> : null}
       </AnimatePresence>
 
       <Aurora paused={isLoading} />
@@ -205,8 +195,8 @@ function App() {
           <EasterEggOverlay />
         </main>
       </BaseTooltip.Provider>
-    </>
+    </LazyMotion>
   );
 }
 
-export default memo(App);
+export default App;

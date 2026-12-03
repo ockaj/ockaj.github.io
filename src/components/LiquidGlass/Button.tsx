@@ -1,11 +1,10 @@
-import { memo } from "react";
 import { InteractiveGlass } from "./Glass";
 import { type GlassButtonPropsWithRef } from "./internal/types";
 
 /**
  * Tactile glass button and anchor primitive with physical spring feedback.
  */
-export const LiquidGlassButton = memo(function LiquidGlassButton({
+export function LiquidGlassButton({
   href,
   springScale,
   disabled,
@@ -35,6 +34,6 @@ export const LiquidGlassButton = memo(function LiquidGlassButton({
       magneticStrength={magneticStrength}
     />
   );
-});
+}
 
 LiquidGlassButton.displayName = "LiquidGlassButton";

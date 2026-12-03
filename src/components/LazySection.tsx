@@ -1,17 +1,16 @@
 import {
-  memo,
   useState,
   useEffect,
   useLayoutEffect,
   useEffectEvent,
-  useCallback,
   useRef,
   type ReactNode,
 } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { Skeleton, BoneSuspense } from "boneyard-js/react";
 import type { SnapshotConfig } from "boneyard-js";
 import { cn } from "cn";
+import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { getSkeletonStyle } from "../utils/bonesHelper";
 import { isBoneyardBuild } from "../utils/boneyard";
 import { requestIdle, cancelIdle } from "../utils/idleCallback";
@@ -84,7 +83,7 @@ function LazySection({
   children,
   snapshotConfig = DEFAULT_SNAPSHOT_CONFIG,
 }: Readonly<LazySectionProps>) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const initialStyle = prefersReducedMotion
     ? INITIAL_STYLE_REDUCED
     : INITIAL_STYLE_MOTION;
@@ -99,9 +98,9 @@ function LazySection({
   const isContentReady = loadPhase === "ready";
   const sectionRef = useRef<HTMLElement | null>(null);
 
-  const handleContentReady = useCallback(() => {
+  const handleContentReady = () => {
     setLoadPhase("ready");
-  }, []);
+  };
 
   useEffect(() => {
     if (hasLoaded) return;
@@ -157,7 +156,7 @@ function LazySection({
       className="overflow-x-clip bg-transparent pt-16 md:pt-24"
     >
       <div className="mx-auto max-w-300">
-        <motion.div
+        <m.div
           initial={initialStyle}
           whileInView={SECTION_ANIMATE}
           viewport={SECTION_VIEWPORT}
@@ -168,8 +167,8 @@ function LazySection({
           )}
         >
           {header}
-        </motion.div>
-        <motion.div
+        </m.div>
+        <m.div
           initial={initialStyle}
           whileInView={SECTION_ANIMATE}
           viewport={SECTION_VIEWPORT}
@@ -200,10 +199,10 @@ function LazySection({
               {null}
             </Skeleton>
           )}
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
 }
 
-export default memo(LazySection);
+export default LazySection;

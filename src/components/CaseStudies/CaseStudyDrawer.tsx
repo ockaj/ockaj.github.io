@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { Activity, FileText } from "lucide-react";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -21,12 +20,12 @@ interface DrawerProps {
   onExitComplete?: () => void;
 }
 
-const CaseStudyDrawer = memo(function CaseStudyDrawer({
+function CaseStudyDrawer({
   open,
   study,
   onClose,
   onExitComplete,
-}: DrawerProps) {
+}: Readonly<DrawerProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   if (!study) return null;
@@ -42,7 +41,7 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
       onExitComplete={onExitComplete}
     >
       {/* Scrollable Content Container */}
-      <motion.div
+      <m.div
         custom={prefersReducedMotion}
         variants={drawerContentVariants}
         initial="hidden"
@@ -50,7 +49,7 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
         className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain p-6 pb-safe-6 select-text md:p-8 md:pb-8"
       >
         {/* Header */}
-        <motion.div variants={drawerItemVariants} custom={prefersReducedMotion}>
+        <m.div variants={drawerItemVariants} custom={prefersReducedMotion}>
           <div className="mb-2 flex items-center gap-2">
             <span className="size-1.5 rounded-full bg-accent" />
             <span className="text-sm font-bold tracking-wider text-accent uppercase">
@@ -63,10 +62,10 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
           <p className="mt-0.5 text-sm leading-relaxed text-pretty text-muted md:text-base">
             {study.subtitle}
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Core Info */}
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="space-y-4"
@@ -80,10 +79,10 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
           <div className="markdown-prose text-base leading-relaxed text-pretty text-text-primary/80">
             <study.Content components={mdxComponents} />
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Results Grid */}
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="space-y-4"
@@ -118,11 +117,11 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
               </p>
             </StaticGlass>
           )}
-        </motion.div>
+        </m.div>
 
         {/* AS-IS vs TO-BE comparison */}
         {study.asIsFlow.length > 0 || study.toBeFlow.length > 0 ? (
-          <motion.div
+          <m.div
             variants={drawerItemVariants}
             custom={prefersReducedMotion}
             className="space-y-4"
@@ -173,12 +172,12 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
                 </div>
               ) : null}
             </div>
-          </motion.div>
+          </m.div>
         ) : null}
 
         {/* Methodology & Timeline */}
         {study.methodology.length > 0 || study.deliverables.length > 0 ? (
-          <motion.div
+          <m.div
             variants={drawerItemVariants}
             custom={prefersReducedMotion}
             className="grid grid-cols-1 gap-6 md:grid-cols-2"
@@ -220,11 +219,11 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
                 </ul>
               </div>
             ) : null}
-          </motion.div>
+          </m.div>
         ) : null}
 
         {/* CTA / Close */}
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="flex items-center justify-between gap-4 border-t border-white/5 pt-6"
@@ -235,10 +234,10 @@ const CaseStudyDrawer = memo(function CaseStudyDrawer({
           >
             Request project details ↗
           </LiquidGlassButton>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </BaseDrawer>
   );
-});
+}
 
 export default CaseStudyDrawer;

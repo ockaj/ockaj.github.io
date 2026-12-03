@@ -1,10 +1,13 @@
-import { useEffect, useCallback, useState, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useState, useRef } from "react";
+import { m } from "motion/react";
 import { Avatar } from "@base-ui/react/avatar";
 import { Menu, X } from "lucide-react";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
-import { useIsMobile } from "../../hooks/useMediaQuery";
+import {
+  useIsMobile,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 import { useModal, navigateTo } from "../../hooks/useAppNavigation";
 import { useAppStore } from "../../store/useAppStore";
 import { cn } from "cn";
@@ -41,8 +44,7 @@ function getMenuIconAnim(isOpen: boolean, isMotionReduced: boolean) {
 
 export default function Navbar() {
   const isMobile = useIsMobile();
-  const prefersReducedMotion = useReducedMotion();
-  const isMotionReduced = !!prefersReducedMotion;
+  const isMotionReduced = usePrefersReducedMotion();
   const localSentinelRef = useRef<HTMLDivElement>(null);
   const capsuleRef = useRef<HTMLDivElement>(null);
 
@@ -100,21 +102,18 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  const handleToggle = useCallback(() => {
+  const handleToggle = () => {
     if (isOpen) {
       closeNavModal();
     } else {
       openNavModal();
     }
-  }, [isOpen, closeNavModal, openNavModal]);
+  };
 
-  const handleNav = useCallback(
-    (id: string) => {
-      closeNavModal();
-      navigateTo(id);
-    },
-    [closeNavModal],
-  );
+  const handleNav = (id: string) => {
+    closeNavModal();
+    navigateTo(id);
+  };
 
   return (
     <>
@@ -126,7 +125,7 @@ export default function Navbar() {
         aria-label="Main Navigation"
         className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4 pt-safe-4 md:pt-6"
       >
-        <motion.div
+        <m.div
           ref={capsuleRef}
           className={cn(
             "navbar-capsule pointer-events-auto relative isolate z-50 flex w-full max-w-85vw items-center justify-between gap-1 overflow-hidden rounded-full bg-surface/40 p-1.75 backdrop-blur-md backdrop-saturate-150 md:w-auto md:max-w-95vw md:justify-start md:gap-1.5 md:overflow-visible",
@@ -207,7 +206,7 @@ export default function Navbar() {
               className="size-11 p-0"
             >
               <span className="pointer-events-none relative flex size-4 items-center justify-center">
-                <motion.span
+                <m.span
                   className="absolute inset-0 flex items-center justify-center"
                   initial={false}
                   animate={getCloseIconAnim(isOpen, isMotionReduced)}
@@ -216,8 +215,8 @@ export default function Navbar() {
                   }
                 >
                   <X size={16} />
-                </motion.span>
-                <motion.span
+                </m.span>
+                <m.span
                   className="absolute inset-0 flex items-center justify-center"
                   initial={false}
                   animate={getMenuIconAnim(isOpen, isMotionReduced)}
@@ -226,11 +225,11 @@ export default function Navbar() {
                   }
                 >
                   <Menu size={16} />
-                </motion.span>
+                </m.span>
               </span>
             </LiquidGlassButton>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Mobile Menu Dropdown Panel (Mobile Only) */}
         {isMobile ? (

@@ -1,6 +1,6 @@
-import { memo, useEffect, useRef, useCallback } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
-  motion,
+  m,
   useMotionValue,
   useInView,
   animate,
@@ -34,7 +34,7 @@ interface ProcessMobileSlideProps {
   nudgeX?: MotionValue<number>;
 }
 
-const ProcessMobileSlide = memo(function ProcessMobileSlide({
+function ProcessMobileSlide({
   topic,
   idx,
   isActive,
@@ -64,7 +64,7 @@ const ProcessMobileSlide = memo(function ProcessMobileSlide({
         motionClass,
       )}
     >
-      <motion.div
+      <m.div
         style={nudgeX ? { x: nudgeX } : undefined}
         className="flex size-full flex-col"
       >
@@ -91,10 +91,10 @@ const ProcessMobileSlide = memo(function ProcessMobileSlide({
             badges={false}
           />
         </InteractiveGlass>
-      </motion.div>
+      </m.div>
     </div>
   );
-});
+}
 
 function getTargetScrollOffset(
   container: HTMLElement,
@@ -147,17 +147,17 @@ function ProcessMobileCarousel({
   });
   const hasNudgedRef = useRef(false);
 
-  const interruptNudge = useCallback(() => {
+  const onInterruptNudge = useEffectEvent(() => {
     hasNudgedRef.current = true;
     nudgeX.stop();
     if (nudgeX.get() !== 0) {
       nudgeX.set(0);
     }
-  }, [nudgeX]);
+  });
 
   useEffect(() => {
     if (activeTopicId !== PROCESS_TOPICS[0].id) {
-      interruptNudge();
+      onInterruptNudge();
       return;
     }
     if (
@@ -194,7 +194,7 @@ function ProcessMobileCarousel({
         nudgeX.set(0);
       }
     };
-  }, [activeTopicId, isInView, prefersReducedMotion, nudgeX, interruptNudge]);
+  }, [activeTopicId, isInView, prefersReducedMotion, nudgeX]);
 
   // Smoothly scroll the snap container when activeTopicId changes externally
   useEffect(() => {
@@ -300,7 +300,7 @@ function ProcessMobileCarousel({
 
     const handleScroll = () => {
       if (isProgrammaticScrollRef.current) return;
-      interruptNudge();
+      onInterruptNudge();
       isUserScrollingRef.current = true;
       if (scrollFrameRef.current !== null) return;
 
@@ -325,7 +325,7 @@ function ProcessMobileCarousel({
     };
 
     const handleProgrammaticScrollInterruption = () => {
-      interruptNudge();
+      onInterruptNudge();
       resetProgrammaticScroll();
     };
 
@@ -355,7 +355,7 @@ function ProcessMobileCarousel({
         scrollFrameRef.current = null;
       }
     };
-  }, [selectTopic, interruptNudge]);
+  }, [selectTopic]);
 
   return (
     <div className="col-span-1 flex w-full min-w-0 flex-col justify-center">
@@ -383,4 +383,4 @@ function ProcessMobileCarousel({
   );
 }
 
-export default memo(ProcessMobileCarousel);
+export default ProcessMobileCarousel;

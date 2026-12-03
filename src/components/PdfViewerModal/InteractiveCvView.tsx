@@ -1,5 +1,4 @@
-import { memo, useCallback } from "react";
-import { motion, LayoutGroup } from "motion/react";
+import { m, LayoutGroup } from "motion/react";
 import { Mail, Phone, MapPin, Languages } from "lucide-react";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -47,7 +46,7 @@ function parseSkillItem(raw: string): { title: string; subtitle?: string } {
   return { title: raw.trim() };
 }
 
-const CvExperienceSection = memo(function CvExperienceSection({
+function CvExperienceSection({
   data,
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["experience"]>>) {
@@ -101,9 +100,9 @@ const CvExperienceSection = memo(function CvExperienceSection({
       )}
     </section>
   );
-});
+}
 
-const CvEducationSection = memo(function CvEducationSection({
+function CvEducationSection({
   data,
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["education"]>>) {
@@ -165,9 +164,9 @@ const CvEducationSection = memo(function CvEducationSection({
       )}
     </section>
   );
-});
+}
 
-const CvCertificatesSection = memo(function CvCertificatesSection({
+function CvCertificatesSection({
   data,
   lang,
 }: Readonly<
@@ -228,9 +227,9 @@ const CvCertificatesSection = memo(function CvCertificatesSection({
       )}
     </section>
   );
-});
+}
 
-const CvSkillsSection = memo(function CvSkillsSection({
+function CvSkillsSection({
   data,
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["skills"]>>) {
@@ -293,9 +292,9 @@ const CvSkillsSection = memo(function CvSkillsSection({
       </StaticGlass>
     </section>
   );
-});
+}
 
-const CvLanguagesSection = memo(function CvLanguagesSection({
+function CvLanguagesSection({
   data,
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["languages"]>>) {
@@ -334,7 +333,7 @@ const CvLanguagesSection = memo(function CvLanguagesSection({
       </StaticGlass>
     </section>
   );
-});
+}
 
 const CONTACT_PILL_CLASS =
   "inline-flex h-8 items-center px-3.5 text-sm font-normal text-muted";
@@ -348,11 +347,11 @@ interface CvPhoneContactProps {
   prefersReducedMotion: boolean | null;
 }
 
-const CvPhoneContact = memo(function CvPhoneContact({
+function CvPhoneContact({
   phone,
   lang,
   prefersReducedMotion,
-}: CvPhoneContactProps) {
+}: Readonly<CvPhoneContactProps>) {
   if (!phone) return null;
 
   const directionMultiplier = lang === "sk" ? 1 : -1;
@@ -362,7 +361,7 @@ const CvPhoneContact = memo(function CvPhoneContact({
     : SPRING.stage;
 
   const phoneText = (
-    <motion.span
+    <m.span
       key={phone}
       initial={{
         opacity: 0,
@@ -373,7 +372,7 @@ const CvPhoneContact = memo(function CvPhoneContact({
       className="inline-block whitespace-nowrap"
     >
       {phone}
-    </motion.span>
+    </m.span>
   );
 
   if (PHONE_PREFIX_REGEX.test(phone)) {
@@ -404,22 +403,22 @@ const CvPhoneContact = memo(function CvPhoneContact({
       {phoneText}
     </StaticGlass>
   );
-});
+}
 
 interface InteractiveCvViewProps {
   activeCv: CvDataLanguageSection;
   lang: "en" | "sk";
 }
 
-export const InteractiveCvView = memo(function InteractiveCvView({
+export function InteractiveCvView({
   activeCv,
   lang,
-}: InteractiveCvViewProps) {
+}: Readonly<InteractiveCvViewProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const handleLangChange = useCallback((val: string | number) => {
+  const handleLangChange = (val: string | number) => {
     useCvStore.getState().setLang(val as "en" | "sk");
-  }, []);
+  };
 
   const directionMultiplier = lang === "sk" ? 1 : -1;
   const roleXOffset = prefersReducedMotion ? 0 : 8 * directionMultiplier;
@@ -441,7 +440,7 @@ export const InteractiveCvView = memo(function InteractiveCvView({
               <h1 className="font-display text-3xl tracking-tight text-balance wrap-break-word text-text-primary md:text-4xl">
                 {activeCv.title}
               </h1>
-              <motion.p
+              <m.p
                 key={activeCv.role}
                 initial={{
                   opacity: 0,
@@ -452,12 +451,12 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                 className="font-body text-sm font-normal text-pretty wrap-break-word text-muted md:text-base"
               >
                 {activeCv.role}
-              </motion.p>
+              </m.p>
 
               {/* Contacts Strip */}
               <LayoutGroup id="cv-contact-strip">
                 <div className="flex flex-wrap items-center gap-2 pt-3 text-sm text-muted tabular-nums">
-                  <motion.span
+                  <m.span
                     layout={!prefersReducedMotion}
                     transition={headerTransition}
                     className="inline-flex"
@@ -469,7 +468,7 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                       innerClassName="inline-flex items-center gap-1.5 font-normal"
                     >
                       <MapPin size={14} className="shrink-0 text-accent" />
-                      <motion.span
+                      <m.span
                         key={activeCv.location}
                         initial={{
                           opacity: 0,
@@ -480,11 +479,11 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                         className="inline-block whitespace-nowrap"
                       >
                         {activeCv.location}
-                      </motion.span>
+                      </m.span>
                     </StaticGlass>
-                  </motion.span>
+                  </m.span>
 
-                  <motion.span
+                  <m.span
                     layout={!prefersReducedMotion}
                     transition={headerTransition}
                     className="inline-flex"
@@ -499,7 +498,7 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                       ariaLabel={`Email ${activeCv.email}`}
                     >
                       <Mail size={14} className="shrink-0 text-accent" />
-                      <motion.span
+                      <m.span
                         key={lang}
                         initial={{
                           opacity: 0,
@@ -510,11 +509,11 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                         className="inline-block whitespace-nowrap"
                       >
                         {activeCv.email}
-                      </motion.span>
+                      </m.span>
                     </LiquidGlassButton>
-                  </motion.span>
+                  </m.span>
 
-                  <motion.span
+                  <m.span
                     layout={!prefersReducedMotion}
                     transition={headerTransition}
                     className="inline-flex"
@@ -524,7 +523,7 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                       lang={lang}
                       prefersReducedMotion={prefersReducedMotion}
                     />
-                  </motion.span>
+                  </m.span>
                 </div>
               </LayoutGroup>
             </div>
@@ -577,7 +576,7 @@ export const InteractiveCvView = memo(function InteractiveCvView({
             : activeSpring;
 
           return (
-            <motion.div
+            <m.div
               key={gridLang}
               aria-hidden={!isSelected}
               inert={!isSelected}
@@ -627,10 +626,10 @@ export const InteractiveCvView = memo(function InteractiveCvView({
                   <CvLanguagesSection data={data.languages} lang={gridLang} />
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
     </div>
   );
-});
+}

@@ -1,4 +1,4 @@
-import { motion, useTransform, type MotionValue } from "motion/react";
+import { m, useTransform, type MotionValue } from "motion/react";
 import {
   loadingNodeOpacityAnimate as nodeOpacityAnimate,
   loadingNodeOpacityTransition as nodeOpacityTransition,
@@ -200,7 +200,7 @@ export default function LoadingBpmnDiagram({
         <StaticBpmnConnections />
 
         {/* Active Drawing Connections */}
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 98 120 L 170 120"
           stroke="hsl(var(--accent))"
@@ -211,7 +211,7 @@ export default function LoadingBpmnDiagram({
             opacity: path1Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 290 120 L 367 120"
           stroke="hsl(var(--accent))"
@@ -222,7 +222,7 @@ export default function LoadingBpmnDiagram({
             opacity: path2Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 423 120 L 440 120 L 440 65 L 480 65"
           stroke="hsl(var(--accent))"
@@ -234,7 +234,7 @@ export default function LoadingBpmnDiagram({
             opacity: path3Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 423 120 L 440 120 L 440 175 L 480 175"
           stroke="hsl(var(--accent))"
@@ -246,7 +246,7 @@ export default function LoadingBpmnDiagram({
             opacity: path3Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 600 65 L 650 65 L 650 92"
           stroke="hsl(var(--accent))"
@@ -258,7 +258,7 @@ export default function LoadingBpmnDiagram({
             opacity: path4Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 600 175 L 650 175 L 650 148"
           stroke="hsl(var(--accent))"
@@ -270,7 +270,7 @@ export default function LoadingBpmnDiagram({
             opacity: path4Visible,
           }}
         />
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 678 120 L 692 120"
           stroke="hsl(var(--accent))"
@@ -287,7 +287,7 @@ export default function LoadingBpmnDiagram({
         <StaticBpmnNodeBases />
 
         {/* NODE 1: Start Event Glow */}
-        <motion.circle
+        <m.circle
           initial={{ opacity: 0 }}
           cx="80"
           cy="120"
@@ -301,7 +301,7 @@ export default function LoadingBpmnDiagram({
         />
 
         {/* NODE 2: Task 1 Glow */}
-        <motion.rect
+        <m.rect
           initial={{ opacity: 0 }}
           x="170"
           y="90"
@@ -317,7 +317,7 @@ export default function LoadingBpmnDiagram({
         />
 
         {/* NODE 3: Gateway Glow */}
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 395 92 L 423 120 L 395 148 L 367 120 Z"
           stroke="hsl(var(--accent))"
@@ -337,7 +337,7 @@ export default function LoadingBpmnDiagram({
         </g>
 
         {/* NODE 4a: Task 2 Glow */}
-        <motion.rect
+        <m.rect
           initial={{ opacity: 0 }}
           x="480"
           y="35"
@@ -353,7 +353,7 @@ export default function LoadingBpmnDiagram({
         />
 
         {/* NODE 4b: Task 3 Glow */}
-        <motion.rect
+        <m.rect
           initial={{ opacity: 0 }}
           x="480"
           y="145"
@@ -369,7 +369,7 @@ export default function LoadingBpmnDiagram({
         />
 
         {/* NODE 4c: Merge Gateway Glow */}
-        <motion.path
+        <m.path
           initial={{ opacity: 0 }}
           d="M 650 92 L 678 120 L 650 148 L 622 120 Z"
           stroke="hsl(var(--accent))"
@@ -391,7 +391,7 @@ export default function LoadingBpmnDiagram({
         </g>
 
         {/* NODE 5: End Event Glow */}
-        <motion.circle
+        <m.circle
           initial={{ opacity: 0 }}
           cx="710"
           cy="120"

@@ -1,6 +1,4 @@
 import {
-  useCallback,
-  useMemo,
   type CSSProperties,
   type HTMLAttributes,
   type MouseEvent,
@@ -83,61 +81,40 @@ export function TabsProvider({
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
 
-  const contextValue = useMemo<TabsContextValue>(
-    () => ({
-      state: {
-        variant,
-        orientation,
-        isMobileNav,
-        isTouchDevice,
-        roundedClass: effectiveRoundedClass,
-        highlightClassName,
-        highlightStyle,
-        role,
-        prefersReducedMotion,
-      },
-      actions: {
-        registerTab: controller.registerTab,
-        pressTab: controller.pressTab,
-        releaseTab: controller.releaseTab,
-        cancelTabPress: controller.cancelTabPress,
-        leaveTab: controller.leaveTab,
-        hoverTab: controller.hoverTab,
-        selectTab: controller.selectTab,
-        notifyLayoutComplete: controller.notifyLayoutComplete,
-        onChange,
-      },
-      meta: {
-        store: controller.store,
-        layoutId,
-        scaleX,
-        scaleY,
-      },
-    }),
-    [
-      controller,
-      scaleX,
-      scaleY,
-      onChange,
+  const contextValue: TabsContextValue = {
+    state: {
+      variant,
       orientation,
       isMobileNav,
       isTouchDevice,
-      layoutId,
-      variant,
-      effectiveRoundedClass,
+      roundedClass: effectiveRoundedClass,
       highlightClassName,
       highlightStyle,
       role,
       prefersReducedMotion,
-    ],
-  );
-
-  const handleContainerMouseMove = useCallback(
-    (e: MouseEvent<HTMLDivElement>) => {
-      controller.recordPointerMove(e.clientX, e.clientY, performance.now());
     },
-    [controller],
-  );
+    actions: {
+      registerTab: controller.registerTab,
+      pressTab: controller.pressTab,
+      releaseTab: controller.releaseTab,
+      cancelTabPress: controller.cancelTabPress,
+      leaveTab: controller.leaveTab,
+      hoverTab: controller.hoverTab,
+      selectTab: controller.selectTab,
+      notifyLayoutComplete: controller.notifyLayoutComplete,
+      onChange,
+    },
+    meta: {
+      store: controller.store,
+      layoutId,
+      scaleX,
+      scaleY,
+    },
+  };
+
+  const handleContainerMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    controller.recordPointerMove(e.clientX, e.clientY, performance.now());
+  };
 
   const handleContainerMouseLeave = (e: MouseEvent<HTMLDivElement>) => {
     if (!canLeaveTabs || canLeaveTabs()) {

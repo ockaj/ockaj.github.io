@@ -1,5 +1,4 @@
 import {
-  useCallback,
   type CSSProperties,
   type DragEvent,
   type KeyboardEvent,
@@ -8,7 +7,7 @@ import {
   type ReactNode,
   type ElementType,
 } from "react";
-import { clamp, motion, type MotionStyle } from "motion/react";
+import { clamp, m, type MotionStyle } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
@@ -34,32 +33,29 @@ export const TAP_RELEASE_TRANSITION = {
   scaleY: SPRING.glassTouchRelease,
 } as const;
 
-export function useKeyboardClick(
+export function createKeyboardClickHandler(
   onClick?: (e: MouseEvent<HTMLElement>) => void,
 ) {
-  return useCallback(
-    (e: KeyboardEvent<HTMLElement>) => {
-      if ((e.key === "Enter" || e.key === " ") && onClick) {
-        e.preventDefault();
-        const syntheticMouseEvent = Object.create(e);
-        syntheticMouseEvent.type = "click";
-        syntheticMouseEvent.button = 0;
-        syntheticMouseEvent.buttons = 1;
-        onClick(syntheticMouseEvent as MouseEvent<HTMLElement>);
-      }
-    },
-    [onClick],
-  );
+  return (e: KeyboardEvent<HTMLElement>) => {
+    if ((e.key === "Enter" || e.key === " ") && onClick) {
+      e.preventDefault();
+      const syntheticMouseEvent = Object.create(e);
+      syntheticMouseEvent.type = "click";
+      syntheticMouseEvent.button = 0;
+      syntheticMouseEvent.buttons = 1;
+      onClick(syntheticMouseEvent as MouseEvent<HTMLElement>);
+    }
+  };
 }
 
 export const SEMANTIC_CONTAINERS = new Set(["article"]);
 
 export const TAG_MAP: { readonly [tag: string]: ElementType | undefined } = {
-  a: motion.a,
-  button: motion.button,
-  div: motion.div,
-  span: motion.span,
-  article: motion.article,
+  a: m.a,
+  button: m.button,
+  div: m.div,
+  span: m.span,
+  article: m.article,
 };
 
 type GlassTagElement = (props: LiquidGlassTagProps) => ReactNode;

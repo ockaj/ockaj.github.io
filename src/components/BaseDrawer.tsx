@@ -1,17 +1,14 @@
 import {
   createContext,
   use,
-  useMemo,
-  useCallback,
   useState,
   useRef,
   useEffect,
-  ReactNode,
-  memo,
+  type ReactNode,
 } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import {
-  motion,
+  m,
   AnimatePresence,
   useDragControls,
   Variants,
@@ -111,7 +108,7 @@ function useSyntheticClickSuppression() {
     };
   }, []);
 
-  const suppressSyntheticClick = useCallback(() => {
+  const suppressSyntheticClick = () => {
     cleanupRef.current();
 
     if (typeof document === "undefined") return;
@@ -150,7 +147,7 @@ function useSyntheticClickSuppression() {
 
     document.addEventListener("pointerdown", restore, true);
     document.addEventListener("click", restore, true);
-  }, []);
+  };
 
   return suppressSyntheticClick;
 }
@@ -164,7 +161,7 @@ function DrawerBackdrop() {
     <Dialog.Backdrop
       onClick={onClose}
       render={
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition }}
           exit={{ opacity: 0, transition }}
@@ -255,25 +252,25 @@ function useDrawerDrag(open: boolean, onClose: () => void) {
     }
   }
 
-  const handleDragEnd = useCallback(
-    (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-      const projectedX =
-        info.offset.x + (info.velocity.x / 1000) * (0.998 / (1 - 0.998));
-      const isDeliberateSwipe = info.offset.x > 60;
-      const reachedThreshold = projectedX > 200 || info.velocity.x > 750;
-      if (isDeliberateSwipe && reachedThreshold) {
-        suppressSyntheticClick();
-        setExitVelocityX(info.velocity.x);
-        onClose();
-      }
-    },
-    [onClose, suppressSyntheticClick],
-  );
+  const handleDragEnd = (
+    _e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    const projectedX =
+      info.offset.x + (info.velocity.x / 1000) * (0.998 / (1 - 0.998));
+    const isDeliberateSwipe = info.offset.x > 60;
+    const reachedThreshold = projectedX > 200 || info.velocity.x > 750;
+    if (isDeliberateSwipe && reachedThreshold) {
+      suppressSyntheticClick();
+      setExitVelocityX(info.velocity.x);
+      onClose();
+    }
+  };
 
   return { canDrag, dragControls, exitVelocityX, handleDragEnd };
 }
 
-const BaseDrawer = memo(function BaseDrawer({
+function BaseDrawer({
   open = true,
   title,
   icon,
@@ -282,7 +279,7 @@ const BaseDrawer = memo(function BaseDrawer({
   maxWidthClass = "max-w-2xl",
   hashId = "drawer",
   onExitComplete,
-}: BaseDrawerProps) {
+}: Readonly<BaseDrawerProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { canDrag, dragControls, exitVelocityX, handleDragEnd } = useDrawerDrag(
     open,
@@ -291,14 +288,11 @@ const BaseDrawer = memo(function BaseDrawer({
 
   useOverlay(open, onClose, hashId);
 
-  const drawerContextValue = useMemo(
-    () => ({
-      canDrag,
-      dragControls,
-      onClose,
-    }),
-    [canDrag, dragControls, onClose],
-  );
+  const drawerContextValue: DrawerContextValue = {
+    canDrag,
+    dragControls,
+    onClose,
+  };
 
   if (typeof document === "undefined") return null;
 
@@ -321,7 +315,7 @@ const BaseDrawer = memo(function BaseDrawer({
 
               <Dialog.Popup
                 render={
-                  <motion.div
+                  <m.div
                     custom={{
                       prefersReducedMotion: !!prefersReducedMotion,
                       exitVelocityX,
@@ -362,6 +356,6 @@ const BaseDrawer = memo(function BaseDrawer({
       </AnimatePresence>
     </Dialog.Root>
   );
-});
+}
 
 export default BaseDrawer;

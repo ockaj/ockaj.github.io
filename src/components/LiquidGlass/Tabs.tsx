@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { TabButton, type TabButtonBaseProps } from "./internal/TabButton";
 import { TabsProvider, type TabsShellProps } from "./internal/TabsShell";
 import { useTabsShellController } from "./internal/useTabsShell";
@@ -9,7 +9,7 @@ type TabsProps<T extends string | number = string | number> = TabsShellProps<T>;
 
 type TabProps = TabButtonBaseProps;
 
-function TabsInner<T extends TabValue>({
+function Tabs<T extends TabValue>({
   value,
   onChange,
   layoutId,
@@ -23,7 +23,7 @@ function TabsInner<T extends TabValue>({
   style,
   role = "tablist",
   ...rest
-}: Readonly<TabsProps<T>>) {
+}: Readonly<TabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
     value,
     layoutId,
@@ -50,19 +50,12 @@ function TabsInner<T extends TabValue>({
   );
 }
 
-interface TabsComponent {
-  <T extends string | number>(props: Readonly<TabsProps<T>>): ReactNode;
-  displayName?: string;
-}
-
-const Tabs: TabsComponent = memo(TabsInner) as TabsComponent;
 Tabs.displayName = "Tabs";
 
-function TabComponent(props: Readonly<TabProps>) {
+function Tab(props: Readonly<TabProps>) {
   return <TabButton {...props} />;
 }
 
-const Tab = memo(TabComponent);
 Tab.displayName = "Tab";
 
 export { Tabs, Tab };

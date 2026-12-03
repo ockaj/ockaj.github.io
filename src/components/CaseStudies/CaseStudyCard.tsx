@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
@@ -9,10 +8,7 @@ interface CardProps {
   onOpen: (study: CaseStudyDetail) => void;
 }
 
-const CaseStudyCard = memo(function CaseStudyCard({
-  study,
-  onOpen,
-}: CardProps) {
+function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
   return (
     <InteractiveGlass
       as="article"
@@ -117,6 +113,6 @@ const CaseStudyCard = memo(function CaseStudyCard({
       </div>
     </InteractiveGlass>
   );
-});
+}
 
 export default CaseStudyCard;

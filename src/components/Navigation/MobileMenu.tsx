@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useEffect } from "react";
+import { AnimatePresence, m } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import {
   mobileMenuBackdropVariants,
@@ -29,17 +29,13 @@ function MobileMenu({
   onClose,
   onChange,
 }: Readonly<MobileMenuProps>) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const isMotionReduced = !!prefersReducedMotion;
+  const isMotionReduced = usePrefersReducedMotion();
 
-  const allLinks = useMemo<readonly NavLinkItem[]>(
-    () => [
-      { id: "home", label: "Home" },
-      ...navLinks,
-      { id: "contact", label: "Contact" },
-    ],
-    [navLinks],
-  );
+  const allLinks: readonly NavLinkItem[] = [
+    { id: "home", label: "Home" },
+    ...navLinks,
+    { id: "contact", label: "Contact" },
+  ];
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-mobile-nav-open", isOpen);
@@ -64,7 +60,7 @@ function MobileMenu({
     <>
       <AnimatePresence>
         {isOpen ? (
-          <motion.div
+          <m.div
             key="mobile-menu-backdrop"
             initial="hidden"
             animate="visible"
@@ -80,7 +76,7 @@ function MobileMenu({
 
       <AnimatePresence>
         {isOpen ? (
-          <motion.div
+          <m.div
             key="mobile-nav-panel"
             variants={mobileMenuPanelVariants}
             initial="hidden"
@@ -120,24 +116,11 @@ function MobileMenu({
                 ))}
               </Tabs>
             </div>
-          </motion.div>
+          </m.div>
         ) : null}
       </AnimatePresence>
     </>
   );
 }
 
-function areMobileMenuPropsEqual(
-  prev: Readonly<MobileMenuProps>,
-  next: Readonly<MobileMenuProps>,
-): boolean {
-  return (
-    prev.isOpen === next.isOpen &&
-    prev.active === next.active &&
-    prev.onClose === next.onClose &&
-    prev.onChange === next.onChange &&
-    prev.navLinks === next.navLinks
-  );
-}
-
-export default memo(MobileMenu, areMobileMenuPropsEqual);
+export default MobileMenu;

@@ -1,10 +1,8 @@
 import {
   createContext,
-  memo,
   use,
   useCallback,
   useLayoutEffect,
-  useMemo,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -152,7 +150,7 @@ function DraggableTabsController({
   );
 }
 
-function DraggableTabsInner<T extends TabValue>({
+function DraggableTabs<T extends TabValue>({
   value,
   onChange,
   layoutId,
@@ -167,7 +165,7 @@ function DraggableTabsInner<T extends TabValue>({
   role = "tablist",
   capsuleOffsetX,
   ...rest
-}: Readonly<DraggableTabsProps<T>>) {
+}: Readonly<DraggableTabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
     value,
     layoutId,
@@ -183,38 +181,30 @@ function DraggableTabsInner<T extends TabValue>({
     bridgeRef.current = bridge;
   }, []);
 
-  const canLeaveTabs = useCallback(
-    () => !(isDraggable && bridgeRef.current?.isGrabActive()),
-    [isDraggable],
-  );
+  const canLeaveTabs = () =>
+    !(isDraggable && bridgeRef.current?.isGrabActive());
 
-  const shouldSuppressClickCapture = useCallback(
-    () =>
-      Boolean(isDraggable && bridgeRef.current?.consumeDragClickSuppression()),
-    [isDraggable],
-  );
+  const shouldSuppressClickCapture = () =>
+    Boolean(isDraggable && bridgeRef.current?.consumeDragClickSuppression());
 
-  const draggableContextValue = useMemo<DraggableTabsContextValue>(
-    () => ({
-      isDraggable,
-      bridge: isDraggable
-        ? {
-            registerTabElement: (val, el) => {
-              bridgeRef.current?.registerTabElement(val, el);
-            },
-            measureTabs: () => {
-              bridgeRef.current?.measureTabs();
-            },
-            handleTabPointerDown: (val, e) =>
-              bridgeRef.current?.handleTabPointerDown(val, e) ?? false,
-            consumeDragClickSuppression: () =>
-              bridgeRef.current?.consumeDragClickSuppression() ?? false,
-            isGrabActive: () => bridgeRef.current?.isGrabActive() ?? false,
-          }
-        : NOOP_BRIDGE,
-    }),
-    [isDraggable],
-  );
+  const draggableContextValue: DraggableTabsContextValue = {
+    isDraggable,
+    bridge: isDraggable
+      ? {
+          registerTabElement: (val, el) => {
+            bridgeRef.current?.registerTabElement(val, el);
+          },
+          measureTabs: () => {
+            bridgeRef.current?.measureTabs();
+          },
+          handleTabPointerDown: (val, e) =>
+            bridgeRef.current?.handleTabPointerDown(val, e) ?? false,
+          consumeDragClickSuppression: () =>
+            bridgeRef.current?.consumeDragClickSuppression() ?? false,
+          isGrabActive: () => bridgeRef.current?.isGrabActive() ?? false,
+        }
+      : NOOP_BRIDGE,
+  };
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
 
@@ -261,19 +251,9 @@ function DraggableTabsInner<T extends TabValue>({
   );
 }
 
-interface DraggableTabsComponent {
-  <T extends string | number>(
-    props: Readonly<DraggableTabsProps<T>>,
-  ): ReactNode;
-  displayName?: string;
-}
-
-const DraggableTabs: DraggableTabsComponent = memo(
-  DraggableTabsInner,
-) as DraggableTabsComponent;
 DraggableTabs.displayName = "DraggableTabs";
 
-function DraggableTabComponent(props: Readonly<DraggableTabProps>) {
+function DraggableTab(props: Readonly<DraggableTabProps>) {
   const draggableCtx = use(DraggableTabsContext);
   if (!draggableCtx) {
     throw new Error(
@@ -289,7 +269,6 @@ function DraggableTabComponent(props: Readonly<DraggableTabProps>) {
   );
 }
 
-const DraggableTab = memo(DraggableTabComponent);
 DraggableTab.displayName = "DraggableTab";
 
 export { DraggableTabs, DraggableTab };

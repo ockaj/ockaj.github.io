@@ -1,13 +1,14 @@
-import { useRef, useMemo, useCallback, useLayoutEffect } from "react";
+import { useRef, useLayoutEffect, useEffectEvent } from "react";
 import {
   animate,
-  motion,
+  m,
   useComposedRefs,
   useMotionValue,
-  useReducedMotion,
   type AnimationPlaybackControlsWithThen,
   type MotionStyle,
+  type MotionValue,
 } from "motion/react";
+import { usePrefersReducedMotion } from "../../../hooks/useMediaQuery";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 
 import Ripple from "./Ripple";
@@ -18,7 +19,7 @@ import {
   TAP_PRESS_TRANSITION,
   TAP_RELEASE_TRANSITION,
   SEMANTIC_CONTAINERS,
-  useKeyboardClick,
+  createKeyboardClickHandler,
   TAG_MAP,
   resolveGlassSurfaceProps,
   getEntryDimensions,
@@ -54,27 +55,29 @@ function useMobileTapScale(
     }
   });
 
-  const stopScaleAnimations = useCallback(() => {
+  const stopScaleAnimations = () => {
     animationsRef.current.x?.stop();
     animationsRef.current.y?.stop();
     animationsRef.current.x = null;
     animationsRef.current.y = null;
-  }, []);
+  };
+
+  const onStopScaleAnimations = useEffectEvent(stopScaleAnimations);
 
   useLayoutEffect(() => {
     if (!enableTapGestures) {
       isTappingRef.current = false;
-      stopScaleAnimations();
+      onStopScaleAnimations();
       scaleX.set(1);
       scaleY.set(1);
       tapWillChange.set("auto");
     }
     return () => {
-      stopScaleAnimations();
+      onStopScaleAnimations();
     };
-  }, [enableTapGestures, scaleX, scaleY, stopScaleAnimations, tapWillChange]);
+  }, [enableTapGestures, scaleX, scaleY, tapWillChange]);
 
-  const handleTapStart = useCallback(() => {
+  const handleTapStart = () => {
     isTappingRef.current = true;
     tapWillChange.set("transform");
     stopScaleAnimations();
@@ -93,9 +96,9 @@ function useMobileTapScale(
       tapScale,
       TAP_PRESS_TRANSITION.scaleY,
     );
-  }, [scaleX, scaleY, stopScaleAnimations, tapWillChange]);
+  };
 
-  const handleTapEnd = useCallback(() => {
+  const handleTapEnd = () => {
     isTappingRef.current = false;
     stopScaleAnimations();
     animationsRef.current.x = animate(scaleX, 1, {
@@ -107,7 +110,7 @@ function useMobileTapScale(
       },
     });
     animationsRef.current.y = animate(scaleY, 1, TAP_RELEASE_TRANSITION.scaleY);
-  }, [scaleX, scaleY, stopScaleAnimations, tapWillChange]);
+  };
 
   return {
     scaleX,
@@ -115,6 +118,24 @@ function useMobileTapScale(
     tapWillChange,
     handleTapStart,
     handleTapEnd,
+  };
+}
+
+function computeMobileTagStyle(
+  style: MotionStyle | undefined,
+  enableTapGestures: boolean,
+  scaleX: MotionValue<number>,
+  scaleY: MotionValue<number>,
+  tapWillChange: MotionValue<"auto" | "transform">,
+): MotionStyle {
+  return {
+    WebkitBackfaceVisibility: enableTapGestures ? "hidden" : undefined,
+    backfaceVisibility: enableTapGestures ? "hidden" : undefined,
+    willChange:
+      style?.willChange ?? (enableTapGestures ? tapWillChange : undefined),
+    scaleX: enableTapGestures ? scaleX : undefined,
+    scaleY: enableTapGestures ? scaleY : undefined,
+    ...style,
   };
 }
 
@@ -139,8 +160,7 @@ export default function LiquidGlassMobile(
     ...domProps
   } = props;
 
-  const prefersReducedMotion = useReducedMotion();
-  const isMotionReduced = !!prefersReducedMotion;
+  const isMotionReduced = usePrefersReducedMotion();
   const effectiveSpringScale = springScale && !isMotionReduced;
   const isDisabled = Boolean(
     domProps.disabled ||
@@ -166,35 +186,22 @@ export default function LiquidGlassMobile(
     onPointerDown: handlePointerDown,
   } = useRipple(rendersRipple);
 
-  const handleKeyDown = useKeyboardClick(onClick);
+  const handleKeyDown = createKeyboardClickHandler(onClick);
 
-  const tagStyle = useMemo<MotionStyle>(() => {
-    return {
-      WebkitBackfaceVisibility: enableTapGestures ? "hidden" : undefined,
-      backfaceVisibility: enableTapGestures ? "hidden" : undefined,
-      willChange:
-        style?.willChange ?? (enableTapGestures ? tapWillChange : undefined),
-      scaleX: enableTapGestures ? scaleX : undefined,
-      scaleY: enableTapGestures ? scaleY : undefined,
-      ...style,
-    };
-  }, [enableTapGestures, scaleX, scaleY, style, tapWillChange]);
-
-  const sharedAnimationProps = useMemo(
-    () => ({
-      onTapStart: enableTapGestures ? handleTapStart : undefined,
-      onTap: enableTapGestures ? handleTapEnd : undefined,
-      onTapCancel: enableTapGestures ? handleTapEnd : undefined,
-      onPointerDown: rendersRipple ? handlePointerDown : undefined,
-    }),
-    [
-      enableTapGestures,
-      handlePointerDown,
-      handleTapEnd,
-      handleTapStart,
-      rendersRipple,
-    ],
+  const tagStyle = computeMobileTagStyle(
+    style,
+    enableTapGestures,
+    scaleX,
+    scaleY,
+    tapWillChange,
   );
+
+  const sharedAnimationProps = {
+    onTapStart: enableTapGestures ? handleTapStart : undefined,
+    onTap: enableTapGestures ? handleTapEnd : undefined,
+    onTapCancel: enableTapGestures ? handleTapEnd : undefined,
+    onPointerDown: rendersRipple ? handlePointerDown : undefined,
+  };
 
   const {
     isInline,
@@ -220,7 +227,7 @@ export default function LiquidGlassMobile(
   });
 
   const ContentTag = isInline ? "span" : "div";
-  const Tag = href ? motion.a : (TAG_MAP[as] ?? motion.div);
+  const Tag = href ? m.a : (TAG_MAP[as] ?? m.div);
 
   return (
     <Tag ref={handleRef} {...tagProps}>

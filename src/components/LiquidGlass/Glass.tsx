@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { useIsMobile } from "../../hooks/useMediaQuery";
 import LiquidGlassMobile from "./internal/LiquidGlassMobile";
 import LiquidGlassDesktop from "./internal/LiquidGlassDesktop";
@@ -7,7 +6,7 @@ import { type InteractiveGlassPropsWithRef } from "./internal/types";
 /**
  * Dynamic glass surface with desktop physics and mobile touch support.
  */
-export const InteractiveGlass = memo(function InteractiveGlass({
+export function InteractiveGlass({
   ref,
   magnetic,
   magneticStrength,
@@ -26,6 +25,6 @@ export const InteractiveGlass = memo(function InteractiveGlass({
       {...props}
     />
   );
-});
+}
 
 InteractiveGlass.displayName = "InteractiveGlass";

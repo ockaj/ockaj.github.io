@@ -1,4 +1,3 @@
-import { memo } from "react";
 import Tooltip from "../Tooltip";
 import { cn } from "cn";
 import "../../styles/bpmn-icons.css";
@@ -156,10 +155,7 @@ interface BpmnNodeBadgeProps {
   className?: string;
 }
 
-const BpmnNodeBadge = memo(function BpmnNodeBadge({
-  type,
-  className = "",
-}: BpmnNodeBadgeProps) {
+function BpmnNodeBadge({ type, className = "" }: Readonly<BpmnNodeBadgeProps>) {
   // Map the kebab-case type name to its bpmn-icon class
   const iconClass = `bpmn-icon-${type}`;
 
@@ -176,6 +172,6 @@ const BpmnNodeBadge = memo(function BpmnNodeBadge({
       />
     </Tooltip>
   );
-});
+}
 
 export default BpmnNodeBadge;

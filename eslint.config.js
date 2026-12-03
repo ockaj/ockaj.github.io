@@ -1,3 +1,4 @@
+import { defineConfig } from "eslint/config";
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -11,8 +12,16 @@ import eslintPluginTailwindcss from "eslint-plugin-tailwindcss";
 
 import { boundaryConfigs } from "./eslint/boundaries.js";
 
-export default tseslint.config(
-  { ignores: ["dist", ".agents", "portfolio-agent-configs"] },
+export default defineConfig(
+  {
+    ignores: [
+      "dist",
+      ".agents",
+      "coverage",
+      "playwright-report",
+      "test-results",
+    ],
+  },
   {
     extends: [
       js.configs.recommended,

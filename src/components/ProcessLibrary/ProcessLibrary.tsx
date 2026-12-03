@@ -1,5 +1,5 @@
-import { useEffect, memo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect } from "react";
+import { m } from "motion/react";
 import {
   PROCESS_TOPICS,
   PROCESS_ITEMS,
@@ -16,7 +16,10 @@ import {
   containerStaggerVariants,
   SECTION_VIEWPORT,
 } from "../../utils/motionVariants";
-import { useIsDesktop } from "../../hooks/useMediaQuery";
+import {
+  useIsDesktop,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 import ProcessDesktopCard from "./ProcessDesktopCard";
 import ProcessDesktopControls from "./ProcessDesktopControls";
 import ProcessMobileCarousel from "./ProcessMobileCarousel";
@@ -37,7 +40,7 @@ const INITIAL_TOPIC_IMAGES = new Set(
 
 function ProcessLibrary() {
   const isDesktop = useIsDesktop();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const {
     open: openLightbox,
     selected: selectedLightboxItem,
@@ -91,7 +94,7 @@ function ProcessLibrary() {
   return (
     <>
       <div className="px-6 md:px-10 lg:px-16">
-        <motion.div
+        <m.div
           custom={prefersReducedMotion}
           variants={containerVariants}
           initial={isBuildMode ? "visible" : "hidden"}
@@ -116,7 +119,7 @@ function ProcessLibrary() {
               <ProcessMobileControls />
             </>
           )}
-        </motion.div>
+        </m.div>
       </div>
 
       <ProcessLightbox item={displayedLightboxItem} {...lightboxDrawerProps} />
@@ -124,4 +127,4 @@ function ProcessLibrary() {
   );
 }
 
-export default memo(ProcessLibrary);
+export default ProcessLibrary;

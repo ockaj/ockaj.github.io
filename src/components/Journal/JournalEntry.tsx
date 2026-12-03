@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { Avatar } from "@base-ui/react/avatar";
 import { Clock, ArrowUpRight, FileText } from "lucide-react";
 import type { Article } from "../../data/articles";
@@ -9,10 +8,7 @@ interface EntryProps {
   onOpen: (article: Article) => void;
 }
 
-const JournalEntry = memo(function JournalEntry({
-  article,
-  onOpen,
-}: EntryProps) {
+function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
   return (
     <InteractiveGlass
       as="article"
@@ -77,6 +73,6 @@ const JournalEntry = memo(function JournalEntry({
       </div>
     </InteractiveGlass>
   );
-});
+}
 
 export default JournalEntry;

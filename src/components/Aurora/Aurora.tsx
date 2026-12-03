@@ -1,15 +1,11 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  memo,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ErrorBoundary } from "../ErrorBoundary";
 import { clamp } from "motion/react";
 import AuroraFallback from "./AuroraFallback";
-import { useIsMobile, useMediaQuery } from "../../hooks/useMediaQuery";
+import {
+  useIsMobile,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import {
   DEFAULT_COLOR_STOPS,
@@ -24,13 +20,6 @@ import {
   getInitialReveal,
   extractDimensions,
 } from "./auroraUtils";
-
-declare global {
-  interface Window {
-    simulateContextLoss?: () => void;
-    restoreContext?: () => void;
-  }
-}
 
 // ============================================================================
 // AURORA TUNABLES — Edit visual, motion, and responsive settings here
@@ -384,9 +373,7 @@ function useAuroraCanvas(
   container: RefObject<HTMLDivElement | null>,
 ) {
   const isMobile = useIsMobile();
-  const prefersReducedMotion = useMediaQuery(
-    "(prefers-reduced-motion: reduce)",
-  );
+  const prefersReducedMotion = usePrefersReducedMotion();
   const propsRef = useRef<AuroraProps>(props);
   const prefersReducedMotionRef = useRef(prefersReducedMotion);
   const isMobileRef = useRef(isMobile);
@@ -405,7 +392,7 @@ function useAuroraCanvas(
     if (prefersReducedMotion && !props.paused) {
       triggerRef.current?.();
     }
-  });
+  }, [props, props.paused, prefersReducedMotion, isMobile]);
 
   useEffect(() => {
     let cancelled = false;
@@ -770,9 +757,6 @@ function useAuroraCanvas(
     };
 
     const handleContextRestored = () => {
-      if (import.meta.env.DEV) {
-        console.log("[DevTools] WebGL Context Restored event received!");
-      }
       try {
         const restored = createAuroraResources(activeGl);
         if (!restored) {
@@ -807,28 +791,6 @@ function useAuroraCanvas(
     );
 
     const loseContextExt = activeGl.getExtension("WEBGL_lose_context");
-    if (import.meta.env.DEV) {
-      window.simulateContextLoss = () => {
-        if (loseContextExt) {
-          console.warn("[DevTools] Simulating WebGL context loss...");
-          loseContextExt.loseContext();
-        } else {
-          console.warn(
-            "[DevTools] WEBGL_lose_context extension not supported.",
-          );
-        }
-      };
-      window.restoreContext = () => {
-        if (loseContextExt) {
-          console.log("[DevTools] Restoring WebGL context...");
-          loseContextExt.restoreContext();
-        } else {
-          console.warn(
-            "[DevTools] WEBGL_lose_context extension not supported.",
-          );
-        }
-      };
-    }
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -873,10 +835,6 @@ function useAuroraCanvas(
       window.removeEventListener("blur", onPointerLeave);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("webglcontextrestored", handleContextRestored);
-      if (import.meta.env.DEV) {
-        delete window.simulateContextLoss;
-        delete window.restoreContext;
-      }
       if (ctn && canvas.parentNode === ctn) {
         ctn.removeChild(canvas);
       }
@@ -887,11 +845,9 @@ function useAuroraCanvas(
     };
   }, [container]);
 
-  const handleResize = useCallback((entry: ResizeObserverEntry) => {
+  useResizeObserver(container, (entry) => {
     resizeRef.current?.(entry);
-  }, []);
-
-  useResizeObserver(container, handleResize);
+  });
 
   useEffect(() => {
     if (props.paused) {
@@ -935,4 +891,4 @@ function Aurora(props: Readonly<AuroraProps>) {
   );
 }
 
-export default memo(Aurora);
+export default Aurora;

@@ -1,10 +1,10 @@
-import { memo, useLayoutEffect, useMemo, type CSSProperties } from "react";
+import { useLayoutEffect, type CSSProperties } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import {
   animate,
   clamp,
-  motion,
+  m,
   useSpring,
   useTransform,
   type MotionValue,
@@ -65,7 +65,7 @@ interface DraggableTabHighlightProps {
   rippleOpacity: MotionValue<number>;
 }
 
-const DraggableTabHighlight = memo(function DraggableTabHighlight({
+function DraggableTabHighlight({
   store,
   getTabGeometries,
   orientation,
@@ -242,35 +242,27 @@ const DraggableTabHighlight = memo(function DraggableTabHighlight({
     snapshot.isNavbarActive,
   );
 
-  const outerStyle = useMemo(
-    () =>
-      ({
-        width: BASE_PILL_WIDTH,
-        height: BASE_PILL_HEIGHT,
-        x: pillX,
-        y: pillY,
-        opacity: pillOpacity,
-        willChange: snapshot.willChange ? "transform" : "auto",
-      }) as unknown as CSSProperties,
-    [pillOpacity, pillX, pillY, snapshot.willChange],
-  );
+  const outerStyle = {
+    width: BASE_PILL_WIDTH,
+    height: BASE_PILL_HEIGHT,
+    x: pillX,
+    y: pillY,
+    opacity: pillOpacity,
+    willChange: snapshot.willChange ? "transform" : "auto",
+  } as unknown as CSSProperties;
 
-  const innerStyle = useMemo(
-    () =>
-      ({
-        "--base-radius": "9999px",
-        "--pill-h": `${BASE_PILL_HEIGHT}px`,
-        "--scale-x": totalScaleX,
-        "--scale-y": totalScaleY,
-        scaleX: totalScaleX,
-        scaleY: totalScaleY,
-        borderRadius: CAPSULE_HIGHLIGHT_RADIUS,
-        transformOrigin: "center center",
-        willChange: snapshot.willChange ? "transform" : "auto",
-        ...contextHighlightStyle,
-      }) as unknown as CSSProperties,
-    [contextHighlightStyle, snapshot.willChange, totalScaleX, totalScaleY],
-  );
+  const innerStyle = {
+    "--base-radius": "9999px",
+    "--pill-h": `${BASE_PILL_HEIGHT}px`,
+    "--scale-x": totalScaleX,
+    "--scale-y": totalScaleY,
+    scaleX: totalScaleX,
+    scaleY: totalScaleY,
+    borderRadius: CAPSULE_HIGHLIGHT_RADIUS,
+    transformOrigin: "center center",
+    willChange: snapshot.willChange ? "transform" : "auto",
+    ...contextHighlightStyle,
+  } as unknown as CSSProperties;
 
   const innerClass = cn(
     "absolute inset-0 highlight-pill overflow-hidden",
@@ -279,7 +271,7 @@ const DraggableTabHighlight = memo(function DraggableTabHighlight({
   );
 
   return (
-    <motion.span
+    <m.span
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute top-0 left-0 z-0 hidden md:block",
@@ -287,7 +279,7 @@ const DraggableTabHighlight = memo(function DraggableTabHighlight({
       )}
       style={outerStyle}
     >
-      <motion.span className={innerClass} style={innerStyle}>
+      <m.span className={innerClass} style={innerStyle}>
         {!isMotionReduced ? (
           <Ripple
             rippleX={rippleX}
@@ -298,10 +290,10 @@ const DraggableTabHighlight = memo(function DraggableTabHighlight({
             rippleScaleY={rippleScaleY}
           />
         ) : null}
-      </motion.span>
-    </motion.span>
+      </m.span>
+    </m.span>
   );
-});
+}
 DraggableTabHighlight.displayName = "DraggableTabHighlight";
 
 export default DraggableTabHighlight;

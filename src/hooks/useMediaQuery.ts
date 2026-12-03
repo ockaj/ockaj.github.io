@@ -8,10 +8,6 @@ interface MediaQueryStore {
 
 const stores = new Map<string, MediaQueryStore>();
 
-if (import.meta.env.DEV && typeof window !== "undefined") {
-  (window as unknown as { __mqStores: typeof stores }).__mqStores = stores;
-}
-
 function getOrCreateStore(query: string): MediaQueryStore | null {
   if (
     typeof window === "undefined" ||
@@ -36,7 +32,10 @@ function getOrCreateStore(query: string): MediaQueryStore | null {
   return store;
 }
 
-export function subscribeMediaQuery(query: string, callback: () => void): () => void {
+export function subscribeMediaQuery(
+  query: string,
+  callback: () => void,
+): () => void {
   const store = getOrCreateStore(query);
   if (!store) {
     return () => {
@@ -80,7 +79,7 @@ export function isReducedMotionPreferred(): boolean {
   return getMediaQuerySnapshot("(prefers-reduced-motion: reduce)");
 }
 
-export function useMediaQuery(query: string): boolean {
+function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
     (callback: () => void) => subscribeMediaQuery(query, callback),
     [query],

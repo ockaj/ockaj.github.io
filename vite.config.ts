@@ -3,7 +3,6 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import checker from "vite-plugin-checker";
-import compression from "vite-plugin-compression";
 import { visualizer } from "rollup-plugin-visualizer";
 import { boneyardPlugin } from "boneyard-js/vite";
 import { createMdxPlugin } from "./vite/mdxPlugin.ts";
@@ -29,11 +28,6 @@ export default defineConfig(({ mode }) => ({
       },
       terminal: true,
       enableBuild: false,
-    }),
-    compression({
-      algorithm: "brotliCompress",
-      ext: ".br",
-      threshold: 10240,
     }),
     mode === "analyze" &&
       visualizer({

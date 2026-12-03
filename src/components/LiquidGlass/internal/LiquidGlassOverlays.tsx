@@ -1,5 +1,5 @@
 import { type CSSProperties } from "react";
-import { motion, type MotionValue } from "motion/react";
+import { m, type MotionValue } from "motion/react";
 import { cn } from "cn";
 
 export function InnerBorderOverlay({
@@ -41,7 +41,7 @@ export function DesktopEffectsOverlay({
   opacity: MotionValue<number>;
 }>) {
   return (
-    <motion.span
+    <m.span
       className={cn(
         "liquid-glass-vertical-rim liquid-glass-specular-bevel pointer-events-none absolute inset-0 z-0",
         roundedClass,

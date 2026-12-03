@@ -1,4 +1,3 @@
-import { memo, useCallback } from "react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { cn } from "cn";
 
@@ -17,12 +16,9 @@ function ProcessCardHeader({
   onViewModeChange,
   isMobile = false,
 }: Readonly<ProcessCardHeaderProps>) {
-  const handleModeChange = useCallback(
-    (val: string | number) => {
-      onViewModeChange(topicId, val as "source" | "optimized");
-    },
-    [onViewModeChange, topicId],
-  );
+  const handleModeChange = (val: string | number) => {
+    onViewModeChange(topicId, val as "source" | "optimized");
+  };
 
   return (
     <div
@@ -98,4 +94,4 @@ function ProcessCardHeader({
   );
 }
 
-export default memo(ProcessCardHeader);
+export default ProcessCardHeader;

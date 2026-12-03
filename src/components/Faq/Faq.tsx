@@ -1,5 +1,4 @@
-import { memo, useCallback } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowDown } from "lucide-react";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
@@ -8,6 +7,7 @@ import { FaqItem } from "./FaqItem";
 import { FAQ_ITEMS } from "../../data/faqData";
 import { isBoneyardBuild } from "../../utils/boneyard";
 import { navigateTo } from "../../hooks/useAppNavigation";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
@@ -19,16 +19,16 @@ const containerVariants = containerStaggerVariants(0.05);
 const cardVariants = cardStaggerVariants;
 
 function Faq() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
-  const handleScrollToContact = useCallback(() => {
+  const handleScrollToContact = () => {
     navigateTo("contact");
-  }, []);
+  };
 
   return (
     <div className="px-6 md:px-10 lg:px-16">
       {/* Accordion Items List & Editorial Transition Card */}
-      <motion.div
+      <m.div
         custom={prefersReducedMotion}
         variants={containerVariants}
         initial={isBuildMode ? "visible" : "hidden"}
@@ -49,19 +49,19 @@ function Faq() {
         ) : (
           <Accordion.Root multiple className="flex flex-col gap-4">
             {FAQ_ITEMS.map((item) => (
-              <motion.div
+              <m.div
                 key={item.id}
                 variants={cardVariants}
                 custom={prefersReducedMotion}
               >
                 <FaqItem item={item} />
-              </motion.div>
+              </m.div>
             ))}
           </Accordion.Root>
         )}
 
         {/* Editorial Transition Card */}
-        <motion.div variants={cardVariants} custom={prefersReducedMotion}>
+        <m.div variants={cardVariants} custom={prefersReducedMotion}>
           <InteractiveGlass
             as="div"
             roundedClass="rounded-2xl"
@@ -100,10 +100,10 @@ function Faq() {
               </div>
             </div>
           </InteractiveGlass>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </div>
   );
 }
 
-export default memo(Faq);
+export default Faq;

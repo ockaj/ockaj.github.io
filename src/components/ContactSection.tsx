@@ -1,9 +1,9 @@
-import { memo } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { CONTACT_EMAIL } from "../constants/contact";
+import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 import {
   SECTION_ANIMATE,
@@ -25,7 +25,7 @@ const SOCIALS = [
 ];
 
 function ContactSection() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const initialStyle = { opacity: 0, y: prefersReducedMotion ? 0 : 30 };
 
   return (
@@ -34,7 +34,7 @@ function ContactSection() {
       className="relative flex w-full flex-col items-center justify-center py-20 md:py-32"
     >
       <div className="relative z-10 w-full">
-        <motion.div
+        <m.div
           initial={initialStyle}
           whileInView={SECTION_ANIMATE}
           viewport={SECTION_VIEWPORT}
@@ -52,8 +52,8 @@ function ContactSection() {
             Let's collaborate on process optimization, digital transformation,
             and business analysis.
           </p>
-        </motion.div>
-        <motion.div
+        </m.div>
+        <m.div
           initial={initialStyle}
           whileInView={SECTION_ANIMATE}
           viewport={SECTION_VIEWPORT}
@@ -113,10 +113,10 @@ function ContactSection() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
 }
 
-export default memo(ContactSection);
+export default ContactSection;

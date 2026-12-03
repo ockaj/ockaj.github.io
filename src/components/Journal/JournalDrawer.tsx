@@ -1,5 +1,4 @@
-import { memo } from "react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { BookOpen, MessageSquare } from "lucide-react";
 import type { Article } from "../../data/articles";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -19,12 +18,12 @@ interface DrawerProps {
   onExitComplete?: () => void;
 }
 
-const JournalDrawer = memo(function JournalDrawer({
+function JournalDrawer({
   open,
   article,
   onClose,
   onExitComplete,
-}: DrawerProps) {
+}: Readonly<DrawerProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   if (!article) return null;
@@ -39,14 +38,14 @@ const JournalDrawer = memo(function JournalDrawer({
       hashId={`article-${article.id}`}
       onExitComplete={onExitComplete}
     >
-      <motion.div
+      <m.div
         variants={drawerContentVariants}
         initial="hidden"
         animate="visible"
         custom={prefersReducedMotion}
         className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain p-6 pb-safe-6 select-text md:p-8 md:pb-8"
       >
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="space-y-3"
@@ -66,17 +65,17 @@ const JournalDrawer = memo(function JournalDrawer({
             <span>•</span>
             <span className="font-mono text-accent/80">{article.readTime}</span>
           </div>
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="markdown-prose text-base leading-relaxed text-text-primary/90"
         >
           <article.Content components={mdxComponents} />
-        </motion.div>
+        </m.div>
 
-        <motion.div
+        <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="flex items-center justify-between gap-4 border-t border-white/5 pt-6"
@@ -88,10 +87,10 @@ const JournalDrawer = memo(function JournalDrawer({
             Discuss this thought piece
             <MessageSquare size={13} />
           </LiquidGlassButton>
-        </motion.div>
-      </motion.div>
+        </m.div>
+      </m.div>
     </BaseDrawer>
   );
-});
+}
 
 export default JournalDrawer;
