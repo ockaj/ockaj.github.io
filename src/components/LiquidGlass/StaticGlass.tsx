@@ -35,7 +35,7 @@ export function StaticGlass({
       data-glass-variant={dataVariant}
       data-glass-tint={dataTint}
       className={cn(
-        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden select-none [-webkit-user-drag:none] [user-drag:none]",
+        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden shadow-glass select-none [-webkit-user-drag:none] [user-drag:none]",
         surfaceClasses,
         roundedClass,
         className,

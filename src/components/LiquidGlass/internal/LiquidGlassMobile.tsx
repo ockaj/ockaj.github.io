@@ -238,11 +238,13 @@ export default function LiquidGlassMobile(
 
   return (
     <Tag ref={handleRef} {...tagProps}>
-      <InnerBorderOverlay
-        borderActiveClasses={borderActiveClasses}
-        roundedClass={roundedClass}
-        style={innerGlassStyle}
-      />
+      {variant !== "filled" ? (
+        <InnerBorderOverlay
+          borderActiveClasses={borderActiveClasses}
+          roundedClass={roundedClass}
+          style={innerGlassStyle}
+        />
+      ) : null}
       {rendersRipple ? (
         <Ripple
           rippleX={rippleX}

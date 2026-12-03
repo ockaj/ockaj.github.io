@@ -76,3 +76,7 @@ Import named exports directly from `src/components/LiquidGlass/`.
    - Use `p-optical-compact-*` for secondary `rounded-full` utility buttons (`Footer`, `FaqItem` action links, `ProcessDesktopControls`).
    - Add `pill-icon-start` or `pill-icon-end` (or `-0.5` on `sm` pills) whenever a UI icon sits at that edge of a pill button.
    - Keep explicit `size-*` or `h-*` classes on icon-only buttons, height-matched pills (`InteractiveCvView` contact pills, `LightboxControls` zoom reset), and `rounded-lg` `Tabs` (`ProcessCardHeader`).
+8. **Layering, Outer Shadows & No Redundant Nested Blur**:
+   - Apply `--mask-vertical-rim` exclusively to rim-only layers (`::after` or `InnerBorderOverlay`), never on elements that also paint a `background` fill.
+   - Place outer elevation shadows (`shadow-glass`) on the root glass element (`<Tag>`), never on child overlay spans clipped by `overflow-hidden`.
+   - Omit `backdrop-blur-*` on nested controls sitting over solid or high-opacity color surfaces (`bg-surface/85`+, solid fills) inside an already isolated/blurred glass parent — the blur is visually imperceptible and wastes GPU passes. Keep `backdrop-blur-*` only when the surface floats over translucent or dynamic content (e.g. page backdrop or diagram canvas).

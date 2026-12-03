@@ -85,13 +85,20 @@ function MobileMenu({
             custom={isMotionReduced}
             style={{
               transformOrigin: "top",
-              boxShadow:
-                "inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber), 0 20px 40px -15px rgba(0, 0, 0, 0.7)",
+              boxShadow: "0 12px 40px rgb(0 0 0 / 0.38)",
             }}
             id="mobile-nav-panel"
             aria-label="Mobile Navigation"
-            className="pointer-events-auto relative z-50 mt-2 w-72 overflow-hidden rounded-3xl bg-surface/85 backdrop-blur-md backdrop-saturate-180 md:hidden"
+            className="pointer-events-auto relative isolate z-50 mt-2 w-72 overflow-hidden rounded-3xl bg-surface/85 backdrop-blur-md backdrop-saturate-180 md:hidden"
           >
+            <span
+              aria-hidden="true"
+              className="liquid-glass-vertical-rim pointer-events-none absolute inset-0 z-0 rounded-3xl"
+              style={{
+                boxShadow:
+                  "inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)",
+              }}
+            />
             <div className="no-scrollbar relative z-10 max-h-mobile-panel w-full overflow-y-auto overscroll-contain p-3">
               <Tabs
                 value={active}

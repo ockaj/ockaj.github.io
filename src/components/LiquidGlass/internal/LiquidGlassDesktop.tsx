@@ -219,11 +219,13 @@ export default function LiquidGlassDesktop({
           opacity={physics.sheenOpacity}
         />
       ) : null}
-      <InnerBorderOverlay
-        borderActiveClasses={borderActiveClasses}
-        roundedClass={roundedClass}
-        style={innerGlassStyle}
-      />
+      {variant !== "filled" ? (
+        <InnerBorderOverlay
+          borderActiveClasses={borderActiveClasses}
+          roundedClass={roundedClass}
+          style={innerGlassStyle}
+        />
+      ) : null}
       {rendersRipple ? (
         <Ripple
           rippleX={rippleX}

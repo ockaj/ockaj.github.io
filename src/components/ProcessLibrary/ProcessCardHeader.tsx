@@ -57,8 +57,8 @@ function ProcessCardHeader({
           variant="segmented"
           aria-label="Diagram view mode"
           className={cn(
-            "isolate inline-flex transform-gpu items-center rounded-xl p-1 shadow-inset-border backdrop-blur-md select-none",
-            isMobile ? "bg-surface/80 shadow-md" : "bg-surface/90 shadow-lg",
+            "isolate inline-flex transform-gpu items-center rounded-xl p-1 shadow-inset-border select-none",
+            isMobile ? "bg-surface/85" : "bg-surface/90",
           )}
         >
           <Tab

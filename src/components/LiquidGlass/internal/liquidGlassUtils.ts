@@ -257,7 +257,7 @@ export function resolveGlassSurfaceProps({
     : "cursor-default";
 
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center select-none overflow-hidden [user-drag:none] [-webkit-user-drag:none]",
+    "group relative isolate inline-flex items-center justify-center overflow-hidden shadow-glass select-none [-webkit-user-drag:none] [user-drag:none]",
     surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,
