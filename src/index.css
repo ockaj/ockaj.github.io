@@ -582,6 +582,11 @@ p {
   min-width: 950px;
 }
 
+@utility size-bpmn-heading {
+  width: clamp(1.375rem, 2.6vw, 1.75rem);
+  height: clamp(1.375rem, 2.6vw, 1.75rem);
+}
+
 @utility -translate-y-subpixel {
   translate: 0 -0.5px;
 }

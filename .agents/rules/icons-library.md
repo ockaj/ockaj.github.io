@@ -11,7 +11,7 @@ The project uses a bespoke **Soft Glass Duotone** UI icon set defined in [`ICONS
 - Import standard UI icons from `src/components/Icons.tsx` (matching the 20×20 grid, 1.5px stroke, and `18%` glass duotone rules in `ICONS.md`).
 - When adding a new UI icon, follow `ICONS.md`, save its SVG in `src/icons/<object-name>.svg`, verify on a dark 20px contact sheet, and export its component from `src/components/Icons.tsx`.
 - Never override `strokeWidth` via CSS or component props; stroke weight is calibrated to the `viewBox="0 0 20 20"` grid.
-- Follow the 4-step icon sizing scale in `ICONS.md`: `14px` (compact/toolbar), `16px` (default CTA/modal actions/close), `20px` (feature/nav), `22px` (`size-5.5`, BPMN badges), with `12px` (micro tab badge) and `32px` (spinner) as explicit exceptions.
+- Follow the 4-step icon sizing scale in `ICONS.md`: `14px` (compact/toolbar/tab badge), `16px` (default CTA/modal actions/close), `20px` (feature/nav/inline BPMN), and fluid `22px → 28px` (`size-bpmn-heading` for section H2 BPMN badges), with `32px` (spinner) as the sole exception.
 - Use inlined SVG path strings inside `<svg>` elements for official brand logos (e.g. GitHub, LinkedIn).
 - Render BPMN 2.0 section/toast badges through `BpmnNodeBadge` (`src/components/Bpmn/BpmnNodeBadge.tsx`) using the matching `src/icons/bpmn-*.svg` Soft Glass Duotone glyphs.
 

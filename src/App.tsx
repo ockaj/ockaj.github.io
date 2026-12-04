@@ -39,7 +39,11 @@ function AppSectionHeader({
   return (
     <>
       <h2 className="mb-3 flex items-center gap-3 font-display text-headline-section leading-tight tracking-tight text-balance text-text-primary md:leading-none">
-        <BpmnNodeBadge type={badgeType} className="translate-y-0.5" />
+        <BpmnNodeBadge
+          type={badgeType}
+          size="heading"
+          className="translate-y-0.5"
+        />
         {title}
       </h2>
       <p className="max-w-xl text-sm leading-relaxed text-pretty text-muted md:text-base">

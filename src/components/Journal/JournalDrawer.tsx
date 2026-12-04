@@ -85,7 +85,7 @@ function JournalDrawer({
             className="p-optical-pill-3.5 text-sm pill-icon-end"
           >
             Discuss this thought piece
-            <MessageSquare size={14} />
+            <MessageSquare size={16} />
           </LiquidGlassButton>
         </m.div>
       </m.div>

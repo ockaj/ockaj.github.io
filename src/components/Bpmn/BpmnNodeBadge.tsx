@@ -233,10 +233,15 @@ function renderBpmnGlyph(type: BpmnType): ReactNode {
 
 interface BpmnNodeBadgeProps {
   type: BpmnType;
+  size?: "inline" | "heading";
   className?: string;
 }
 
-function BpmnNodeBadge({ type, className = "" }: Readonly<BpmnNodeBadgeProps>) {
+function BpmnNodeBadge({
+  type,
+  size = "inline",
+  className = "",
+}: Readonly<BpmnNodeBadgeProps>) {
   return (
     <Tooltip content={BPMN_DESCRIPTIONS[type]}>
       <span
@@ -250,7 +255,10 @@ function BpmnNodeBadge({ type, className = "" }: Readonly<BpmnNodeBadgeProps>) {
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="none"
-          className="size-5.5 shrink-0"
+          className={cn(
+            "shrink-0",
+            size === "heading" ? "size-bpmn-heading" : "size-5",
+          )}
         >
           {renderBpmnGlyph(type)}
         </svg>

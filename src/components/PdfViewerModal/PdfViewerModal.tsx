@@ -186,7 +186,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
           activeClassName="text-text-primary"
         >
           <span className="flex items-center gap-1">
-            <Sparkles size={12} className="text-accent" />
+            <Sparkles size={14} className="text-accent" />
             <span>Interactive CV</span>
           </span>
         </DraggableTab>
