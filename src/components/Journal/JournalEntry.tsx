@@ -21,7 +21,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
         <div className="flex items-center gap-4">
           <Avatar.Root className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/5 transition-colors duration-300 group-hover:border-accent/30">
             <Avatar.Fallback className="flex size-full items-center justify-center">
-              <FileText size={18} className="text-accent/80" />
+              <FileText size={20} className="text-accent/80" />
             </Avatar.Fallback>
             {article.image ? (
               <Avatar.Image

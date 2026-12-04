@@ -57,7 +57,7 @@ function PdfModalTitle() {
           Ondrej Michal Očkaj
         </Dialog.Title>
         <p className="flex items-center gap-1 text-sm text-pretty text-muted">
-          <FileText size={10} className="text-accent" />
+          <FileText size={14} className="text-accent" />
           Curriculum Vitae
         </p>
       </div>
@@ -93,7 +93,7 @@ function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
 function PdfModalMobileActions() {
   return (
     <div className="flex items-center gap-2.5 md:hidden">
-      <PdfModalDownloadButton size={15} />
+      <PdfModalDownloadButton size={16} />
       <PdfModalCloseButton />
     </div>
   );
@@ -134,7 +134,7 @@ function PdfModalDesktopActions({
             }}
             className="flex items-center gap-2"
           >
-            <PdfModalDownloadButton size={14} />
+            <PdfModalDownloadButton size={16} />
 
             <LiquidGlassButton
               href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
@@ -143,7 +143,7 @@ function PdfModalDesktopActions({
               className="size-11 p-3"
               ariaLabel="Open CV PDF in new tab"
             >
-              <ExternalLink size={14} className="text-text-primary" />
+              <ExternalLink size={16} className="text-text-primary" />
             </LiquidGlassButton>
           </m.div>
         ) : null}
@@ -186,7 +186,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
           activeClassName="text-text-primary"
         >
           <span className="flex items-center gap-1">
-            <Sparkles size={11} className="text-accent" />
+            <Sparkles size={12} className="text-accent" />
             <span>Interactive CV</span>
           </span>
         </DraggableTab>

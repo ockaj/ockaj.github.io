@@ -222,7 +222,7 @@ function CaseStudyDrawer({
                       key={del}
                       className="flex items-center gap-2 text-sm leading-relaxed text-text-primary/80"
                     >
-                      <FileText size={13} className="shrink-0 text-accent" />
+                      <FileText size={14} className="shrink-0 text-accent" />
                       <span className="text-pretty">{del}</span>
                     </li>
                   ))}

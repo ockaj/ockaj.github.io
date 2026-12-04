@@ -33,7 +33,7 @@ function ProcessMobileControls() {
           className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"
           aria-label="Previous process topic"
         >
-          <ChevronLeft size={18} />
+          <ChevronLeft size={20} />
         </LiquidGlassButton>
 
         <span className="flex items-center gap-1 px-1.5 font-body text-sm leading-none tabular-nums select-none">
@@ -53,7 +53,7 @@ function ProcessMobileControls() {
           className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"
           aria-label="Next process topic"
         >
-          <ChevronRight size={18} />
+          <ChevronRight size={20} />
         </LiquidGlassButton>
       </StaticGlass>
     </div>

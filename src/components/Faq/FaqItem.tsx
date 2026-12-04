@@ -50,7 +50,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                     data-no-skeleton=""
                     className="flex items-center justify-center text-text-primary transition-transform duration-300 ease-out group-data-panel-open:rotate-180 motion-reduce:transition-none"
                   >
-                    <ChevronDown size={18} aria-hidden="true" />
+                    <ChevronDown size={16} aria-hidden="true" />
                   </span>
                 </LiquidGlassButton>
               }

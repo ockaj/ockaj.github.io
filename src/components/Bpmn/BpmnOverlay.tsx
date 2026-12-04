@@ -174,7 +174,7 @@ export default function BpmnOverlay() {
                             ariaLabel="Close model overlay"
                             className="size-10 shrink-0 p-0 md:size-11"
                           >
-                            <X size={18} />
+                            <X size={16} />
                           </LiquidGlassButton>
                         }
                       />

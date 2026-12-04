@@ -2,12 +2,14 @@
 
 ## Origin
 
-**Soft Glass Duotone (Hybrid 1)** — custom UI icon set tailored to *The Precision Process Atelier* (`Outfit` 500/600 typography, `Libre Caslon Condensed` display headlines, obsidian `#0a0a0a` canvas, `#9b9cf2` accent, and Liquid Glass surfaces). Combines geometric rounded outlines and subtle translucent glass body fills with clean open directional arrows and chevrons. Official brand marks (GitHub, LinkedIn) and BPMN 2.0 notation glyphs (`src/styles/bpmn-icons.css`) stay outside this set.
+**Soft Glass Duotone (Hybrid 1)** — custom UI and BPMN 2.0 badge icon set tailored to *The Precision Process Atelier* (`Outfit` 500/600 typography, `Libre Caslon Condensed` display headlines, obsidian `#0a0a0a` canvas, `#9b9cf2` accent, and Liquid Glass surfaces). Combines geometric rounded outlines and subtle translucent glass body fills with clean open directional arrows and chevrons. Official brand marks (GitHub, LinkedIn) stay outside this set.
 
 ## Rules
 
 - **Canvas:** `viewBox="0 0 20 20"`, 1 unit = 1 display pixel at 20px; coordinates snap to 0.25–0.5 increments.
-- **Live area:** `2.5` to `17.5` (`15×15`, 75%–80% of canvas); pointed tips and diagonal corners may extend to `2.0` / `18.0` for optical balance.
+- **Live area & viewBox coverage:** Target consistent rendered bounding-box fill (including the `1.5px` stroke):
+  - Full objects, containers, circles, and BPMN symbols: **80%–89%** of the `20×20` viewBox (`1.75` to `18.25` path bounds, ~`2.25` to `17.75` for rectangles/circles).
+  - Compact directional symbols (arrows, chevrons, `x`, `plus`, `minus`): **53%–65%** of the viewBox (`4.5` to `15.5`).
 - **Keyshape sizes:**
   - Square: `14×14` (`3` to `17`)
   - Portrait rect (document): `12×15` (`x: 4..16`, `y: 2.5..17.5`)
@@ -26,15 +28,21 @@
 
 ## Sizes
 
-- Primary UI sizes: `14px`–`20px` (buttons `16px`, Skills cards `20px`, modal controls `14px`–`16px`, toast/close `16px`).
-- Micro badges (`10px`–`11px` in CV modal tabs) and `32px` loading spinner reuse the `20×20` geometry cleanly without fine interior clutter.
+Standard 4-step display scale (keep icons within the same toolbar or control group at the same size; beside text, size icons to ~1.1–1.25× the label font size):
+
+- **`14px` (Compact):** Dense toolbars, lightbox zoom controls, toast dismiss, inline metadata, and compact secondary pills (`text-xs` / `text-sm`).
+- **`16px` (Default):** Primary `LiquidGlassButton` CTAs, card action arrows, modal/drawer header actions and close buttons (`size-11` circles), and accordion chevrons.
+- **`20px` (Feature):** Standalone feature icons in cards (`Skills`, avatar fallbacks), mobile navigation controls, and `Icons.tsx` default size (1:1 with the `20×20` grid).
+- **`22px` (`size-5.5`, BPMN Badge):** BPMN 2.0 symbols in `BpmnNodeBadge` alongside display headings (`Libre Caslon Condensed`) and eyebrows.
+- **Explicit exceptions:** `12px` for micro tab-pill badges (e.g. CV view switcher) and `32px` for centered loading spinners (`Loader2`).
 - Gaps are verified at `20px` display size on dark contact sheets (`--dark`).
 
 ## Decisions
 
 - **Open arrows instead of duotone wedges:** Tested filled triangular arrowheads (`22%`) and dropped them because open arrows read cleaner next to `Outfit` labels in `LiquidGlassButton` pills.
 - **`18%` glass fill instead of `30%`–`40%` Classic Duo:** On `#0a0a0a` obsidian and `#141414` glass surfaces, `18%` reads like frosted glass without overpowering `1.5px` strokes or muddying `filled` (`#9b9cf2`) buttons.
-- **Source SVGs in `src/icons/` + inline React components in `src/components/Icons.tsx`:** Keeps standalone `.svg` files for contact-sheet verification (`sheet.mjs`) while inlining SVG markup directly in React with zero bundler plugin overhead and full `currentColor` support.
+- **Source SVGs in `src/icons/` + inline React components in `src/components/Icons.tsx` & `src/components/Bpmn/BpmnNodeBadge.tsx`:** Keeps standalone `.svg` files for contact-sheet verification (`sheet.mjs`) while inlining SVG markup directly in React with zero bundler plugin overhead, zero icon-font downloads, and full `currentColor` support.
+- **BPMN 2.0 semantic weights:** `bpmn-end-event-none` uses `stroke-width="2.5"` to preserve the standard BPMN 2.0 bold end-event ring; dense inner markers (`bpmn-subprocess-collapsed`, `bpmn-intermediate-event-catch-message`, `bpmn-user-task`, `bpmn-script-task`) step down to `1.15–1.35` inside the container so gaps stay open at `20px`.
 
 ## Neighbors
 

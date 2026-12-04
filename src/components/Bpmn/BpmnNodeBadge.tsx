@@ -1,117 +1,19 @@
+import type { ReactNode } from "react";
 import Tooltip from "../Tooltip";
 import { cn } from "cn";
-import "../../styles/bpmn-icons.css";
 
 type BpmnType =
-  | "trash"
-  | "gateway-parallel"
-  | "intermediate-event-catch-cancel"
-  | "intermediate-event-catch-non-interrupting-message"
-  | "start-event-compensation"
-  | "start-event-non-interrupting-parallel-multiple"
-  | "loop-marker"
-  | "parallel-mi-marker"
-  | "start-event-non-interrupting-signal"
-  | "intermediate-event-catch-non-interrupting-timer"
-  | "intermediate-event-catch-parallel-multiple"
-  | "intermediate-event-catch-compensation"
-  | "gateway-xor"
-  | "end-event-cancel"
-  | "intermediate-event-catch-condition"
-  | "intermediate-event-catch-non-interrupting-parallel-multiple"
-  | "start-event-condition"
-  | "start-event-non-interrupting-timer"
-  | "sequential-mi-marker"
-  | "user-task"
-  | "business-rule"
-  | "sub-process-marker"
-  | "start-event-parallel-multiple"
-  | "start-event-error"
-  | "intermediate-event-catch-signal"
-  | "intermediate-event-catch-error"
-  | "end-event-compensation"
-  | "subprocess-collapsed"
-  | "subprocess-expanded"
-  | "task"
-  | "end-event-error"
-  | "intermediate-event-catch-escalation"
-  | "intermediate-event-catch-timer"
-  | "start-event-escalation"
-  | "start-event-signal"
-  | "business-rule-task"
-  | "manual"
-  | "receive"
-  | "call-activity"
-  | "start-event-timer"
-  | "start-event-message"
-  | "intermediate-event-none"
-  | "intermediate-event-catch-link"
-  | "end-event-escalation"
-  | "bpmn-io"
-  | "gateway-complex"
-  | "gateway-eventbased"
-  | "gateway-none"
-  | "gateway-or"
-  | "end-event-terminate"
-  | "end-event-signal"
-  | "end-event-none"
-  | "end-event-multiple"
-  | "end-event-message"
-  | "end-event-link"
-  | "intermediate-event-catch-message"
-  | "intermediate-event-throw-compensation"
-  | "start-event-multiple"
-  | "script"
-  | "manual-task"
-  | "send"
-  | "service"
-  | "receive-task"
-  | "user"
   | "start-event-none"
-  | "intermediate-event-throw-escalation"
-  | "intermediate-event-catch-multiple"
-  | "intermediate-event-catch-non-interrupting-escalation"
-  | "intermediate-event-throw-link"
-  | "start-event-non-interrupting-condition"
-  | "data-object"
-  | "script-task"
-  | "send-task"
-  | "data-store"
-  | "start-event-non-interrupting-escalation"
-  | "intermediate-event-throw-message"
-  | "intermediate-event-catch-non-interrupting-multiple"
-  | "intermediate-event-catch-non-interrupting-signal"
-  | "intermediate-event-throw-multiple"
-  | "start-event-non-interrupting-message"
-  | "ad-hoc-marker"
-  | "service-task"
-  | "task-none"
-  | "compensation-marker"
-  | "start-event-non-interrupting-multiple"
-  | "intermediate-event-throw-signal"
-  | "intermediate-event-catch-non-interrupting-condition"
-  | "participant"
-  | "event-subprocess-expanded"
-  | "lane-insert-below"
-  | "space-tool"
-  | "connection-multi"
-  | "lane"
-  | "lasso-tool"
-  | "lane-insert-above"
-  | "lane-divide-three"
-  | "lane-divide-two"
-  | "data-input"
-  | "data-output"
-  | "hand-tool"
-  | "group"
-  | "text-annotation"
-  | "transaction"
-  | "screw-wrench"
-  | "connection"
-  | "conditional-flow"
-  | "default-flow";
+  | "end-event-none"
+  | "task"
+  | "gateway-or"
+  | "gateway-parallel"
+  | "subprocess-collapsed"
+  | "intermediate-event-catch-message"
+  | "user-task"
+  | "script-task";
 
-const SPECIFIC_BPMN_DESCRIPTIONS: { [type: string]: string | undefined } = {
+const BPMN_DESCRIPTIONS: { readonly [K in BpmnType]: string } = {
   "start-event-none": "BPMN None Start Event: Shows where the workflow begins.",
   "end-event-none": "BPMN None End Event: Shows where the workflow finishes.",
   task: "BPMN Task: A single action or step that needs to be done.",
@@ -119,35 +21,214 @@ const SPECIFIC_BPMN_DESCRIPTIONS: { [type: string]: string | undefined } = {
     "BPMN Inclusive (OR) Gateway: A step where the path splits into one or more options depending on choices.",
   "gateway-parallel":
     "BPMN Parallel Gateway: A point where multiple actions happen at the same time.",
-  "gateway-eventbased":
-    "BPMN Event-Based Gateway: A split where the next step is determined by whatever happens first.",
   "subprocess-collapsed":
     "BPMN Collapsed Sub-Process: A group of nested steps bundled together to keep the main diagram clean.",
   "intermediate-event-catch-message":
     "BPMN Message Intermediate Catch Event: A pause in the flow until a message or notification is received.",
+  "user-task": "BPMN User Task: A task that must be done manually by a person.",
   "script-task":
     "BPMN Script Task: A step that runs automatically using computer code.",
-  "user-task": "BPMN User Task: A task that must be done manually by a person.",
-  "service-task":
-    "BPMN Service Task: An action handled entirely by software, with no human needed.",
-  "manual-task":
-    "BPMN Manual Task: A real-world task done by hand without any software.",
-  "send-task":
-    "BPMN Send Task: An action that automatically sends a message or email.",
 };
 
-function getBpmnDescription(type: BpmnType): string {
-  const cached = SPECIFIC_BPMN_DESCRIPTIONS[type];
-  if (cached) {
-    return cached;
+function renderBpmnGlyph(type: BpmnType): ReactNode {
+  switch (type) {
+    case "start-event-none":
+      return (
+        <circle
+          cx="10"
+          cy="10"
+          r="7.5"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      );
+    case "end-event-none":
+      return (
+        <circle
+          cx="10"
+          cy="10"
+          r="7"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="2.5"
+        />
+      );
+    case "task":
+      return (
+        <rect
+          x="2.25"
+          y="4"
+          width="15.5"
+          height="12"
+          rx="2.25"
+          fill="currentColor"
+          fillOpacity="0.18"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      );
+    case "gateway-or":
+      return (
+        <>
+          <path
+            d="M9.1 2.65L2.65 9.1A1.25 1.25 0 0 0 2.65 10.9L9.1 17.35A1.25 1.25 0 0 0 10.9 17.35L17.35 10.9A1.25 1.25 0 0 0 17.35 9.1L10.9 2.65A1.25 1.25 0 0 0 9.1 2.65Z"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <circle
+            cx="10"
+            cy="10"
+            r="3"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </>
+      );
+    case "gateway-parallel":
+      return (
+        <>
+          <path
+            d="M9.1 2.65L2.65 9.1A1.25 1.25 0 0 0 2.65 10.9L9.1 17.35A1.25 1.25 0 0 0 10.9 17.35L17.35 10.9A1.25 1.25 0 0 0 17.35 9.1L10.9 2.65A1.25 1.25 0 0 0 9.1 2.65Z"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M10 6.75V13.25M6.75 10H13.25"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </>
+      );
+    case "subprocess-collapsed":
+      return (
+        <>
+          <rect
+            x="2.25"
+            y="4"
+            width="15.5"
+            height="12"
+            rx="2.25"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <rect
+            x="6.75"
+            y="10.25"
+            width="6.5"
+            height="5.75"
+            rx="0.85"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          />
+          <path
+            d="M10 11.75V14.5M8.625 13.125H11.375"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
+        </>
+      );
+    case "intermediate-event-catch-message":
+      return (
+        <>
+          <circle
+            cx="10"
+            cy="10"
+            r="8.25"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          />
+          <circle
+            cx="10"
+            cy="10"
+            r="6"
+            stroke="currentColor"
+            strokeWidth="1.15"
+          />
+          <rect
+            x="6.75"
+            y="7.85"
+            width="6.5"
+            height="4.3"
+            rx="0.75"
+            stroke="currentColor"
+            strokeWidth="1.15"
+          />
+          <path
+            d="M7.15 8.25L10 10.4L12.85 8.25"
+            stroke="currentColor"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      );
+    case "user-task":
+      return (
+        <>
+          <rect
+            x="2.25"
+            y="4"
+            width="15.5"
+            height="12"
+            rx="2.25"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="7.5"
+            cy="7.75"
+            r="1.4"
+            stroke="currentColor"
+            strokeWidth="1.25"
+          />
+          <path
+            d="M5 12.25C5 10.95 6.1 10.1 7.5 10.1C8.9 10.1 10 10.95 10 12.25"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+          />
+        </>
+      );
+    case "script-task":
+      return (
+        <>
+          <rect
+            x="2.25"
+            y="4"
+            width="15.5"
+            height="12"
+            rx="2.25"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M5.5 7.5H9.5M5.5 10H11M5.5 12.5H8.75"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        </>
+      );
   }
-  const formatted = type
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-  const description = `BPMN ${formatted} symbol.`;
-  SPECIFIC_BPMN_DESCRIPTIONS[type] = description;
-  return description;
 }
 
 interface BpmnNodeBadgeProps {
@@ -156,20 +237,24 @@ interface BpmnNodeBadgeProps {
 }
 
 function BpmnNodeBadge({ type, className = "" }: Readonly<BpmnNodeBadgeProps>) {
-  // Map the kebab-case type name to its bpmn-icon class
-  const iconClass = `bpmn-icon-${type}`;
-
   return (
-    <Tooltip content={getBpmnDescription(type)}>
+    <Tooltip content={BPMN_DESCRIPTIONS[type]}>
       <span
         className={cn(
-          "inline-flex -translate-y-subpixel items-center justify-center text-xl leading-none text-accent",
-          iconClass,
+          "inline-flex -translate-y-subpixel items-center justify-center text-accent",
           className,
         )}
-        style={{ WebkitTextStroke: "0.2px currentColor" }}
         aria-hidden="true"
-      />
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 20 20"
+          fill="none"
+          className="size-5.5 shrink-0"
+        >
+          {renderBpmnGlyph(type)}
+        </svg>
+      </span>
     </Tooltip>
   );
 }
