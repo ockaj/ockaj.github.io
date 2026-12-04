@@ -98,6 +98,24 @@ const drawerVariants: Variants = {
 
 const DRAG_CONSTRAINTS = { left: 0, right: 0 } as const;
 const DRAG_ELASTIC = { left: 0.05, right: 1 } as const;
+const DRAG_TOUCH_STYLE = { touchAction: "pan-y" } as const;
+const SWIPE_HYSTERESIS_PX = 10;
+const SWIPE_HYSTERESIS_SQ = SWIPE_HYSTERESIS_PX * SWIPE_HYSTERESIS_PX;
+const HORIZONTAL_LOCK_RATIO = 1.25;
+
+function canScrollHorizontallyLeft(
+  target: HTMLElement | null,
+  boundary: HTMLElement,
+): boolean {
+  let node = target;
+  while (node && node !== boundary) {
+    if (node.scrollLeft > 0 && node.scrollWidth > node.clientWidth) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
 
 function useSyntheticClickSuppression() {
   const cleanupRef = useRef<() => void>(() => {});
@@ -193,8 +211,9 @@ function DrawerHeader({ title, icon }: DrawerHeaderProps) {
 
   return (
     <div
+      data-drawer-header=""
       className={cn(
-        "relative z-30 flex items-center justify-between border-b border-white/10 px-6 pt-safe-6 pb-6 md:pt-6",
+        "relative z-30 flex shrink-0 items-center justify-between border-b border-white/10 px-6 pt-safe-6 pb-6 md:pt-6",
         canDrag && "cursor-grab touch-none select-none active:cursor-grabbing",
       )}
       onPointerDown={handlePointerDown}
@@ -211,26 +230,6 @@ function DrawerHeader({ title, icon }: DrawerHeaderProps) {
         }
       />
     </div>
-  );
-}
-
-function DrawerEdgeDragHandle() {
-  const { canDrag, dragControls } = useDrawerContext();
-  if (!canDrag) return null;
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.cancelable && e.pointerType !== "touch") {
-      e.preventDefault();
-    }
-    dragControls.start(e);
-  };
-
-  return (
-    <div
-      className="absolute inset-y-0 left-0 z-40 w-16 cursor-grab touch-none select-none active:cursor-grabbing"
-      aria-hidden="true"
-      onPointerDown={handlePointerDown}
-    />
   );
 }
 
@@ -267,7 +266,71 @@ function useDrawerDrag(open: boolean, onClose: () => void) {
     }
   };
 
-  return { canDrag, dragControls, exitVelocityX, handleDragEnd };
+  const swipeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      swipeCleanupRef.current?.();
+    }
+    return () => {
+      swipeCleanupRef.current?.();
+    };
+  }, [open]);
+
+  const handleContentPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!canDrag || !e.isPrimary) return;
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a, [role='button'], [data-drawer-header]")) {
+      return;
+    }
+
+    if (canScrollHorizontallyLeft(target, e.currentTarget)) {
+      return;
+    }
+
+    swipeCleanupRef.current?.();
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const pointerId = e.pointerId;
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", cleanup);
+      window.removeEventListener("pointercancel", cleanup);
+      swipeCleanupRef.current = null;
+    };
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (dx * dx + dy * dy < SWIPE_HYSTERESIS_SQ) return;
+
+      cleanup();
+
+      // Commit only when rightward horizontal intent clearly dominates vertical scroll
+      if (dx > 0 && dx > Math.abs(dy) * HORIZONTAL_LOCK_RATIO) {
+        dragControls.start(moveEvent);
+      }
+    };
+
+    swipeCleanupRef.current = cleanup;
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", cleanup, { passive: true });
+    window.addEventListener("pointercancel", cleanup, { passive: true });
+  };
+
+  return {
+    canDrag,
+    dragControls,
+    exitVelocityX,
+    handleDragEnd,
+    handleContentPointerDown,
+  };
 }
 
 function BaseDrawer({
@@ -281,10 +344,13 @@ function BaseDrawer({
   onExitComplete,
 }: Readonly<BaseDrawerProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const { canDrag, dragControls, exitVelocityX, handleDragEnd } = useDrawerDrag(
-    open,
-    onClose,
-  );
+  const {
+    canDrag,
+    dragControls,
+    exitVelocityX,
+    handleDragEnd,
+    handleContentPointerDown,
+  } = useDrawerDrag(open, onClose);
 
   useOverlay(open, onClose, hashId);
 
@@ -331,19 +397,20 @@ function BaseDrawer({
                     dragConstraints={DRAG_CONSTRAINTS}
                     dragElastic={DRAG_ELASTIC}
                     onDragEnd={handleDragEnd}
-                    style={{ touchAction: canDrag ? "pan-y" : undefined }}
+                    style={canDrag ? DRAG_TOUCH_STYLE : undefined}
                     className={cn(
-                      "fixed top-0 right-0 z-100 flex size-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer md:bg-surface/90 md:backdrop-blur-2xl",
+                      "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer md:bg-surface/90 md:backdrop-blur-2xl",
                       maxWidthClass,
                       canDrag && "will-change-transform",
                     )}
                   />
                 }
               >
-                <div className="relative flex size-full flex-col">
+                <div
+                  className="relative flex size-full min-h-0 flex-col"
+                  onPointerDown={handleContentPointerDown}
+                >
                   {DRAWER_SHEEN_OVERLAY}
-
-                  <DrawerEdgeDragHandle />
 
                   <DrawerHeader title={title} icon={icon} />
 

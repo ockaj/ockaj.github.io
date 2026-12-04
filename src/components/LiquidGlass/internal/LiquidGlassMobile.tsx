@@ -142,6 +142,39 @@ function computeMobileTagStyle(
   };
 }
 
+function resolveMobileGestureFlags(
+  as: NonNullable<LiquidGlassMobileProps["as"]>,
+  springScale: boolean,
+  isMotionReduced: boolean,
+  disabled: unknown,
+  ariaDisabled: unknown,
+) {
+  const effectiveSpringScale = springScale && !isMotionReduced;
+  const isDisabled = Boolean(
+    disabled || ariaDisabled === true || ariaDisabled === "true",
+  );
+  return {
+    enableTapGestures:
+      effectiveSpringScale && !isDisabled && !SEMANTIC_CONTAINERS.has(as),
+    rendersRipple: effectiveSpringScale && !isDisabled,
+  };
+}
+
+function buildMobileAnimationProps(
+  enableTapGestures: boolean,
+  rendersRipple: boolean,
+  handleTapStart: () => void,
+  handleTapEnd: () => void,
+  handlePointerDown: (e: React.PointerEvent<HTMLElement>) => void,
+) {
+  return {
+    onTapStart: enableTapGestures ? handleTapStart : undefined,
+    onTap: enableTapGestures ? handleTapEnd : undefined,
+    onTapCancel: enableTapGestures ? handleTapEnd : undefined,
+    onPointerDown: rendersRipple ? handlePointerDown : undefined,
+  };
+}
+
 export default function LiquidGlassMobile(
   props: Readonly<LiquidGlassMobileProps>,
 ) {
@@ -166,22 +199,19 @@ export default function LiquidGlassMobile(
   } = props;
 
   const isMotionReduced = usePrefersReducedMotion();
-  const effectiveSpringScale = springScale && !isMotionReduced;
-  const isDisabled = Boolean(
-    domProps.disabled ||
-    domProps["aria-disabled"] === true ||
-    domProps["aria-disabled"] === "true",
+  const { enableTapGestures, rendersRipple } = resolveMobileGestureFlags(
+    as,
+    springScale,
+    isMotionReduced,
+    domProps.disabled,
+    domProps["aria-disabled"],
   );
-  const enableTapGestures =
-    effectiveSpringScale && !isDisabled && !SEMANTIC_CONTAINERS.has(as);
 
   const elementRef = useRef<HTMLElement | null>(null);
   const handleRef = useComposedRefs(elementRef, ref);
 
   const { scaleX, scaleY, tapWillChange, handleTapStart, handleTapEnd } =
     useMobileTapScale(elementRef, enableTapGestures);
-
-  const rendersRipple = effectiveSpringScale && !isDisabled;
 
   const {
     rippleX,
@@ -201,12 +231,13 @@ export default function LiquidGlassMobile(
     tapWillChange,
   );
 
-  const sharedAnimationProps = {
-    onTapStart: enableTapGestures ? handleTapStart : undefined,
-    onTap: enableTapGestures ? handleTapEnd : undefined,
-    onTapCancel: enableTapGestures ? handleTapEnd : undefined,
-    onPointerDown: rendersRipple ? handlePointerDown : undefined,
-  };
+  const sharedAnimationProps = buildMobileAnimationProps(
+    enableTapGestures,
+    rendersRipple,
+    handleTapStart,
+    handleTapEnd,
+    handlePointerDown,
+  );
 
   const {
     isInline,
