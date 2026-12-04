@@ -121,7 +121,7 @@ function HeroScrollIndicatorDesktop({
         navigateTo("work");
       }}
     >
-      <span className="text-sm font-semibold tracking-widest text-muted/90 uppercase transition-colors duration-300 group-hover:text-accent">
+      <span className="text-sm font-medium text-muted/90 transition-colors duration-300 group-hover:text-accent">
         Flow
       </span>
       <svg

@@ -86,7 +86,7 @@ function Faq() {
                   onClick={handleScrollToContact}
                   roundedClass="rounded-full"
                   className="group/contact-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-pill-3 text-sm font-semibold whitespace-nowrap text-text-primary shadow-sm transition-colors pill-icon-end"
-                  ariaLabel="Get in Touch — scroll to contact section"
+                  ariaLabel="Get in Touch: scroll to contact section"
                 >
                   <span className="flex items-center gap-2">
                     <span>Get in Touch</span>

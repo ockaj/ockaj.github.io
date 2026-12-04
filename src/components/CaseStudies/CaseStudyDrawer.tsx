@@ -50,12 +50,9 @@ function CaseStudyDrawer({
       >
         {/* Header */}
         <m.div variants={drawerItemVariants} custom={prefersReducedMotion}>
-          <div className="mb-2 flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-accent" />
-            <span className="text-sm font-bold tracking-wider text-accent uppercase">
-              {study.category}
-            </span>
-          </div>
+          <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+            {study.category}
+          </p>
           <h3 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
             {study.title}
           </h3>
@@ -70,7 +67,7 @@ function CaseStudyDrawer({
           custom={prefersReducedMotion}
           className="space-y-4"
         >
-          <h3 className="border-b border-white/10 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
+          <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
             Client profile
           </h3>
           <p className="text-base leading-relaxed font-normal text-pretty text-text-primary/95">
@@ -87,7 +84,7 @@ function CaseStudyDrawer({
           custom={prefersReducedMotion}
           className="space-y-4"
         >
-          <h3 className="border-b border-white/10 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
+          <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
             Proven operations impact
           </h3>
           {study.results.length > 0 ? (
@@ -128,7 +125,7 @@ function CaseStudyDrawer({
             custom={prefersReducedMotion}
             className="space-y-4"
           >
-            <h3 className="border-b border-white/10 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
+            <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
               Process modeling & auditing
             </h3>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -139,10 +136,9 @@ function CaseStudyDrawer({
                   tint="color-mix(in srgb, var(--color-red-500) 8%, hsl(var(--surface)))"
                   className="w-full p-4 select-text"
                 >
-                  <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider text-red-400 uppercase">
-                    <div className="size-1.5 rounded-full bg-red-400" />
-                    <span>Legacy Source Materials</span>
-                  </div>
+                  <p className="mb-3 text-sm font-semibold text-red-400">
+                    Legacy source materials
+                  </p>
                   <ul className="space-y-3">
                     {study.asIsFlow.map((step) => (
                       <li
@@ -164,10 +160,9 @@ function CaseStudyDrawer({
                   tint="color-mix(in srgb, var(--color-emerald-500) 8%, hsl(var(--surface)))"
                   className="w-full p-4 select-text"
                 >
-                  <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider text-emerald-400 uppercase">
-                    <div className="size-1.5 rounded-full bg-emerald-400" />
-                    <span>BPMN Process Modeling</span>
-                  </div>
+                  <p className="mb-3 text-sm font-semibold text-emerald-400">
+                    BPMN process modeling
+                  </p>
                   <ul className="space-y-3">
                     {study.toBeFlow.map((step) => (
                       <li
@@ -194,16 +189,21 @@ function CaseStudyDrawer({
           >
             {study.methodology.length > 0 ? (
               <div className="space-y-3">
-                <h4 className="border-b border-white/10 pb-1.5 text-base font-semibold text-balance text-text-primary/90">
+                <h4 className="text-base font-semibold text-balance text-text-primary/90">
                   Methodology
                 </h4>
                 <ul className="space-y-2">
                   {study.methodology.map((meth) => (
                     <li
                       key={meth}
-                      className="flex items-center gap-2 text-sm leading-relaxed text-muted"
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-muted"
                     >
-                      <span className="size-1 rounded-full bg-accent/60" />
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 text-white/25 select-none"
+                      >
+                        —
+                      </span>
                       <span className="text-pretty">{meth}</span>
                     </li>
                   ))}
@@ -213,7 +213,7 @@ function CaseStudyDrawer({
 
             {study.deliverables.length > 0 ? (
               <div className="space-y-3">
-                <h4 className="border-b border-white/10 pb-1.5 text-base font-semibold text-balance text-text-primary/90">
+                <h4 className="text-base font-semibold text-balance text-text-primary/90">
                   Key deliverables
                 </h4>
                 <ul className="space-y-2">
@@ -239,7 +239,7 @@ function CaseStudyDrawer({
         <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
-          className="flex items-center justify-between gap-4 border-t border-white/5 pt-6"
+          className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
         >
           <LiquidGlassButton
             href={`mailto:${CONTACT_EMAIL}`}

@@ -22,7 +22,12 @@ function BulletList({
           key={bullet}
           className="flex items-start gap-2.5 text-sm leading-relaxed text-pretty text-muted/90"
         >
-          <span className="mt-2 size-1 shrink-0 rounded-full bg-accent/70" />
+          <span
+            aria-hidden="true"
+            className="shrink-0 text-white/25 select-none"
+          >
+            —
+          </span>
           <span className="wrap-anywhere">{bullet}</span>
         </li>
       ))}
@@ -52,9 +57,7 @@ function CvExperienceSection({
 }: Readonly<CvSectionProps<CvDataLanguageSection["experience"]>>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
-        {data.title}
-      </h2>
+      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
       {data.items.length === 0 ? (
         <StaticGlass
           roundedClass="rounded-2xl"
@@ -77,7 +80,7 @@ function CvExperienceSection({
             {data.items.map((job, idx) => (
               <div
                 key={`${job.company}-${job.role}`}
-                className={idx > 0 ? "border-t border-white/5 pt-6" : ""}
+                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
               >
                 <div className="mb-3 space-y-1">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -108,9 +111,7 @@ function CvEducationSection({
 }: Readonly<CvSectionProps<CvDataLanguageSection["education"]>>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
-        {data.title}
-      </h2>
+      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
       {data.items.length === 0 ? (
         <StaticGlass
           roundedClass="rounded-2xl"
@@ -133,7 +134,7 @@ function CvEducationSection({
             {data.items.map((edu, idx) => (
               <div
                 key={`${edu.school}-${edu.degree}`}
-                className={idx > 0 ? "border-t border-white/5 pt-6" : ""}
+                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
               >
                 <div className="space-y-1">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -174,9 +175,7 @@ function CvCertificatesSection({
 >) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
-        {data.title}
-      </h2>
+      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
       {data.items.length === 0 ? (
         <StaticGlass
           roundedClass="rounded-2xl"
@@ -199,7 +198,7 @@ function CvCertificatesSection({
             {data.items.map((cert, idx) => (
               <div
                 key={`${cert.issuer}-${cert.name}`}
-                className={idx > 0 ? "border-t border-white/5 pt-6" : ""}
+                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
               >
                 <div className="space-y-1">
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
@@ -235,9 +234,7 @@ function CvSkillsSection({
 }: Readonly<CvSectionProps<CvDataLanguageSection["skills"]>>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
-        {data.title}
-      </h2>
+      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
       <StaticGlass
         roundedClass="rounded-2xl"
         className="block w-full text-left"
@@ -253,34 +250,28 @@ function CvSkillsSection({
                 key={cat.name}
                 className={cn(
                   "space-y-2.5",
-                  idx > 0 && "border-t border-white/5 pt-5",
+                  idx > 0 && "border-t border-white/8 pt-5",
                 )}
               >
                 <h3 className="text-sm font-semibold tracking-wide text-text-primary">
                   {cat.name}
                 </h3>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {cat.items.map((skill) => {
                     const { title, subtitle } = parseSkillItem(skill);
                     return (
                       <li
                         key={skill}
-                        className="group flex items-start gap-2.5 text-sm leading-relaxed text-pretty text-muted/90 transition-colors duration-150 hover:text-text-primary"
+                        className="text-sm leading-relaxed text-pretty text-muted/90 transition-colors duration-150 hover:text-text-primary"
                       >
-                        <span className="mt-2 size-1 shrink-0 rounded-full bg-accent/70 transition-transform duration-150 group-hover:scale-125 group-hover:bg-accent" />
-                        <span className="flex-1 wrap-anywhere">
-                          <span>{title}</span>
-                          {subtitle ? (
-                            <>
-                              <span className="mx-1.5 text-white/20 select-none">
-                                ·
-                              </span>
-                              <span className="text-muted/70 transition-colors duration-150 group-hover:text-muted">
-                                {subtitle}
-                              </span>
-                            </>
-                          ) : null}
+                        <span className="block wrap-anywhere text-text-primary/90">
+                          {title}
                         </span>
+                        {subtitle ? (
+                          <span className="block text-sm wrap-anywhere text-muted/70">
+                            {subtitle}
+                          </span>
+                        ) : null}
                       </li>
                     );
                   })}
@@ -300,9 +291,7 @@ function CvLanguagesSection({
 }: Readonly<CvSectionProps<CvDataLanguageSection["languages"]>>) {
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
-        {data.title}
-      </h2>
+      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
       <StaticGlass
         roundedClass="rounded-2xl"
         className="block w-full text-left"
@@ -313,7 +302,7 @@ function CvLanguagesSection({
               {lang === "sk" ? "Žiadne jazyky." : "No languages listed."}
             </p>
           ) : (
-            <div className="divide-y divide-white/5">
+            <div className="divide-y divide-white/8">
               {data.items.map((langItem) => (
                 <div
                   key={langItem.name}
@@ -592,7 +581,7 @@ export function InteractiveCvView({
                 <div className="space-y-8 lg:col-span-2">
                   {/* Profile Section */}
                   <section className="space-y-3">
-                    <h2 className="text-sm font-semibold tracking-wider text-muted uppercase">
+                    <h2 className="text-sm font-medium text-muted">
                       {data.profile.title}
                     </h2>
                     <StaticGlass

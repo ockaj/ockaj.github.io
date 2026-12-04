@@ -12,28 +12,21 @@ function renderRatingIndicator(text: string): JSX.Element | null {
     case "Very High":
     case "High":
       return (
-        <span className="inline-flex items-center gap-1.5 font-medium text-text-primary whitespace-nowrap">
-          <span className="size-1.5 shrink-0 rounded-full bg-accent" />
+        <span className="font-medium whitespace-nowrap text-text-primary">
           {trimmed}
         </span>
       );
     case "Medium-High":
     case "Medium":
       return (
-        <span className="inline-flex items-center gap-1.5 text-text-primary/75 whitespace-nowrap">
-          <span className="size-1.5 shrink-0 rounded-full bg-white/30" />
+        <span className="whitespace-nowrap text-text-primary/75">
           {trimmed}
         </span>
       );
     case "Low-Medium":
     case "Low":
     case "Very Low":
-      return (
-        <span className="inline-flex items-center gap-1.5 text-muted/50 whitespace-nowrap">
-          <span className="size-1.5 shrink-0 rounded-full bg-white/10" />
-          {trimmed}
-        </span>
-      );
+      return <span className="whitespace-nowrap text-muted/50">{trimmed}</span>;
     default:
       return null;
   }
@@ -60,11 +53,7 @@ export const mdxComponents: MdxComponentsMap = {
   td: ({ children, ...props }: ComponentProps<"td">) => {
     const singleText = getSingleText(children);
     const indicator = singleText ? renderRatingIndicator(singleText) : null;
-    return (
-      <td {...props}>
-        {indicator ?? children}
-      </td>
-    );
+    return <td {...props}>{indicator ?? children}</td>;
   },
   a: ({ href, children, ...props }: ComponentProps<"a">) => {
     const isExternal = href?.startsWith("http");

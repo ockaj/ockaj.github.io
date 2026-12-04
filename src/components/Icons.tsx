@@ -469,26 +469,6 @@ export function Palette(props: Readonly<IconProps>) {
   );
 }
 
-export function Sparkles(props: Readonly<IconProps>) {
-  return (
-    <IconBase {...props}>
-      <path
-        d="M9 1.75C9.7 6.8 11.7 8.8 16.75 9.5C11.7 10.2 9.7 12.2 9 17.25C8.3 12.2 6.3 10.2 1.25 9.5C6.3 8.8 8.3 6.8 9 1.75Z"
-        fill="currentColor"
-        fillOpacity="0.18"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M15.75 13C16 14.55 16.7 15.25 18.25 15.5C16.7 15.75 16 16.45 15.75 18C15.5 16.45 14.8 15.75 13.25 15.5C14.8 15.25 15.5 14.55 15.75 13Z"
-        fill="currentColor"
-      />
-    </IconBase>
-  );
-}
-
 export function Mail(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>

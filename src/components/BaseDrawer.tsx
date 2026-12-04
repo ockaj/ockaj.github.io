@@ -213,7 +213,7 @@ function DrawerHeader({ title, icon }: DrawerHeaderProps) {
     <div
       data-drawer-header=""
       className={cn(
-        "relative z-30 flex shrink-0 items-center justify-between border-b border-white/10 px-6 pt-safe-6 pb-6 md:pt-6",
+        "relative z-30 flex shrink-0 items-center justify-between border-b border-white/8 px-6 pt-safe-6 pb-6 md:pt-6",
         canDrag && "cursor-grab touch-none select-none active:cursor-grabbing",
       )}
       onPointerDown={handlePointerDown}

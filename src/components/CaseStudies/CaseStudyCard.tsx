@@ -21,16 +21,12 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
         {/* Left column: Title, subtitle, solution narrative, tools */}
         <div className="flex flex-col justify-between gap-4 md:col-span-7 md:gap-6">
           <div className="space-y-4">
-            {/* Category kicker */}
-            <div className="flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-accent" />
-              <span className="text-sm font-bold tracking-wider text-accent uppercase">
-                {study.category}
-              </span>
-            </div>
-
-            {/* Title */}
+            {/* Category + Title */}
             <div>
+              <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+                {study.category}
+              </p>
+
               <span className="mb-1 line-clamp-2 block font-display text-xl text-balance wrap-break-word text-text-primary md:text-2xl">
                 {study.title}
               </span>
@@ -47,23 +43,28 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
           </div>
 
           {/* Tools */}
-          <div className="hidden flex-wrap gap-2 pt-1 md:flex md:pt-2">
-            {study.tools.map((tool) => (
-              <span
-                key={tool}
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-muted"
-              >
-                {tool}
+          <p className="hidden flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-muted/85 md:flex md:pt-2">
+            {study.tools.map((tool, index) => (
+              <span key={tool} className="inline-flex items-center gap-2">
+                {index > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="text-white/25 select-none"
+                  >
+                    /
+                  </span>
+                ) : null}
+                <span>{tool}</span>
               </span>
             ))}
-          </div>
+          </p>
         </div>
 
         {/* Right column: Results, timeline, CTA */}
-        <div className="flex flex-col justify-between gap-4 md:col-span-5 md:gap-6">
+        <div className="flex flex-col justify-between gap-4 md:col-span-5 md:gap-6 md:border-l md:border-white/8 md:pl-8">
           <div>
-            <p className="mb-3 text-sm font-semibold tracking-wider text-muted uppercase">
-              Key Results
+            <p className="mb-3 text-sm font-medium text-muted/80">
+              Key results
             </p>
             <div className="space-y-3">
               {study.results.map((result) => (
@@ -83,9 +84,7 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold tracking-wider text-muted uppercase">
-              Timeline
-            </p>
+            <p className="mb-2 text-sm font-medium text-muted/80">Timeline</p>
             <p className="text-base leading-relaxed text-pretty text-text-primary/85 tabular-nums">
               {study.timeline}
             </p>

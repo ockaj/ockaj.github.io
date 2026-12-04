@@ -14,7 +14,7 @@ const CURRENT_YEAR = new Date().getFullYear();
 function Footer() {
   return (
     <footer className="relative z-10 mx-auto w-full max-w-300 px-6 pb-safe-5 md:px-10 md:pb-safe-8 lg:px-16">
-      <div className="mb-4 h-px w-full bg-white/5 md:mb-5" />
+      <div className="mb-4 h-px w-full bg-white/8 md:mb-5" />
       <div className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
         {/* Copyright */}
         <div className="flex items-center gap-4 select-none">

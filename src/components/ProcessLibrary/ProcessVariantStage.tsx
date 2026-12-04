@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { m } from "motion/react";
-import { Sparkles, Maximize2 } from "../Icons";
+import { Maximize2 } from "../Icons";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";
@@ -145,15 +145,20 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className="no-scrollbar badge-scroll-mask flex w-full cursor-grab touch-pan-x flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-0.5 pt-1 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none active:cursor-grabbing"
+      className="no-scrollbar badge-scroll-mask flex w-full cursor-grab touch-pan-x flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none active:cursor-grabbing"
     >
-      {tags.map((tag: string) => (
+      {tags.map((tag: string, index: number) => (
         <span
           key={tag}
           title={tag}
-          className="max-w-70 shrink-0 truncate rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm whitespace-nowrap text-muted transition-colors hover:border-white/20 hover:text-text-primary"
+          className="inline-flex max-w-70 shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted/85 transition-colors hover:text-text-primary"
         >
-          {tag}
+          {index > 0 ? (
+            <span aria-hidden="true" className="text-white/25 select-none">
+              /
+            </span>
+          ) : null}
+          <span className="truncate">{tag}</span>
         </span>
       ))}
     </div>
@@ -179,26 +184,18 @@ function FooterDetailsItem({
       animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
       transition={isSelected ? SPRING_STAGE_DELAYED : SPRING.stageExit}
       className={cn(
-        "col-start-1 row-start-1 flex flex-col gap-2.5",
+        "col-start-1 row-start-1 flex flex-col gap-1.5",
         isSelected ? "pointer-events-auto" : "pointer-events-none",
       )}
     >
-      <div className="flex items-center gap-2">
-        <Sparkles size={16} className="text-accent" />
-        <span className="font-body text-sm font-bold tracking-wider text-accent uppercase">
-          Operational Insight
-        </span>
-      </div>
-      <p
-        className={cn(
-          "line-clamp-3 text-base leading-relaxed text-pretty text-text-primary/90",
-          badges ? "min-h-process-desc" : "min-h-0",
-        )}
-      >
+      <p className="text-sm font-medium text-muted/80">Operational insight</p>
+      <p className="line-clamp-2 text-base leading-relaxed text-pretty text-text-primary/90">
         {variant.description}
       </p>
       {badges && variant.specTags && variant.specTags.length > 0 ? (
-        <ScrollableBadgeList tags={variant.specTags} />
+        <div className="pt-1.5">
+          <ScrollableBadgeList tags={variant.specTags} />
+        </div>
       ) : null}
     </m.div>
   );

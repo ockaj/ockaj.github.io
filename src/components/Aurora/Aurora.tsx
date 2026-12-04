@@ -22,7 +22,7 @@ import {
 } from "./auroraUtils";
 
 // ============================================================================
-// AURORA TUNABLES — Edit visual, motion, and responsive settings here
+// AURORA TUNABLES: Edit visual, motion, and responsive settings here
 // ============================================================================
 const AURORA_CONFIG = {
   colorStops: DEFAULT_COLOR_STOPS,

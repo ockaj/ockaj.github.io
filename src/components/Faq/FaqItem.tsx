@@ -66,7 +66,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
               "data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none",
             )}
           >
-            <div className="mt-4 border-t border-white/6 pt-4 select-text">
+            <div className="mt-4 border-t border-white/8 pt-4 select-text">
               <p className="text-base leading-relaxed text-pretty wrap-anywhere whitespace-pre-line text-muted select-text">
                 {item.answer}
               </p>

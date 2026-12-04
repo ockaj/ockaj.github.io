@@ -18,6 +18,8 @@ const isBuildMode = isBoneyardBuild();
 const SKILL_CATEGORIES = [
   {
     title: "Process Analysis",
+    summary:
+      "Mapping workflows, spotting bottlenecks, and designing target states.",
     icon: BoxIcon,
     skills: [
       "BPMN Modeling",
@@ -31,6 +33,7 @@ const SKILL_CATEGORIES = [
   },
   {
     title: "Modeling Tools",
+    summary: "Certified formal notation and enterprise modeling suites.",
     icon: Zap,
     skills: [
       "ADONIS (Expert)",
@@ -43,6 +46,8 @@ const SKILL_CATEGORIES = [
   },
   {
     title: "Enterprise Systems",
+    summary:
+      "Operational architecture across logistics, manufacturing, and HR.",
     icon: Database,
     skills: [
       "ERP Concepts",
@@ -56,6 +61,7 @@ const SKILL_CATEGORIES = [
   },
   {
     title: "Business Strategy",
+    summary: "Aligning stakeholders, scope, ownership, and delivery schedules.",
     icon: Briefcase,
     skills: [
       "Requirements Specification",
@@ -69,6 +75,7 @@ const SKILL_CATEGORIES = [
   },
   {
     title: "Design & Visualization",
+    summary: "Turning complex diagrams and data into clear visual systems.",
     icon: Palette,
     skills: [
       "Adobe Photoshop",
@@ -82,6 +89,7 @@ const SKILL_CATEGORIES = [
   },
   {
     title: "Office & Analytics",
+    summary: "Structured reporting, data modeling, and documentation.",
     icon: FileText,
     skills: [
       "SQL (Basic)",
@@ -136,7 +144,7 @@ function Skills() {
         ))}
       </m.div>
 
-      {/* Languages — inline tags */}
+      {/* Languages (inline tags) */}
       <m.div
         initial={
           isBuildMode
@@ -177,19 +185,25 @@ function Skills() {
 
 interface Category {
   title: string;
+  summary: string;
   icon: React.ElementType;
   skills: string[];
   gridSpan: string;
   isWide: boolean;
 }
 
-function SkillItem({ skill }: Readonly<{ skill: string }>) {
+function SkillItem({
+  skill,
+  className,
+}: Readonly<{ skill: string; className?: string }>) {
   return (
-    <p className="skill-item-hover group/item flex cursor-default items-start gap-1 text-sm text-pretty text-muted/80">
-      <span className="flex h-5 w-4 shrink-0 items-center justify-start">
-        <span className="skill-bullet h-1.5 w-3.5 rounded-full bg-accent/60 [clip-path:inset(0_57.14%_0_0_round_9999px)] group-hover/item:bg-accent group-hover/item:[clip-path:inset(0_0_0_0_round_9999px)]" />
-      </span>
-      <span className="skill-item-text flex-1">{skill}</span>
+    <p
+      className={cn(
+        "skill-item-hover cursor-default text-sm leading-relaxed text-pretty text-muted/85",
+        className,
+      )}
+    >
+      {skill}
     </p>
   );
 }
@@ -207,22 +221,38 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
     >
-      <div className="flex size-full flex-col md:flex-row md:justify-between md:gap-8">
-        <div className="mb-5 shrink-0 md:mb-0 md:max-w-2/5">
-          <div className="flex items-center gap-3">
-            <Icon
-              size={20}
-              className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
-            />
-            <h3 className="text-lg font-semibold text-balance text-text-primary md:text-xl">
-              {category.title}
-            </h3>
+      <div className="flex size-full flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8">
+        <div className="flex flex-col justify-between gap-4 md:col-span-5 md:border-r md:border-white/8 md:pr-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <Icon
+                size={20}
+                className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
+              />
+              <h3 className="text-lg font-semibold text-balance text-text-primary md:text-xl">
+                {category.title}
+              </h3>
+            </div>
+            <p className="text-sm leading-relaxed text-pretty text-muted/75">
+              {category.summary}
+            </p>
           </div>
+          <span className="hidden text-xs text-muted/55 tabular-nums md:block">
+            {category.skills.length} competencies
+          </span>
         </div>
 
-        <div className="space-y-2.5 md:grid md:flex-1 md:grid-cols-2 md:space-y-0 md:gap-x-6 md:gap-y-2.5 md:self-center">
-          {category.skills.map((skill) => (
-            <SkillItem key={skill} skill={skill} />
+        <div className="divide-y divide-white/8 md:col-span-7 md:grid md:grid-cols-2 md:content-center md:gap-x-6 md:divide-y-0">
+          {category.skills.map((skill, idx) => (
+            <SkillItem
+              key={skill}
+              skill={skill}
+              className={cn(
+                "py-2 first:pt-0 last:pb-0 md:py-2 md:first:pt-2 md:last:pb-2",
+                idx < category.skills.length - 2 &&
+                  "md:border-b md:border-white/8",
+              )}
+            />
           ))}
         </div>
       </div>
@@ -239,8 +269,8 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
     >
-      <div className="flex size-full flex-col">
-        <div className="mb-5">
+      <div className="flex size-full flex-col justify-between gap-5">
+        <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Icon
               size={20}
@@ -250,11 +280,18 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               {category.title}
             </h3>
           </div>
+          <p className="text-sm leading-relaxed text-pretty text-muted/75">
+            {category.summary}
+          </p>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="divide-y divide-white/8">
           {category.skills.map((skill) => (
-            <SkillItem key={skill} skill={skill} />
+            <SkillItem
+              key={skill}
+              skill={skill}
+              className="py-1.5 first:pt-0 last:pb-0"
+            />
           ))}
         </div>
       </div>

@@ -50,20 +50,20 @@ function JournalDrawer({
           custom={prefersReducedMotion}
           className="space-y-3"
         >
-          <div className="flex items-center gap-2 font-mono text-sm text-muted">
-            <span>{article.date}</span>
-            <span>•</span>
-            <span className="text-accent">{article.subtitle}</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+            <span className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+              {article.subtitle}
+            </span>
+            <span className="text-muted tabular-nums">{article.date}</span>
           </div>
 
           <h2 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
             {article.title}
           </h2>
 
-          <div className="flex items-center gap-2 border-t border-white/5 pt-1 text-sm text-muted">
+          <div className="flex items-center justify-between gap-2 border-t border-white/8 pt-2 text-sm text-muted tabular-nums">
             <span>By Ondrej Michal Očkaj</span>
-            <span>•</span>
-            <span className="font-mono text-accent/80">{article.readTime}</span>
+            <span className="text-muted/85">{article.readTime}</span>
           </div>
         </m.div>
 
@@ -78,7 +78,7 @@ function JournalDrawer({
         <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
-          className="flex items-center justify-between gap-4 border-t border-white/5 pt-6"
+          className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
         >
           <LiquidGlassButton
             href={`mailto:${CONTACT_EMAIL}?subject=Regarding Article: ${encodeURIComponent(article.title)}`}

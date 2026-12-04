@@ -154,7 +154,7 @@ export default function BpmnOverlay() {
                     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-white/5 to-transparent" />
 
                     {/* Part 1: Gridless Header Area */}
-                    <div className="relative z-30 flex w-full shrink-0 items-center justify-between border-b border-white/10 p-5 md:px-8 md:py-5">
+                    <div className="relative z-30 flex w-full shrink-0 items-center justify-between border-b border-white/8 p-5 md:px-8 md:py-5">
                       <div>
                         <Dialog.Title className="font-display text-lg text-text-primary md:text-2xl">
                           Portfolio System Operation Blueprint
@@ -162,7 +162,7 @@ export default function BpmnOverlay() {
                         <Dialog.Description className="mt-1 max-w-xl text-sm leading-relaxed text-pretty text-muted">
                           Click any user task box in the upper lane to navigate
                           directly to that section. Press{" "}
-                          <span className="rounded-xl border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono font-bold text-accent">
+                          <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 font-semibold tracking-wide text-accent">
                             ESC
                           </span>{" "}
                           or click close to dismiss.

@@ -1,14 +1,7 @@
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  X,
-  Download,
-  ExternalLink,
-  FileText,
-  Loader2,
-  Sparkles,
-} from "../Icons";
+import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
@@ -185,10 +178,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
           className="relative z-10 rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
           activeClassName="text-text-primary"
         >
-          <span className="flex items-center gap-1">
-            <Sparkles size={14} className="text-accent" />
-            <span>Interactive CV</span>
-          </span>
+          <span>Interactive CV</span>
         </DraggableTab>
       </DraggableTabs>
     </div>
@@ -365,7 +355,7 @@ function PdfViewerModal() {
                   {MODAL_SHEEN_OVERLAY}
 
                   {/* Header */}
-                  <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/10 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">
+                  <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/8 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">
                     {/* Title, Avatar & Mobile Action Buttons */}
                     <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-self-start">
                       <PdfModalTitle />

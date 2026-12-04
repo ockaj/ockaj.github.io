@@ -13,6 +13,7 @@ import Footer from "./components/Footer";
 
 import { useIsMobile } from "./hooks/useMediaQuery";
 import { useNavigation } from "./hooks/useAppNavigation";
+import { useDynamicFavicon } from "./hooks/useDynamicFavicon";
 import { useAppStore } from "./store/useAppStore";
 import {
   CaseStudies,
@@ -85,6 +86,7 @@ function App() {
   const hasCvMounted = useAppStore((state) => state.hasCvMounted);
 
   useNavigation();
+  useDynamicFavicon();
 
   const completeLoading = useAppStore((state) => state.completeLoading);
 

@@ -10,6 +10,11 @@ function getStepColorClass(isActive: boolean, isCompleted: boolean) {
   return "text-muted/45";
 }
 
+function getStepIndexOpacity(isCompleted: boolean, isActive: boolean) {
+  if (isCompleted) return 0;
+  return isActive ? 1 : 0.45;
+}
+
 function getMobileDisplayIdx(activeStepIdx: number, isLastCompleted: boolean) {
   if (activeStepIdx >= 0) return activeStepIdx;
   if (isLastCompleted) return BPMN_STEPS.length - 1;
@@ -41,7 +46,7 @@ export default function LoadingMethodologyChecklist({
       <span className="font-sans text-sm font-semibold text-muted/80">
         Process Modeling Methodology
       </span>
-      {/* Methodology checklist — Desktop Only */}
+      {/* Methodology checklist (Desktop Only) */}
       {!isMobile ? (
         <div className="flex w-full max-w-md flex-col gap-1.5 text-left select-none md:gap-2">
           {BPMN_STEPS.map((step, idx) => {
@@ -56,7 +61,7 @@ export default function LoadingMethodologyChecklist({
                   getStepColorClass(isActive, isCompleted),
                 )}
               >
-                <span className="relative size-4 shrink-0">
+                <span className="relative flex w-5 shrink-0 items-center justify-center tabular-nums">
                   <m.span
                     initial={false}
                     animate={{
@@ -71,29 +76,18 @@ export default function LoadingMethodologyChecklist({
                   <m.span
                     initial={false}
                     animate={{
-                      scale: isActive ? 1 : collapsedScale,
-                      opacity: isActive ? 1 : 0,
+                      scale: isCompleted ? collapsedScale : 1,
+                      opacity: getStepIndexOpacity(isCompleted, isActive),
                     }}
                     transition={indicatorTransition}
-                    className="absolute inset-0 flex items-center justify-center"
+                    className={cn(
+                      "text-xs tabular-nums",
+                      isActive
+                        ? "font-semibold text-accent"
+                        : "font-medium text-muted",
+                    )}
                   >
-                    <span className="relative flex size-1.5">
-                      {isActive ? (
-                        <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
-                      ) : null}
-                      <span className="relative inline-flex size-1.5 rounded-full bg-accent" />
-                    </span>
-                  </m.span>
-                  <m.span
-                    initial={false}
-                    animate={{
-                      scale: !isCompleted && !isActive ? 1 : collapsedScale,
-                      opacity: !isCompleted && !isActive ? 0.4 : 0,
-                    }}
-                    transition={indicatorTransition}
-                    className="absolute inset-0 flex items-center justify-center font-mono text-sm text-muted"
-                  >
-                    •
+                    {String(idx + 1).padStart(2, "0")}
                   </m.span>
                 </span>
                 <span
@@ -110,12 +104,12 @@ export default function LoadingMethodologyChecklist({
         </div>
       ) : null}
 
-      {/* Compact Active Phase Badge — Mobile Only */}
+      {/* Compact Active Phase Badge (Mobile Only) */}
       {isMobile ? (
         <div className="flex h-16 w-full flex-col justify-center gap-1 text-left select-none">
           <div className="flex h-full items-center gap-3 font-sans text-sm text-text-primary">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-accent/20 bg-accent/10">
-              <span className="size-2 animate-pulse rounded-full bg-accent shadow-glow-accent" />
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-semibold text-accent tabular-nums">
+              {String(mobileDisplayIdx + 1).padStart(2, "0")}
             </span>
             <div className="relative h-checklist-slot min-w-0 flex-1 overflow-hidden">
               <m.div
@@ -128,7 +122,7 @@ export default function LoadingMethodologyChecklist({
                     key={step.label}
                     className="flex h-checklist-slot flex-col justify-center pr-2"
                   >
-                    <span className="mb-0.5 text-sm font-bold tracking-wider text-accent/80 uppercase">
+                    <span className="mb-0.5 text-sm font-medium text-accent/90 tabular-nums">
                       Phase {idx + 1} of 7
                     </span>
                     <span className="block text-sm leading-snug font-semibold text-pretty text-text-primary">

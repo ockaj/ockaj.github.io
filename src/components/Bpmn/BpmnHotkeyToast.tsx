@@ -43,7 +43,9 @@ function BpmnHotkeyToastList() {
             </Toast.Title>
             <Toast.Description className="mt-0.5 text-sm leading-normal text-pretty text-muted">
               Type{" "}
-              <span className="font-mono font-bold text-accent">B-P-M-N</span>{" "}
+              <span className="font-semibold tracking-wide text-accent">
+                B-P-M-N
+              </span>{" "}
               on your keyboard to reveal the portfolio&apos;s meta-diagram.
             </Toast.Description>
           </div>

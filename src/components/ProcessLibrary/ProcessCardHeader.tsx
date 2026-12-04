@@ -26,7 +26,7 @@ function ProcessCardHeader({
         "relative z-10 flex w-full",
         isMobile
           ? "mb-3 flex-col gap-2.5 sm:mb-5 sm:flex-row sm:items-center sm:justify-between"
-          : "mb-6 flex-row items-center justify-between",
+          : "mb-6 flex-row items-center justify-between gap-4",
       )}
     >
       <h3
@@ -34,7 +34,7 @@ function ProcessCardHeader({
           "font-display tracking-tight text-balance text-text-primary",
           isMobile
             ? "flex min-h-0 items-center text-xl leading-snug sm:min-h-13 sm:text-2xl md:text-3xl"
-            : "text-title-card leading-tight",
+            : "min-w-0 truncate text-title-card leading-tight",
         )}
       >
         {title}

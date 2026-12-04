@@ -1,5 +1,5 @@
 ---
-name: Ondrej Michal Očkaj — Portfolio
+name: Ondrej Michal Očkaj | Portfolio
 description: Business analysis and process optimization portfolio showcasing BPMN 2.0 architectures and enterprise modeling.
 colors:
   primary: "#9b9cf2"
@@ -132,10 +132,10 @@ components:
     padding: "6px 16px"
 ---
 
-# Design System: Ondrej Michal Očkaj — Portfolio
+# Design System: Ondrej Michal Očkaj | Portfolio
 
 <!-- impeccable:design-map -->
-Name: Ondrej Michal Očkaj — Portfolio
+Name: Ondrej Michal Očkaj | Portfolio
 Colors: primary: primary #9b9cf2; neutral: neutral-bg #0a0a0a; primary: primary-glow rgba(122, 123, 191, 0.2); primary: selection rgba(102, 103, 171, 0.3); neutral: neutral-surface #141414 (+3 more in the sidecar)
 Fonts: Libre Caslon Condensed (display, headline, metrics); Outfit (title, body, label, footnote, caption); bpmn (mono)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 32px, 2xl 48px
@@ -156,7 +156,8 @@ Don't:
 - Don't apply opaque heavy black drop shadows; express depth through translucency and inner specular highlights.
 - Don't import removed facade components; import explicit primitives from `src/components/LiquidGlass/`.
 - Don't use generic SaaS warm beige or creamy palettes that conflict with the analytical process theme.
-- Don't decorate layouts with cartoon illustrations, skeuomorphic noise textures, or repetitive uppercase eyebrows.
+- Don't decorate layouts with cartoon illustrations, skeuomorphic noise textures, decorative status dots, or repetitive uppercase eyebrows.
+- Don't use monospace (`font-mono`) for UI metadata, labels, or badges; reserve monospace exclusively for the ASCII tulip easter egg (`TulipAsciiPlayer.tsx`).
 - Don't introduce arbitrary Tailwind values (such as `w-[320px]` or `bottom-[-20vh]`); define reusable theme tokens or `@utility` rules in `src/index.css`.
 Do:
 - Do build all buttons, cards, containers, and tabs with LiquidGlass primitives.

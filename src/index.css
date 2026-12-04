@@ -219,7 +219,7 @@ p {
   outline: none;
 }
 
-/* Shared highlight pill — used by Navbar, ProcessLibrary, PdfViewerModal tabs */
+/* Shared highlight pill: used by Navbar, ProcessLibrary, PdfViewerModal tabs */
 .highlight-pill {
   background: linear-gradient(
     in oklab 90deg,
@@ -329,17 +329,9 @@ p {
   transition: color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-.skill-item-text {
-  transition: transform 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .skill-item-hover:hover {
     color: hsl(var(--text));
-  }
-
-  .skill-item-hover:hover .skill-item-text {
-    transform: translateX(6px);
   }
 }
 
@@ -544,12 +536,6 @@ p {
   grid-template-columns: 1fr auto 1fr;
 }
 
-.skill-bullet {
-  transition:
-    clip-path 200ms cubic-bezier(0, 0, 0.2, 1),
-    background-color 200ms cubic-bezier(0, 0, 0.2, 1);
-}
-
 @utility pt-safe-4 {
   padding-top: calc(1rem + env(safe-area-inset-top, 0px));
 }
@@ -605,10 +591,6 @@ p {
 
 @utility max-h-mobile-panel {
   max-height: calc(100svh - 100px);
-}
-
-@utility min-h-process-desc {
-  min-height: 4.875rem;
 }
 
 @utility p-optical-pill-* {
@@ -1068,8 +1050,6 @@ p {
   padding: 0.625rem 0.375rem;
   font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
   color: hsla(var(--accent), 0.9);
   white-space: nowrap;
 }
