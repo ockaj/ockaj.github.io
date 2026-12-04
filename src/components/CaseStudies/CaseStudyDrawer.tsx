@@ -93,9 +93,11 @@ function CaseStudyDrawer({
           {study.results.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
               {study.results.map((res) => (
-                <div
+                <StaticGlass
                   key={`${res.metric}::${res.description}`}
-                  className="rounded-xl border border-white/5 bg-white/2 p-3 text-center"
+                  roundedClass="rounded-xl"
+                  className="w-full p-3 text-center select-text"
+                  innerClassName="flex flex-col items-center justify-center"
                 >
                   <p className="font-display text-xl tracking-tight text-accent tabular-nums md:text-2xl">
                     <MetricCountUp value={res.metric} />
@@ -103,7 +105,7 @@ function CaseStudyDrawer({
                   <p className="mt-1 text-sm leading-relaxed text-pretty text-muted">
                     {res.description}
                   </p>
-                </div>
+                </StaticGlass>
               ))}
             </div>
           ) : (
@@ -132,7 +134,11 @@ function CaseStudyDrawer({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* AS-IS */}
               {study.asIsFlow.length > 0 ? (
-                <div className="rounded-2xl border border-red-500/10 bg-red-500/2 p-4">
+                <StaticGlass
+                  roundedClass="rounded-2xl"
+                  tint="color-mix(in srgb, var(--color-red-500) 8%, hsl(var(--surface)))"
+                  className="w-full p-4 select-text"
+                >
                   <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider text-red-400 uppercase">
                     <div className="size-1.5 rounded-full bg-red-400" />
                     <span>Legacy Source Materials</span>
@@ -148,12 +154,16 @@ function CaseStudyDrawer({
                       </li>
                     ))}
                   </ul>
-                </div>
+                </StaticGlass>
               ) : null}
 
               {/* TO-BE */}
               {study.toBeFlow.length > 0 ? (
-                <div className="rounded-2xl border border-emerald-500/10 bg-emerald-500/2 p-4">
+                <StaticGlass
+                  roundedClass="rounded-2xl"
+                  tint="color-mix(in srgb, var(--color-emerald-500) 8%, hsl(var(--surface)))"
+                  className="w-full p-4 select-text"
+                >
                   <div className="mb-3 flex items-center gap-2 text-sm font-bold tracking-wider text-emerald-400 uppercase">
                     <div className="size-1.5 rounded-full bg-emerald-400" />
                     <span>BPMN Process Modeling</span>
@@ -169,7 +179,7 @@ function CaseStudyDrawer({
                       </li>
                     ))}
                   </ul>
-                </div>
+                </StaticGlass>
               ) : null}
             </div>
           </m.div>
