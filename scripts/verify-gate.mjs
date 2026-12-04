@@ -47,25 +47,13 @@ const allSourceCorpus = new Map(
   sourceFiles.map((file) => [file, readText(file)]),
 );
 
-// 1. Parse .agents/rules/component-imports.md feature boundary table
-const componentImportsDoc = readText(".agents/rules/component-imports.md");
-const featureRules = new Map();
-for (const line of componentImportsDoc.split(/\r?\n/)) {
-  const tableMatch = line.match(
-    /^\|\s*`([A-Za-z]+)`\s*\|\s*([^|]+)\|\s*([^|]+)\|$/,
-  );
-  if (!tableMatch) continue;
-  const featureDir = tableMatch[1];
-  const publicEntries = [...tableMatch[2].matchAll(/`([^`]+)`/g)].map(
-    (m) => m[1],
-  );
-  const privateEntries = [...tableMatch[3].matchAll(/`([^`]+)`/g)].map(
-    (m) => m[1],
-  );
-  featureRules.set(featureDir, { publicEntries, privateEntries });
-}
+// 1. Load eslint/feature-boundaries.json (single source of truth for feature boundaries)
+const featureBoundariesRaw = JSON.parse(
+  readText("eslint/feature-boundaries.json"),
+);
+const featureRules = new Map(Object.entries(featureBoundariesRaw));
 
-// Verify bidirectional parity between src/components/<Feature>/ and component-imports.md
+// Verify bidirectional parity between src/components/<Feature>/ and eslint/feature-boundaries.json
 for (const [
   featureDir,
   { publicEntries, privateEntries },
@@ -82,9 +70,9 @@ for (const [
       fs.existsSync(path.join(ROOT, `${relBase}.tsx`));
     if (!exists) {
       fail(
-        "Rule Doc Module Exists",
-        ".agents/rules/component-imports.md",
-        `Documented module "${relBase}" does not exist on disk.`,
+        "Boundary Module Exists",
+        "eslint/feature-boundaries.json",
+        `Registered module "${relBase}" does not exist on disk.`,
       );
     }
   }
@@ -105,9 +93,9 @@ for (const [
       const modRef = relPrefix ? `${relPrefix}/${stem}` : stem;
       if (!documentedNames.has(modRef)) {
         fail(
-          "Undocumented Feature Module",
+          "Unregistered Feature Module",
           `src/components/${featureDir}/${modRef}${path.extname(entry.name)}`,
-          `Module "${modRef}" is missing from .agents/rules/component-imports.md table.`,
+          `Module "${modRef}" is missing from eslint/feature-boundaries.json.`,
         );
       }
     }
@@ -249,13 +237,65 @@ for (const [file, content] of allSourceCorpus.entries()) {
       (file.startsWith("src/utils/") ||
         file.startsWith("src/hooks/") ||
         file.startsWith("src/store/") ||
-        file.startsWith("src/data/")) &&
+        file.startsWith("src/data/") ||
+        file.startsWith("src/components/")) &&
       /^\s*export\s+(?:\*|\{[^}]+\})\s+from\s+/.test(line)
     ) {
       fail(
         "No Re-Export Barrels",
         loc,
         "Export implementations directly from their owning module.",
+      );
+    }
+
+    if (
+      file.startsWith("src/components/") &&
+      /\/(?:index|public)\.(?:ts|tsx)$/.test(file)
+    ) {
+      fail(
+        "No Runtime Barrel File",
+        file,
+        "Do not create index.ts/public.ts barrel files under src/components/.",
+      );
+    }
+
+    // Typography, CSS Layout, Motion, and Base UI Invariants
+    if (
+      file !== "src/easterEgg/TulipAsciiPlayer.tsx" &&
+      /\bfont-mono\b/.test(line)
+    ) {
+      fail(
+        "Font Mono Seam",
+        loc,
+        "Reserve font-mono exclusively for TulipAsciiPlayer.tsx.",
+      );
+    }
+
+    if (/\bcontent-visibility\s*:\s*auto\b/.test(line)) {
+      fail(
+        "No Content-Visibility Auto",
+        loc,
+        "Do not use content-visibility: auto; it breaks scrollIntoView and ScrollSpy coordinates.",
+      );
+    }
+
+    if (
+      file !== "src/utils/springConfig.ts" &&
+      !file.startsWith("src/components/LiquidGlass/internal/") &&
+      /\b(?:stiffness|damping|mass)\s*:/.test(line)
+    ) {
+      fail(
+        "Spring Preset Discipline",
+        loc,
+        "Reuse SPRING presets from src/utils/springConfig.ts instead of inline stiffness/damping/mass.",
+      );
+    }
+
+    if (/<Dialog\.Portal(?:\s+(?!keepMounted\b)[^>]*)?>/.test(line)) {
+      fail(
+        "Dialog Portal KeepMounted",
+        loc,
+        "Add keepMounted to <Dialog.Portal keepMounted> to preserve exit transitions.",
       );
     }
 
@@ -587,6 +627,82 @@ for (const m of faqDataContent.matchAll(/question:\s*"([^"]+)"/g)) {
   }
 }
 
+// 7. CSS, Icon SVG, and Static Asset Security Invariants
+const indexCssContent = readText("src/index.css");
+if (/\bcontent-visibility\s*:\s*auto\b/.test(indexCssContent)) {
+  fail(
+    "No Content-Visibility Auto",
+    "src/index.css",
+    "Do not use content-visibility: auto in src/index.css.",
+  );
+}
+
+const iconsTsxContent = readText("src/components/Icons.tsx");
+if (
+  !/interface\s+IconProps\s+extends\s+Omit<[\s\S]*?"strokeWidth"/.test(
+    iconsTsxContent,
+  )
+) {
+  fail(
+    "Icon StrokeWidth Lock",
+    "src/components/Icons.tsx",
+    'IconProps must omit "strokeWidth" so icon stroke weights remain calibrated to the 20x20 grid.',
+  );
+}
+
+const iconsDir = path.join(ROOT, "src/icons");
+if (fs.existsSync(iconsDir)) {
+  for (const entry of fs.readdirSync(iconsDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".svg")) continue;
+    const rel = `src/icons/${entry.name}`;
+    const svg = readText(rel);
+    if (!svg.includes('viewBox="0 0 20 20"')) {
+      fail(
+        "Icon SVG ViewBox",
+        rel,
+        'Source UI icons must use viewBox="0 0 20 20".',
+      );
+    }
+  }
+}
+
+function walkFilesByExt(dirRel, ext) {
+  const results = [];
+  const absDir = path.join(ROOT, dirRel);
+  if (!fs.existsSync(absDir)) return results;
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const rel = path.posix.join(dirRel, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFilesByExt(rel, ext));
+    } else if (entry.name.endsWith(ext)) {
+      results.push(rel);
+    }
+  }
+  return results;
+}
+
+for (const svgFile of walkFilesByExt("public/BPMN_models", ".svg")) {
+  const svg = readText(svgFile);
+  if (/<script\b|\bon[a-z]+\s*=/i.test(svg)) {
+    fail(
+      "BPMN SVG Security",
+      svgFile,
+      "BPMN SVGs must not contain <script> tags or inline event handlers.",
+    );
+  }
+}
+
+for (const mdFile of walkFilesByExt("src/data", ".md")) {
+  const md = readText(mdFile);
+  if (/<(?:script|iframe)\b/i.test(md)) {
+    fail(
+      "Markdown Security",
+      mdFile,
+      "Markdown content must not contain raw <script> or <iframe> elements.",
+    );
+  }
+}
+
 if (failures.length > 0) {
   console.error(`\n✗ Exit Gate Failed (${failures.length} issue(s)):`);
   for (const f of failures) {
@@ -596,5 +712,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `✓ Exit Gate Passed (${sourceFiles.length} source files, ${testFiles.length} test suites, config targets, and rule docs verified).`,
+  `✓ Exit Gate Passed (${sourceFiles.length} source files, ${testFiles.length} test suites, feature boundaries, and asset invariants verified).`,
 );

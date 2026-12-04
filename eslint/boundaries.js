@@ -1,67 +1,46 @@
-const featureBoundaryPatterns = [
-  {
-    regex: "(?:^|[./])CaseStudies/(?!CaseStudies(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of CaseStudies cannot be imported from outside. Import only from CaseStudies/CaseStudies. See .agents/rules/component-imports.md.",
+import fs from "node:fs";
+
+const featureBoundaries = JSON.parse(
+  fs.readFileSync(
+    new URL("./feature-boundaries.json", import.meta.url),
+    "utf8",
+  ),
+);
+
+const featureBoundaryPatterns = Object.entries(featureBoundaries).map(
+  ([featureDir, { publicEntries }]) => {
+    const allowedModules = publicEntries.map((entry) =>
+      entry.startsWith(`${featureDir}/`)
+        ? entry.slice(featureDir.length + 1)
+        : entry,
+    );
+    const allowedGroup =
+      allowedModules.length === 1
+        ? allowedModules[0]
+        : `(?:${allowedModules.join("|")})`;
+
+    return {
+      regex: `(?:^|[./])${featureDir}/(?!${allowedGroup}(?:\\.tsx?)?$)`,
+      message: `Deep Module Violation: Private child components of ${featureDir} cannot be imported from outside. Import only from ${publicEntries.join(", ")}. See eslint/feature-boundaries.json.`,
+    };
   },
-  {
-    regex: "(?:^|[./])Journal/(?!Journal(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of Journal cannot be imported from outside. Import only from Journal/Journal. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])ProcessLibrary/(?!ProcessLibrary(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of ProcessLibrary cannot be imported from outside. Import only from ProcessLibrary/ProcessLibrary. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])ProcessLightbox/(?!ProcessLightbox(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of ProcessLightbox cannot be imported from outside. Import only from ProcessLightbox/ProcessLightbox. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])Faq/(?!Faq(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of Faq cannot be imported from outside. Import only from Faq/Faq. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])Aurora/(?!Aurora(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of Aurora cannot be imported from outside. Import only from Aurora/Aurora. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])LoadingScreen/(?!LoadingScreen(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of LoadingScreen cannot be imported from outside. Import only from LoadingScreen/LoadingScreen. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])Navigation/(?!Navbar(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of Navigation cannot be imported from outside. Import only from Navigation/Navbar. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])PdfViewerModal/(?!PdfViewerModal(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of PdfViewerModal cannot be imported from outside. Import only from PdfViewerModal/PdfViewerModal. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex: "(?:^|[./])Bpmn/(?!(?:BpmnOverlay|BpmnNodeBadge)(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of Bpmn cannot be imported from outside. Import only from Bpmn/BpmnOverlay or Bpmn/BpmnNodeBadge. See .agents/rules/component-imports.md.",
-  },
-  {
-    regex:
-      "(?:^|[./])LiquidGlass/(?!(?:Glass|Button|StaticGlass|Tabs|DraggableTabs)(?:\\.tsx?)?$)",
-    message:
-      "Deep Module Violation: Private child components of LiquidGlass cannot be imported from outside. Import only from LiquidGlass/Glass, LiquidGlass/Button, LiquidGlass/StaticGlass, LiquidGlass/Tabs, or LiquidGlass/DraggableTabs. See .agents/rules/component-imports.md.",
-  },
-];
+);
 
 const generalRestrictedPatterns = [
   {
     regex: "^framer-motion$",
     message:
-      "Build Invariant Violation: Import animations exclusively from 'motion/react' or 'motion'. See .agents/rules/motion.md.",
+      "Build Invariant Violation: Import animations exclusively from 'motion/react' or 'motion'.",
+  },
+  {
+    regex: "^@base-ui/react$",
+    message:
+      "Base UI Invariant Violation: Import primitives from direct subpaths (e.g. '@base-ui/react/dialog'), not the root barrel.",
+  },
+  {
+    regex: "^(?:lucide-react|@heroicons/|react-icons|@tabler/icons-react)",
+    message:
+      "Icon Invariant Violation: Use bespoke Soft Glass Duotone icons from src/components/Icons.tsx instead of external icon packages.",
   },
 ];
 

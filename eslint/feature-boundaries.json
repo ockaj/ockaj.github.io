@@ -1,0 +1,81 @@
+{
+  "CaseStudies": {
+    "publicEntries": ["CaseStudies/CaseStudies"],
+    "privateEntries": ["CaseStudyCard", "CaseStudyDrawer", "MetricCountUp"]
+  },
+  "Journal": {
+    "publicEntries": ["Journal/Journal"],
+    "privateEntries": ["JournalDrawer", "JournalEntry"]
+  },
+  "ProcessLibrary": {
+    "publicEntries": ["ProcessLibrary/ProcessLibrary"],
+    "privateEntries": [
+      "ProcessCardHeader",
+      "ProcessDesktopCard",
+      "ProcessDesktopControls",
+      "ProcessMobileCarousel",
+      "ProcessMobileControls",
+      "ProcessVariantStage"
+    ]
+  },
+  "ProcessLightbox": {
+    "publicEntries": ["ProcessLightbox/ProcessLightbox"],
+    "privateEntries": ["LightboxControls", "ZoomableImage"]
+  },
+  "Faq": {
+    "publicEntries": ["Faq/Faq"],
+    "privateEntries": ["FaqItem"]
+  },
+  "Aurora": {
+    "publicEntries": ["Aurora/Aurora"],
+    "privateEntries": ["AuroraFallback", "auroraUtils"]
+  },
+  "LoadingScreen": {
+    "publicEntries": ["LoadingScreen/LoadingScreen"],
+    "privateEntries": [
+      "LoadingBpmnDiagram",
+      "loadingData",
+      "LoadingMethodologyChecklist"
+    ]
+  },
+  "Navigation": {
+    "publicEntries": ["Navigation/Navbar"],
+    "privateEntries": ["MobileMenu"]
+  },
+  "PdfViewerModal": {
+    "publicEntries": ["PdfViewerModal/PdfViewerModal"],
+    "privateEntries": ["InteractiveCvView"]
+  },
+  "Bpmn": {
+    "publicEntries": ["Bpmn/BpmnOverlay", "Bpmn/BpmnNodeBadge"],
+    "privateEntries": ["BpmnDiagram", "BpmnHotkeyToast", "bpmnStorage"]
+  },
+  "LiquidGlass": {
+    "publicEntries": [
+      "LiquidGlass/Glass",
+      "LiquidGlass/Button",
+      "LiquidGlass/StaticGlass",
+      "LiquidGlass/Tabs",
+      "LiquidGlass/DraggableTabs"
+    ],
+    "privateEntries": [
+      "internal/config",
+      "internal/types",
+      "internal/liquidGlassStore",
+      "internal/tabDragPhysics",
+      "internal/liquidGlassUtils",
+      "internal/useLiquidGlassPhysics",
+      "internal/LiquidGlassDesktop",
+      "internal/LiquidGlassMobile",
+      "internal/LiquidGlassOverlays",
+      "internal/Ripple",
+      "internal/useRipple",
+      "internal/TabsShell",
+      "internal/useTabsShell",
+      "internal/TabButton",
+      "internal/TabHighlight",
+      "internal/DraggableTabHighlight",
+      "internal/useDraggableTabs"
+    ]
+  }
+}
