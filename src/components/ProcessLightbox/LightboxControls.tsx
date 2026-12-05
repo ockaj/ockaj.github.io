@@ -72,7 +72,7 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
             disabled={!canZoomOut}
             roundedClass="rounded-full"
             springScale={canZoomOut}
-            className="notranslate flex h-11 w-16 items-center justify-center text-sm font-bold tracking-wider text-text-primary uppercase transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
+            className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {
                 resetTransform(200);
@@ -101,7 +101,7 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
           ariaLabel="Zoom In"
         >
-          <Plus size={14} />
+          <Plus size={16} />
         </LiquidGlassButton>
 
         {/* Zoom Out */}
@@ -114,11 +114,11 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
           ariaLabel="Zoom Out"
         >
-          <Minus size={14} />
+          <Minus size={16} />
         </LiquidGlassButton>
 
         {/* Separator */}
-        <div className="mx-0.5 h-4 w-px bg-white/10" />
+        <div className="mx-0.5 h-4 w-px bg-white/8" />
 
         {/* Close */}
         <Dialog.Close
@@ -130,7 +130,7 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
               roundedClass="rounded-full"
               className="flex size-11 items-center justify-center p-0 text-text-primary"
             >
-              <X size={14} />
+              <X size={16} />
             </LiquidGlassButton>
           }
         />

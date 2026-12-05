@@ -30,8 +30,8 @@
 
 Standard 4-step display scale (keep icons within the same toolbar or control group at the same size; beside text, size icons to ~1.1–1.25× the label font size):
 
-- **`14px` (Compact):** Dense toolbars, lightbox zoom controls, toast dismiss, inline metadata, compact secondary pills, and CV tab badges (`text-xs` / `text-sm`).
-- **`16px` (Default):** Primary `LiquidGlassButton` CTAs, drawer action pills, card action arrows, modal/drawer header actions and close buttons (`size-11` circles), and accordion chevrons.
+- **`14px` (Compact):** Dense toolbars, toast dismiss, inline metadata, compact secondary pills, and CV tab badges (`text-xs` / `text-sm`).
+- **`16px` (Default):** Primary `LiquidGlassButton` CTAs, drawer action pills, card action arrows, lightbox zoom/close controls (`size-11` circles), modal/drawer header actions and close buttons, and accordion chevrons.
 - **`20px` (Feature / Inline BPMN):** Standalone feature icons in cards (`Skills`, avatar fallbacks), mobile navigation controls, inline `BpmnNodeBadge` (`size="inline"` for `text-base` eyebrows, `text-lg` subheadings, and toast), and `Icons.tsx` default size (1:1 with the `20×20` grid).
 - **`22px → 28px` (`size-bpmn-heading`, Fluid Heading BPMN):** `BpmnNodeBadge` (`size="heading"`, `clamp(1.375rem, 2.6vw, 1.75rem)`) alongside fluid `text-headline-section` display headings (`Libre Caslon Condensed`) so icons scale smoothly with `clamp()` without thickening strokes past `2.1px`.
 - **Explicit exception:** `32px` for centered loading spinners (`Loader2`).
