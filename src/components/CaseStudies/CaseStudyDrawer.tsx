@@ -33,7 +33,7 @@ function CaseStudyDrawer({
   return (
     <BaseDrawer
       open={open}
-      title="Process Audit Case File"
+      title={study.title}
       icon={<Activity size={14} className="text-accent" />}
       onClose={onClose}
       maxWidthClass="max-w-4xl"
@@ -46,10 +46,14 @@ function CaseStudyDrawer({
         variants={drawerContentVariants}
         initial="hidden"
         animate="visible"
-        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain p-6 pb-safe-6 select-text md:p-8 md:pb-8"
+        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
       >
         {/* Header */}
-        <m.div variants={drawerItemVariants} custom={prefersReducedMotion}>
+        <m.div
+          variants={drawerItemVariants}
+          custom={prefersReducedMotion}
+          className="pr-14"
+        >
           <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
             {study.category}
           </p>

@@ -31,7 +31,7 @@ function JournalDrawer({
   return (
     <BaseDrawer
       open={open}
-      title="Journal Entry"
+      title={article.title}
       icon={<BookOpen size={14} className="text-accent" />}
       onClose={onClose}
       maxWidthClass="max-w-4xl"
@@ -43,27 +43,28 @@ function JournalDrawer({
         initial="hidden"
         animate="visible"
         custom={prefersReducedMotion}
-        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain p-6 pb-safe-6 select-text md:p-8 md:pb-8"
+        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
       >
         <m.div
           variants={drawerItemVariants}
           custom={prefersReducedMotion}
           className="space-y-3"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-            <span className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+          <div className="space-y-2 pr-14">
+            <p className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
               {article.subtitle}
-            </span>
-            <span className="text-muted tabular-nums">{article.date}</span>
+            </p>
+
+            <h2 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
+              {article.title}
+            </h2>
           </div>
 
-          <h2 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
-            {article.title}
-          </h2>
-
-          <div className="flex items-center justify-between gap-2 border-t border-white/8 pt-2 text-sm text-muted tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-2 text-sm text-muted tabular-nums">
             <span>By Ondrej Michal Očkaj</span>
-            <span className="text-muted/85">{article.readTime}</span>
+            <span className="text-muted/85">
+              {article.date} &middot; {article.readTime}
+            </span>
           </div>
         </m.div>
 

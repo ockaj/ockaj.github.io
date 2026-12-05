@@ -95,6 +95,7 @@ function ProcessLightbox({
   onExitComplete,
 }: Readonly<ProcessLightboxProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const popupRef = useRef<HTMLDivElement>(null);
 
   // Close lightbox on back swipe / browser back button
   useOverlay(open, onClose, item ? `lightbox-${item.id}` : "lightbox");
@@ -140,9 +141,11 @@ function ProcessLightbox({
             {/* Modal Viewport Container */}
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex touch-none items-center justify-center p-0 md:p-6">
               <Dialog.Popup
+                ref={popupRef}
+                initialFocus={popupRef}
                 render={
                   <m.div
-                    className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-2xl md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
+                    className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-2xl focus:outline-none md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
                     custom={{ prefersReducedMotion, isMobile }}
                     variants={modalVariants}
                     initial="hidden"

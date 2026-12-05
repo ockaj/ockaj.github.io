@@ -25,6 +25,7 @@ export default function BpmnOverlay() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, open, close } = useModal("bpmn");
   const typedBufferRef = useRef<string[]>([]);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [hotkeyToastManager] = useState(() => Toast.createToastManager());
 
   // Keyboard shortcut listener for 'B-P-M-N'
@@ -133,6 +134,8 @@ export default function BpmnOverlay() {
               {/* Modal Viewport Container */}
               <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
                 <Dialog.Popup
+                  ref={popupRef}
+                  initialFocus={popupRef}
                   render={
                     <m.div
                       custom={{ prefersReducedMotion, isMobile }}
@@ -140,7 +143,7 @@ export default function BpmnOverlay() {
                       animate="visible"
                       exit="hidden"
                       variants={modalVariants}
-                      className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface/95 shadow-2xl backdrop-blur-2xl md:h-90vh md:max-w-85vw md:rounded-3xl md:border md:border-white/10 2xl:max-w-340"
+                      className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface/95 shadow-2xl backdrop-blur-2xl focus:outline-none md:h-90vh md:max-w-85vw md:rounded-3xl md:border md:border-white/10 2xl:max-w-340"
                       style={{
                         transformOrigin: "center center",
                         boxShadow:

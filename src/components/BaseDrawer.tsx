@@ -11,6 +11,9 @@ import {
   m,
   AnimatePresence,
   useDragControls,
+  useMotionValue,
+  useTransform,
+  type MotionValue,
   Variants,
   DragControls,
   PanInfo,
@@ -193,10 +196,26 @@ function DrawerBackdrop() {
 interface DrawerHeaderProps {
   readonly title: string;
   readonly icon?: ReactNode;
+  readonly scrollTopMV: MotionValue<number>;
+  readonly progressMV: MotionValue<number>;
+  readonly prefersReducedMotion: boolean;
 }
 
-function DrawerHeader({ title, icon }: DrawerHeaderProps) {
+function DrawerHeader({
+  title,
+  icon,
+  scrollTopMV,
+  progressMV,
+  prefersReducedMotion,
+}: DrawerHeaderProps) {
   const { canDrag, dragControls } = useDrawerContext();
+  const edgeOpacity = useTransform(scrollTopMV, [0, 32], [0, 1]);
+  const titleOpacity = useTransform(scrollTopMV, [56, 116], [0, 1]);
+  const titleY = useTransform(
+    scrollTopMV,
+    [56, 116],
+    prefersReducedMotion ? [0, 0] : [6, 0],
+  );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!canDrag) return;
@@ -213,22 +232,53 @@ function DrawerHeader({ title, icon }: DrawerHeaderProps) {
     <div
       data-drawer-header=""
       className={cn(
-        "relative z-30 flex shrink-0 items-center justify-between border-b border-white/8 px-6 pt-safe-6 pb-6 md:pt-6",
+        "absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-4 px-6 pt-safe-6 pb-4 md:px-8 md:pt-5",
         canDrag && "cursor-grab touch-none select-none active:cursor-grabbing",
       )}
       onPointerDown={handlePointerDown}
     >
-      <Dialog.Title className="flex items-center gap-2 text-sm font-semibold text-text-primary/90">
-        {icon ? <span className="flex items-center">{icon}</span> : null}
-        <span>{title}</span>
-      </Dialog.Title>
-      <Dialog.Close
-        render={
-          <LiquidGlassButton ariaLabel="Close panel" className="size-11 p-0">
-            <X size={16} />
-          </LiquidGlassButton>
-        }
+      <m.div
+        aria-hidden="true"
+        className="drawer-scroll-edge pointer-events-none absolute inset-0"
+        style={{ opacity: edgeOpacity }}
       />
+
+      <m.div
+        className="relative z-10 min-w-0 flex-1"
+        style={{ opacity: titleOpacity, y: titleY }}
+      >
+        <Dialog.Title className="flex min-w-0 items-center gap-2 text-sm font-semibold text-text-primary">
+          {icon ? (
+            <span className="flex shrink-0 items-center">{icon}</span>
+          ) : null}
+          <span className="truncate">{title}</span>
+        </Dialog.Title>
+      </m.div>
+
+      <div className="relative z-10 shrink-0">
+        <Dialog.Close
+          render={
+            <LiquidGlassButton
+              variant="elevated"
+              ariaLabel="Close panel"
+              className="size-11 p-0"
+            >
+              <X size={16} />
+            </LiquidGlassButton>
+          }
+        />
+      </div>
+
+      <m.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-white/6"
+        style={{ opacity: edgeOpacity }}
+      >
+        <m.div
+          className="h-full origin-left bg-accent/80"
+          style={{ scaleX: progressMV }}
+        />
+      </m.div>
     </div>
   );
 }
@@ -351,6 +401,22 @@ function BaseDrawer({
     handleDragEnd,
     handleContentPointerDown,
   } = useDrawerDrag(open, onClose);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const scrollTopMV = useMotionValue(0);
+  const progressMV = useMotionValue(0);
+
+  useEffect(() => {
+    scrollTopMV.set(0);
+    progressMV.set(0);
+  }, [open, title, scrollTopMV, progressMV]);
+
+  const handleScrollCapture = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    const maxScroll = target.scrollHeight - target.clientHeight;
+    if (maxScroll <= 0) return;
+    scrollTopMV.set(target.scrollTop);
+    progressMV.set(Math.min(1, Math.max(0, target.scrollTop / maxScroll)));
+  };
 
   useOverlay(open, onClose, hashId);
 
@@ -380,6 +446,8 @@ function BaseDrawer({
               <DrawerBackdrop />
 
               <Dialog.Popup
+                ref={popupRef}
+                initialFocus={popupRef}
                 render={
                   <m.div
                     custom={{
@@ -399,7 +467,7 @@ function BaseDrawer({
                     onDragEnd={handleDragEnd}
                     style={canDrag ? DRAG_TOUCH_STYLE : undefined}
                     className={cn(
-                      "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer md:bg-surface/90 md:backdrop-blur-2xl",
+                      "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer focus:outline-none md:bg-surface/90 md:backdrop-blur-2xl",
                       maxWidthClass,
                       canDrag && "will-change-transform",
                     )}
@@ -409,10 +477,17 @@ function BaseDrawer({
                 <div
                   className="relative flex size-full min-h-0 flex-col"
                   onPointerDown={handleContentPointerDown}
+                  onScrollCapture={handleScrollCapture}
                 >
                   {DRAWER_SHEEN_OVERLAY}
 
-                  <DrawerHeader title={title} icon={icon} />
+                  <DrawerHeader
+                    title={title}
+                    icon={icon}
+                    scrollTopMV={scrollTopMV}
+                    progressMV={progressMV}
+                    prefersReducedMotion={!!prefersReducedMotion}
+                  />
 
                   {children}
                 </div>

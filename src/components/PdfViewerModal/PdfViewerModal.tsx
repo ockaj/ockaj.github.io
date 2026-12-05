@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
@@ -293,6 +293,7 @@ function PdfViewerModal() {
   const { isOpen, close } = useModal("cv");
   const activeTab = useCvStore((state) => state.activeTab);
   const setActiveTab = useCvStore((state) => state.setActiveTab);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -338,6 +339,8 @@ function PdfViewerModal() {
             {/* Modal Viewport Container */}
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
               <Dialog.Popup
+                ref={popupRef}
+                initialFocus={popupRef}
                 render={
                   <m.div
                     custom={{ prefersReducedMotion, isMobile }}
@@ -345,7 +348,7 @@ function PdfViewerModal() {
                     animate="visible"
                     exit="hidden"
                     variants={modalVariants}
-                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/90 md:backdrop-blur-2xl"
+                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/90 md:backdrop-blur-2xl"
                     style={MODAL_CONTAINER_STYLE}
                   />
                 }

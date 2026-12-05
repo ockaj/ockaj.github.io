@@ -25,22 +25,22 @@ export default function Tooltip({ content, children }: Readonly<TooltipProps>) {
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side="top" sideOffset={8} className="z-9999">
           <BaseTooltip.Popup
-            className={cn(
-              "pointer-events-none z-9999 max-w-xs",
-              "origin-(--transform-origin) transition-slide duration-150 ease-out",
-              "data-starting-style:translate-y-1 data-starting-style:scale-95 data-starting-style:opacity-0",
-              "data-ending-style:translate-y-1 data-ending-style:scale-95 data-ending-style:opacity-0",
-              "data-instant:transition-none motion-reduce:transition-none",
-            )}
+            render={
+              <StaticGlass
+                variant="elevated"
+                roundedClass="rounded-xl"
+                className={cn(
+                  "pointer-events-none z-9999 max-w-xs px-3.5 py-2 shadow-drawer",
+                  "origin-(--transform-origin) transition-slide duration-150 ease-out",
+                  "data-starting-style:translate-y-1 data-starting-style:scale-95 data-starting-style:opacity-0",
+                  "data-ending-style:translate-y-1 data-ending-style:scale-95 data-ending-style:opacity-0",
+                  "data-instant:transition-none motion-reduce:transition-none",
+                )}
+                innerClassName="text-center text-sm leading-relaxed font-normal tracking-normal text-text-primary"
+              />
+            }
           >
-            <StaticGlass
-              variant="elevated"
-              roundedClass="rounded-xl"
-              className="px-3.5 py-2 shadow-drawer"
-              innerClassName="text-center text-sm leading-relaxed font-normal tracking-normal text-text-primary"
-            >
-              {content}
-            </StaticGlass>
+            {content}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

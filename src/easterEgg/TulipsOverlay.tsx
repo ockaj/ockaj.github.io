@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../components/Icons";
@@ -10,6 +11,7 @@ import TulipAsciiPlayer from "./TulipAsciiPlayer";
 export default function TulipsOverlay() {
   const { isOpen, close } = useModal("bpmn-process");
   const prefersReducedMotion = usePrefersReducedMotion();
+  const popupRef = useRef<HTMLDivElement>(null);
 
   return (
     <Dialog.Root
@@ -43,6 +45,8 @@ export default function TulipsOverlay() {
 
             <Dialog.Viewport className="fixed inset-0 z-100 flex h-dvh flex-col overflow-hidden">
               <Dialog.Popup
+                ref={popupRef}
+                initialFocus={popupRef}
                 render={
                   <m.div
                     initial={{ opacity: 0 }}
@@ -54,7 +58,7 @@ export default function TulipsOverlay() {
                       opacity: 0,
                       transition: getBackdropTransition(prefersReducedMotion),
                     }}
-                    className="relative flex size-full touch-manipulation flex-col justify-between overflow-hidden overscroll-none bg-black text-text-primary select-none"
+                    className="relative flex size-full touch-manipulation flex-col justify-between overflow-hidden overscroll-none bg-black text-text-primary select-none focus:outline-none"
                     style={{
                       WebkitTapHighlightColor: "transparent",
                     }}
