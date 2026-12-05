@@ -1,4 +1,4 @@
-import type { Variants } from "motion/react";
+import type { Transition, Variants } from "motion/react";
 import { EASE, SPRING } from "./springConfig";
 
 /** Standardized Motion Stagger & Viewport animation variants across section components */
@@ -7,6 +7,33 @@ export const REDUCED_MOTION_TRANSITION = {
   duration: 0.15,
   ease: "easeOut" as const,
 } as const;
+
+export interface DirectionalFadeContext {
+  direction: 1 | -1;
+  reduced: boolean;
+}
+
+export function createDirectionalFadeVariants(
+  offsetPx: number,
+  enterTransition: Transition,
+): Variants {
+  return {
+    enter: ({ direction, reduced }: DirectionalFadeContext) => ({
+      opacity: 0,
+      x: reduced ? 0 : offsetPx * direction,
+    }),
+    center: ({ reduced }: DirectionalFadeContext) => ({
+      opacity: 1,
+      x: 0,
+      transition: reduced ? REDUCED_MOTION_TRANSITION : enterTransition,
+    }),
+    exit: ({ direction, reduced }: DirectionalFadeContext) => ({
+      opacity: 0,
+      x: reduced ? 0 : -offsetPx * direction,
+      transition: reduced ? REDUCED_MOTION_TRANSITION : SPRING.stageExit,
+    }),
+  };
+}
 
 export const containerStaggerVariants = (staggerDelay = 0.08) => ({
   hidden: {},

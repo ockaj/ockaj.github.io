@@ -151,6 +151,14 @@ export const SPRING = {
     bounce: 0,
     restDelta: 0.001,
   },
+  /** Hierarchical 40ms-delayed stage detail transition */
+  stageDelayed: {
+    type: "spring" as const,
+    duration: 0.36,
+    bounce: 0,
+    restDelta: 0.001,
+    delay: 0.04,
+  },
   stageExit: {
     type: "spring" as const,
     duration: 0.24,

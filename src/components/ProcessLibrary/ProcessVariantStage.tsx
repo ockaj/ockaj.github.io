@@ -6,7 +6,9 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";
 import {
+  PROCESS_VIEW_MODES,
   getProcessItem,
+  type ProcessItem,
   type ProcessTopic,
   type ProcessViewMode,
 } from "../../data/processItems";
@@ -16,45 +18,35 @@ type ProcessVariant = ProcessTopic["source"];
 interface ProcessVariantStageProps {
   topic: ProcessTopic;
   activeViewMode: ProcessViewMode;
-  setLightboxItem: (item: {
-    id: number;
-    title: string;
-    description: string;
-    image: string;
-    type: string;
-  }) => void;
-  isFirstSlide?: boolean;
+  setLightboxItem: (item: ProcessItem) => void;
+  isPriority?: boolean;
   badges?: boolean;
 }
 
-const MODES = ["source", "optimized"] as const;
-const SPRING_STAGE_DELAYED = { ...SPRING.stage, delay: 0.04 };
-
 interface DiagramCanvasItemProps {
-  topicId: number;
+  title: string;
   variant: ProcessVariant;
   mode: ProcessViewMode;
   isSelected: boolean;
-  isFirstSlide: boolean;
-  prefersReducedMotion: boolean | null;
-  setLightboxItem: ProcessVariantStageProps["setLightboxItem"];
+  isPriority: boolean;
+  prefersReducedMotion: boolean;
+  onOpen: (mode: ProcessViewMode) => void;
 }
 
 function DiagramCanvasItem({
-  topicId,
+  title,
   variant,
   mode,
   isSelected,
-  isFirstSlide,
+  isPriority,
   prefersReducedMotion,
-  setLightboxItem,
+  onOpen,
 }: Readonly<DiagramCanvasItemProps>) {
   const offsetDirection = mode === "optimized" ? 1 : -1;
   const xOffset = prefersReducedMotion ? 0 : 14 * offsetDirection;
 
   return (
     <m.div
-      key={mode}
       aria-hidden={!isSelected}
       inert={!isSelected}
       initial={false}
@@ -69,25 +61,20 @@ function DiagramCanvasItem({
         type="button"
         tabIndex={isSelected ? 0 : -1}
         className="active:scale-0.97 flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:p-5 md:p-6"
-        onClick={() => {
-          const item = getProcessItem(topicId, mode);
-          if (item) {
-            setLightboxItem(item);
-          }
-        }}
-        aria-label={`Zoom diagram: ${variant.title}`}
+        onClick={() => onOpen(mode)}
+        aria-label={`Zoom diagram: ${title}`}
       >
         <img
           src={variant.image}
-          alt={variant.title}
+          alt={title}
           width={800}
           height={500}
           className="notranslate group-hover/canvas:scale-1.015 pointer-events-none size-full rounded-lg object-contain transition-transform duration-300 ease-out select-none"
           translate="no"
           draggable={false}
-          loading={isFirstSlide && isSelected ? "eager" : "lazy"}
-          fetchPriority={isFirstSlide && isSelected ? "high" : "low"}
-          decoding={isFirstSlide && isSelected ? "sync" : "async"}
+          loading={isPriority && isSelected ? "eager" : "lazy"}
+          fetchPriority={isPriority && isSelected ? "high" : "low"}
+          decoding="async"
         />
       </button>
     </m.div>
@@ -96,9 +83,9 @@ function DiagramCanvasItem({
 
 interface FooterDetailsItemProps {
   variant: ProcessVariant;
-  mode: "source" | "optimized";
+  mode: ProcessViewMode;
   isSelected: boolean;
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
   badges?: boolean;
 }
 
@@ -178,12 +165,11 @@ function FooterDetailsItem({
 
   return (
     <m.div
-      key={mode}
       aria-hidden={!isSelected}
       inert={!isSelected}
       initial={false}
       animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
-      transition={isSelected ? SPRING_STAGE_DELAYED : SPRING.stageExit}
+      transition={isSelected ? SPRING.stageDelayed : SPRING.stageExit}
       className={cn(
         "col-start-1 row-start-1 flex flex-col gap-1.5",
         isSelected ? "pointer-events-auto" : "pointer-events-none",
@@ -206,14 +192,13 @@ function ProcessVariantStage({
   topic,
   activeViewMode,
   setLightboxItem,
-  isFirstSlide = false,
+  isPriority = false,
   badges = true,
 }: Readonly<ProcessVariantStageProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const activeVariant = topic[activeViewMode];
 
-  const handleOpenLightbox = () => {
-    const item = getProcessItem(topic.id, activeViewMode);
+  const openModeLightbox = (mode: ProcessViewMode) => {
+    const item = getProcessItem(topic.id, mode);
     if (item) {
       setLightboxItem(item);
     }
@@ -224,16 +209,16 @@ function ProcessVariantStage({
       {/* Permanent Solid Blueprint Stage Canvas (Zero Ghosting & Zero Frame Pop) */}
       <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 transform-gpu items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">
         <div className="relative grid size-full grid-cols-1 grid-rows-1">
-          {MODES.map((mode) => (
+          {PROCESS_VIEW_MODES.map(({ value: mode }) => (
             <DiagramCanvasItem
               key={mode}
-              topicId={topic.id}
+              title={topic.title}
               variant={topic[mode]}
               mode={mode}
               isSelected={activeViewMode === mode}
-              isFirstSlide={isFirstSlide}
+              isPriority={isPriority}
               prefersReducedMotion={prefersReducedMotion}
-              setLightboxItem={setLightboxItem}
+              onOpen={openModeLightbox}
             />
           ))}
         </div>
@@ -241,9 +226,9 @@ function ProcessVariantStage({
         {/* Floating LiquidGlass Expand Control */}
         <div className="absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3">
           <LiquidGlassButton
-            onClick={handleOpenLightbox}
+            onClick={() => openModeLightbox(activeViewMode)}
             tabIndex={-1}
-            ariaLabel={`Expand diagram: ${activeVariant.title}`}
+            ariaLabel={`Expand diagram: ${topic.title}`}
             variant="elevated"
             roundedClass="rounded-full sm:rounded-lg"
             magnetic
@@ -259,7 +244,7 @@ function ProcessVariantStage({
 
       {/* Footer Details Stack with 40ms Hierarchical Stagger */}
       <div className="relative grid w-full grid-cols-1 grid-rows-1">
-        {MODES.map((mode) => (
+        {PROCESS_VIEW_MODES.map(({ value: mode }) => (
           <FooterDetailsItem
             key={mode}
             variant={topic[mode]}

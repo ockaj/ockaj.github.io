@@ -9,7 +9,10 @@ import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
-import type { ProcessViewMode } from "../../data/processItems";
+import {
+  PROCESS_VIEW_MODES,
+  type ProcessViewMode,
+} from "../../data/processItems";
 
 interface LightboxModeSwitchProps {
   viewMode: ProcessViewMode;
@@ -38,20 +41,16 @@ export function LightboxModeSwitch({
         aria-label="Diagram view mode"
         className="isolate inline-flex transform-gpu items-center gap-0.5 rounded-full select-none"
       >
-        <Tab
-          value="source"
-          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
-          activeClassName="font-semibold text-text-primary"
-        >
-          <span>Source</span>
-        </Tab>
-        <Tab
-          value="optimized"
-          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
-          activeClassName="font-semibold text-text-primary"
-        >
-          <span>Optimized</span>
-        </Tab>
+        {PROCESS_VIEW_MODES.map(({ value, label }) => (
+          <Tab
+            key={value}
+            value={value}
+            className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+            activeClassName="font-semibold text-text-primary"
+          >
+            <span>{label}</span>
+          </Tab>
+        ))}
       </Tabs>
     </StaticGlass>
   );
@@ -59,12 +58,14 @@ export function LightboxModeSwitch({
 
 interface LightboxControlsProps {
   isMobile: boolean;
+  prefersReducedMotion: boolean;
   viewMode?: ProcessViewMode;
   onViewModeChange?: (mode: ProcessViewMode) => void;
 }
 
 function LightboxControls({
   isMobile,
+  prefersReducedMotion,
   viewMode,
   onViewModeChange,
 }: Readonly<LightboxControlsProps>) {
@@ -73,6 +74,7 @@ function LightboxControls({
   const { zoomIn, zoomOut, resetTransform } = useControls();
   const isHoveredRef = useRef(false);
   const currentScaleRef = useRef(1);
+  const animationTime = prefersReducedMotion ? 0 : 200;
 
   const canZoomIn = useSyncExternalStore(
     libraryContext.onChange,
@@ -87,15 +89,18 @@ function LightboxControls({
   );
 
   const updateText = () => {
+    const el = scaleTextRef.current;
+    if (!el) return;
+
     const scaleVal = currentScaleRef.current;
     const isZoomed = scaleVal > 1.01;
+    const nextText =
+      isZoomed && (isMobile || isHoveredRef.current)
+        ? "Reset"
+        : `${Math.round(scaleVal * 100)}%`;
 
-    if (scaleTextRef.current) {
-      if (isZoomed && (isMobile || isHoveredRef.current)) {
-        scaleTextRef.current.innerText = "Reset";
-      } else {
-        scaleTextRef.current.innerText = `${Math.round(scaleVal * 100)}%`;
-      }
+    if (el.textContent !== nextText) {
+      el.textContent = nextText;
     }
   };
 
@@ -104,14 +109,12 @@ function LightboxControls({
     updateText();
   });
 
-  const showDesktopModeSwitch = Boolean(!isMobile && viewMode && onViewModeChange);
-
   return (
     <div
       className="notranslate pointer-events-none absolute inset-x-4 top-safe-4 z-60 flex items-center justify-center md:top-4 md:justify-between"
       translate="no"
     >
-      {showDesktopModeSwitch && viewMode && onViewModeChange ? (
+      {!isMobile && viewMode && onViewModeChange ? (
         <LightboxModeSwitch
           viewMode={viewMode}
           onViewModeChange={onViewModeChange}
@@ -146,7 +149,7 @@ function LightboxControls({
             className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {
-                resetTransform(200);
+                resetTransform(animationTime);
               }
             }}
             magnetic={canZoomOut}
@@ -164,7 +167,7 @@ function LightboxControls({
 
         {/* Zoom In */}
         <LiquidGlassButton
-          onClick={() => zoomIn(0.15, 200)}
+          onClick={() => zoomIn(0.15, animationTime)}
           disabled={!canZoomIn}
           magnetic={canZoomIn}
           magneticStrength={0.04}
@@ -177,7 +180,7 @@ function LightboxControls({
 
         {/* Zoom Out */}
         <LiquidGlassButton
-          onClick={() => zoomOut(0.15, 200)}
+          onClick={() => zoomOut(0.15, animationTime)}
           disabled={!canZoomOut}
           magnetic={canZoomOut}
           magneticStrength={0.04}

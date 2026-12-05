@@ -9,7 +9,7 @@ import {
 } from "../../data/processItems";
 import { useEntityModal } from "../../hooks/useEntityModal";
 import ProcessLightbox from "../ProcessLightbox/ProcessLightbox";
-import { InteractiveGlass } from "../LiquidGlass/Glass";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
 import { isConnectionConstrained } from "../../utils/connection";
@@ -26,10 +26,7 @@ import ProcessDesktopCard from "./ProcessDesktopCard";
 import ProcessDesktopControls from "./ProcessDesktopControls";
 import ProcessMobileCarousel from "./ProcessMobileCarousel";
 import ProcessMobileControls from "./ProcessMobileControls";
-import {
-  useProcessStore,
-  selectActiveTopic,
-} from "../../store/useProcessStore";
+import { useProcessStore } from "../../store/useProcessStore";
 
 const isBuildMode = isBoneyardBuild();
 const containerVariants = containerStaggerVariants();
@@ -49,8 +46,6 @@ function ProcessLibrary() {
     displayed: displayedLightboxItem,
     drawerProps: lightboxDrawerProps,
   } = useEntityModal("lightbox", PROCESS_ITEMS_BY_ID);
-
-  const activeTopic = useProcessStore(selectActiveTopic);
 
   useEffect(() => {
     if (selectedLightboxItem) {
@@ -77,10 +72,10 @@ function ProcessLibrary() {
     };
   }, []);
 
-  if (PROCESS_TOPICS.length === 0 || !activeTopic) {
+  if (PROCESS_TOPICS.length === 0) {
     return (
       <div className="px-6 md:px-10 lg:px-16">
-        <InteractiveGlass
+        <StaticGlass
           as="div"
           roundedClass="rounded-2xl"
           className="flex min-h-60 w-full flex-col items-center justify-center p-8 text-center text-muted sm:min-h-72"
@@ -88,7 +83,7 @@ function ProcessLibrary() {
           <p className="text-base font-medium">
             No process models currently available.
           </p>
-        </InteractiveGlass>
+        </StaticGlass>
       </div>
     );
   }
@@ -97,6 +92,9 @@ function ProcessLibrary() {
     if (!displayedLightboxItem) return;
     const nextItem = getProcessItem(displayedLightboxItem.topicId, mode);
     if (nextItem && nextItem.id !== displayedLightboxItem.id) {
+      useProcessStore
+        .getState()
+        .setViewMode(displayedLightboxItem.topicId, mode);
       openLightbox(nextItem);
     }
   };
@@ -132,11 +130,13 @@ function ProcessLibrary() {
         </m.div>
       </div>
 
-      <ProcessLightbox
-        item={displayedLightboxItem}
-        onViewModeChange={handleLightboxModeChange}
-        {...lightboxDrawerProps}
-      />
+      {displayedLightboxItem ? (
+        <ProcessLightbox
+          item={displayedLightboxItem}
+          onViewModeChange={handleLightboxModeChange}
+          {...lightboxDrawerProps}
+        />
+      ) : null}
     </>
   );
 }

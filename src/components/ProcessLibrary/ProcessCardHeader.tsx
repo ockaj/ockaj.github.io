@@ -1,11 +1,15 @@
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { cn } from "cn";
+import {
+  PROCESS_VIEW_MODES,
+  type ProcessViewMode,
+} from "../../data/processItems";
 
 interface ProcessCardHeaderProps {
   topicId: number;
   title: string;
-  viewMode: "source" | "optimized";
-  onViewModeChange: (topicId: number, mode: "source" | "optimized") => void;
+  viewMode: ProcessViewMode;
+  onViewModeChange: (topicId: number, mode: ProcessViewMode) => void;
   isMobile?: boolean;
 }
 
@@ -17,8 +21,15 @@ function ProcessCardHeader({
   isMobile = false,
 }: Readonly<ProcessCardHeaderProps>) {
   const handleModeChange = (val: string | number) => {
-    onViewModeChange(topicId, val as "source" | "optimized");
+    onViewModeChange(topicId, val as ProcessViewMode);
   };
+
+  const tabClassName = cn(
+    "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
+    isMobile
+      ? "h-7 px-6 before:absolute before:inset-x-0 before:-inset-y-2"
+      : "h-9 px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-black",
+  );
 
   return (
     <div
@@ -61,30 +72,16 @@ function ProcessCardHeader({
             isMobile ? "bg-surface/85" : "bg-surface/90",
           )}
         >
-          <Tab
-            value="source"
-            className={cn(
-              "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
-              isMobile
-                ? "h-7 px-6 before:absolute before:inset-x-0 before:-inset-y-2"
-                : "h-9 px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-black",
-            )}
-            activeClassName="font-semibold text-text-primary"
-          >
-            <span>Source</span>
-          </Tab>
-          <Tab
-            value="optimized"
-            className={cn(
-              "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
-              isMobile
-                ? "h-7 px-6 before:absolute before:inset-x-0 before:-inset-y-2"
-                : "h-9 px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-black",
-            )}
-            activeClassName="font-semibold text-text-primary"
-          >
-            <span>Optimized</span>
-          </Tab>
+          {PROCESS_VIEW_MODES.map(({ value, label }) => (
+            <Tab
+              key={value}
+              value={value}
+              className={tabClassName}
+              activeClassName="font-semibold text-text-primary"
+            >
+              <span>{label}</span>
+            </Tab>
+          ))}
         </Tabs>
       </div>
     </div>

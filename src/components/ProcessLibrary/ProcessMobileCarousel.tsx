@@ -6,8 +6,12 @@ import {
   animate,
   type MotionValue,
 } from "motion/react";
-import { InteractiveGlass } from "../LiquidGlass/Glass";
-import { PROCESS_TOPICS, type ProcessTopic } from "../../data/processItems";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
+import {
+  PROCESS_TOPICS,
+  type ProcessItem,
+  type ProcessTopic,
+} from "../../data/processItems";
 import { cn } from "cn";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
@@ -20,47 +24,43 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 interface ProcessMobileSlideProps {
   topic: ProcessTopic;
   idx: number;
-  isActive: boolean;
-  prefersReducedMotion: boolean | null;
-  cardViewMode: "source" | "optimized";
-  onViewModeChange: (topicId: number, mode: "source" | "optimized") => void;
-  setLightboxItem: (item: {
-    id: number;
-    title: string;
-    description: string;
-    image: string;
-    type: string;
-  }) => void;
+  prefersReducedMotion: boolean;
+  setLightboxItem: (item: ProcessItem) => void;
+  slideRef: (node: HTMLDivElement | null) => void;
   nudgeX?: MotionValue<number>;
 }
 
 function ProcessMobileSlide({
   topic,
   idx,
-  isActive,
   prefersReducedMotion,
-  cardViewMode,
-  onViewModeChange,
   setLightboxItem,
+  slideRef,
   nudgeX,
 }: Readonly<ProcessMobileSlideProps>) {
+  const isActive = useProcessStore((state) => state.activeTopicId === topic.id);
+  const cardViewMode = useProcessStore(
+    (state) => state.viewModes[topic.id] ?? "source",
+  );
+  const setViewMode = useProcessStore((state) => state.setViewMode);
+
   let motionClass = "opacity-100 [transform:scale(1)]";
   if (!isActive) {
-    motionClass = "opacity-65";
-    if (!prefersReducedMotion) {
-      motionClass = "opacity-65 [transform:scale(0.96)]";
-    }
+    motionClass = prefersReducedMotion
+      ? "opacity-65"
+      : "opacity-65 [transform:scale(0.96)]";
   }
 
   return (
     <div
+      ref={slideRef}
       data-topic-id={topic.id}
       data-no-skeleton={idx > 0 ? "" : undefined}
       className={cn(
         "w-full min-w-0 shrink-0 basis-full origin-center snap-center snap-always",
         prefersReducedMotion
           ? "transition-opacity duration-200 ease-out"
-          : "transition-slide duration-300 ease-quint-out will-change-slide",
+          : "transition-slide duration-300 ease-quint-out",
         motionClass,
       )}
     >
@@ -68,7 +68,7 @@ function ProcessMobileSlide({
         style={nudgeX ? { x: nudgeX } : undefined}
         className="flex size-full flex-col"
       >
-        <InteractiveGlass
+        <StaticGlass
           as="div"
           roundedClass="rounded-2xl"
           className="size-full flex-col items-stretch justify-start p-5 text-left sm:p-7 md:p-8"
@@ -76,9 +76,9 @@ function ProcessMobileSlide({
         >
           <ProcessCardHeader
             topicId={topic.id}
-            title={topic.source.title}
+            title={topic.title}
             viewMode={cardViewMode}
-            onViewModeChange={onViewModeChange}
+            onViewModeChange={setViewMode}
             isMobile
           />
 
@@ -87,10 +87,10 @@ function ProcessMobileSlide({
             topic={topic}
             activeViewMode={cardViewMode}
             setLightboxItem={setLightboxItem}
-            isFirstSlide={idx === 0}
+            isPriority={idx === 0}
             badges={false}
           />
-        </InteractiveGlass>
+        </StaticGlass>
       </m.div>
     </div>
   );
@@ -98,11 +98,10 @@ function ProcessMobileSlide({
 
 function getTargetScrollOffset(
   container: HTMLElement,
-  topicId: string | number,
+  slidesByTopicId: ReadonlyMap<number, HTMLDivElement>,
+  topicId: number,
 ): number | null {
-  const targetSlide = container.querySelector<HTMLElement>(
-    `[data-topic-id="${topicId}"]`,
-  );
+  const targetSlide = slidesByTopicId.get(topicId);
   if (!targetSlide) return null;
 
   return Math.max(
@@ -112,29 +111,21 @@ function getTargetScrollOffset(
   );
 }
 
-interface LightboxTargetItem {
-  id: number;
-  title: string;
-  description: string;
-  image: string;
-  type: string;
-}
-
 interface ProcessMobileCarouselProps {
-  onOpenLightbox: (item: LightboxTargetItem) => void;
+  onOpenLightbox: (item: ProcessItem) => void;
 }
 
 function ProcessMobileCarousel({
   onOpenLightbox,
 }: Readonly<ProcessMobileCarouselProps>) {
   const activeTopicId = useProcessStore((state) => state.activeTopicId);
-  const viewModes = useProcessStore((state) => state.viewModes);
   const selectTopic = useProcessStore((state) => state.selectTopic);
-  const setViewMode = useProcessStore((state) => state.setViewMode);
   const prefersReducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const slidesByTopicIdRef = useRef(new Map<number, HTMLDivElement>());
   const isProgrammaticScrollRef = useRef(false);
   const scrollEndTimeoutRef = useRef<number | null>(null);
+  const scrollIdleTimeoutRef = useRef<number | null>(null);
   const isUserScrollingRef = useRef(false);
   const scrollFrameRef = useRef<number | null>(null);
   const isInitialMountRef = useRef(true);
@@ -212,7 +203,11 @@ function ProcessMobileCarousel({
     const container = containerRef.current;
     if (!container) return;
 
-    const targetOffset = getTargetScrollOffset(container, activeTopicId);
+    const targetOffset = getTargetScrollOffset(
+      container,
+      slidesByTopicIdRef.current,
+      activeTopicId,
+    );
     if (
       targetOffset === null ||
       Math.abs(container.scrollLeft - targetOffset) <= 2
@@ -251,7 +246,12 @@ function ProcessMobileCarousel({
     const container = containerRef.current;
     if (!container) return;
 
-    const targetOffset = getTargetScrollOffset(container, activeTopicId);
+    const currentTopicId = useProcessStore.getState().activeTopicId;
+    const targetOffset = getTargetScrollOffset(
+      container,
+      slidesByTopicIdRef.current,
+      currentTopicId,
+    );
     if (
       targetOffset !== null &&
       Math.abs(container.scrollLeft - targetOffset) > 2
@@ -276,6 +276,13 @@ function ProcessMobileCarousel({
       }
     };
 
+    const clearScrollIdleTimeout = () => {
+      if (scrollIdleTimeoutRef.current !== null) {
+        window.clearTimeout(scrollIdleTimeoutRef.current);
+        scrollIdleTimeoutRef.current = null;
+      }
+    };
+
     const updateActiveTopic = () => {
       const containerRect = container.getBoundingClientRect();
       if (containerRect.width === 0) return;
@@ -283,34 +290,21 @@ function ProcessMobileCarousel({
 
       let closestTopicId = -1;
       let minDistance = Infinity;
-      const slides = container.querySelectorAll<HTMLElement>("[data-topic-id]");
-      slides.forEach((slide) => {
+      for (const [topicId, slide] of slidesByTopicIdRef.current) {
         const slideRect = slide.getBoundingClientRect();
         const slideCenter = slideRect.left + slideRect.width / 2;
         const dist = Math.abs(slideCenter - containerCenter);
         if (dist < minDistance) {
           minDistance = dist;
-          const id = Number(slide.dataset.topicId);
-          if (!Number.isNaN(id)) closestTopicId = id;
+          closestTopicId = topicId;
         }
-      });
+      }
 
       if (closestTopicId !== -1) selectTopic(closestTopicId);
     };
 
-    const handleScroll = () => {
-      if (isProgrammaticScrollRef.current) return;
-      onInterruptNudge();
-      isUserScrollingRef.current = true;
-      if (scrollFrameRef.current !== null) return;
-
-      scrollFrameRef.current = window.requestAnimationFrame(() => {
-        scrollFrameRef.current = null;
-        updateActiveTopic();
-      });
-    };
-
     const handleScrollEnd = () => {
+      clearScrollIdleTimeout();
       if (isProgrammaticScrollRef.current) {
         resetProgrammaticScroll();
         isUserScrollingRef.current = false;
@@ -322,6 +316,23 @@ function ProcessMobileCarousel({
       }
       updateActiveTopic();
       isUserScrollingRef.current = false;
+    };
+
+    const handleScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
+      onInterruptNudge();
+      isUserScrollingRef.current = true;
+
+      // Fallback settle timer for browsers/WebViews where scrollend may not fire
+      clearScrollIdleTimeout();
+      scrollIdleTimeoutRef.current = window.setTimeout(handleScrollEnd, 160);
+
+      if (scrollFrameRef.current !== null) return;
+
+      scrollFrameRef.current = window.requestAnimationFrame(() => {
+        scrollFrameRef.current = null;
+        updateActiveTopic();
+      });
     };
 
     const handleProgrammaticScrollInterruption = () => {
@@ -346,6 +357,7 @@ function ProcessMobileCarousel({
         "pointerdown",
         handleProgrammaticScrollInterruption,
       );
+      clearScrollIdleTimeout();
       if (scrollEndTimeoutRef.current !== null) {
         window.clearTimeout(scrollEndTimeoutRef.current);
         scrollEndTimeoutRef.current = null;
@@ -369,11 +381,15 @@ function ProcessMobileCarousel({
               key={topic.id}
               topic={topic}
               idx={idx}
-              isActive={topic.id === activeTopicId}
-              cardViewMode={viewModes[topic.id] ?? "source"}
-              onViewModeChange={setViewMode}
               setLightboxItem={onOpenLightbox}
               prefersReducedMotion={prefersReducedMotion}
+              slideRef={(node) => {
+                if (node) {
+                  slidesByTopicIdRef.current.set(topic.id, node);
+                } else {
+                  slidesByTopicIdRef.current.delete(topic.id);
+                }
+              }}
               nudgeX={!prefersReducedMotion && idx <= 1 ? nudgeX : undefined}
             />
           ))}

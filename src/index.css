@@ -528,10 +528,6 @@ p {
   contain: paint layout;
 }
 
-@utility will-change-slide {
-  will-change: transform, opacity;
-}
-
 @utility grid-cols-header {
   grid-template-columns: 1fr auto 1fr;
 }

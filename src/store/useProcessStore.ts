@@ -137,7 +137,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
     set((state) => {
       if (!PROCESS_TOPIC_MAP.has(topicId)) return state;
       const currentMode = state.viewModes[topicId] ?? "source";
-      if (currentMode === mode && state.viewModes[topicId] !== undefined) {
+      if (currentMode === mode) {
         return state;
       }
       return {
@@ -167,10 +167,8 @@ export const useProcessStore = create<ProcessState>((set) => ({
         changed = true;
       }
 
-      if (
-        resolved.mode !== undefined &&
-        state.viewModes[resolved.topicId] !== resolved.mode
-      ) {
+      const currentMode = state.viewModes[resolved.topicId] ?? "source";
+      if (resolved.mode !== undefined && currentMode !== resolved.mode) {
         nextViewModes = {
           ...state.viewModes,
           [resolved.topicId]: resolved.mode,
