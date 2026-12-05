@@ -1,17 +1,11 @@
-import { m } from "motion/react";
 import { Activity, ArrowUpRight, FileText } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import BaseDrawer from "../BaseDrawer";
-import {
-  drawerContentVariants,
-  drawerItemVariants,
-} from "../../utils/motionVariants";
 import { CONTACT_EMAIL } from "../../constants/contact";
 import { mdxComponents } from "../../utils/mdxComponents";
 import MetricCountUp from "./MetricCountUp";
-import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
 interface DrawerProps {
   open: boolean;
@@ -26,8 +20,6 @@ function CaseStudyDrawer({
   onClose,
   onExitComplete,
 }: Readonly<DrawerProps>) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-
   if (!study) return null;
 
   return (
@@ -41,19 +33,9 @@ function CaseStudyDrawer({
       onExitComplete={onExitComplete}
     >
       {/* Scrollable Content Container */}
-      <m.div
-        custom={prefersReducedMotion}
-        variants={drawerContentVariants}
-        initial="hidden"
-        animate="visible"
-        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
-      >
+      <div className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8">
         {/* Header */}
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="pr-14"
-        >
+        <div className="pr-14">
           <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
             {study.category}
           </p>
@@ -63,14 +45,10 @@ function CaseStudyDrawer({
           <p className="mt-0.5 text-sm leading-relaxed text-pretty text-muted md:text-base">
             {study.subtitle}
           </p>
-        </m.div>
+        </div>
 
         {/* Core Info */}
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="space-y-4"
-        >
+        <div className="space-y-4">
           <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
             Client profile
           </h3>
@@ -80,14 +58,10 @@ function CaseStudyDrawer({
           <div className="markdown-prose text-base leading-relaxed text-pretty text-text-primary/80">
             <study.Content components={mdxComponents} />
           </div>
-        </m.div>
+        </div>
 
         {/* Results Grid */}
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="space-y-4"
-        >
+        <div className="space-y-4">
           <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
             Proven operations impact
           </h3>
@@ -120,15 +94,11 @@ function CaseStudyDrawer({
               </p>
             </StaticGlass>
           )}
-        </m.div>
+        </div>
 
         {/* AS-IS vs TO-BE comparison */}
         {study.asIsFlow.length > 0 || study.toBeFlow.length > 0 ? (
-          <m.div
-            variants={drawerItemVariants}
-            custom={prefersReducedMotion}
-            className="space-y-4"
-          >
+          <div className="space-y-4">
             <h3 className="border-b border-white/8 pb-1.5 text-lg font-semibold text-balance text-text-primary/90">
               Process modeling & auditing
             </h3>
@@ -191,16 +161,12 @@ function CaseStudyDrawer({
                 </StaticGlass>
               ) : null}
             </div>
-          </m.div>
+          </div>
         ) : null}
 
         {/* Methodology & Timeline */}
         {study.methodology.length > 0 || study.deliverables.length > 0 ? (
-          <m.div
-            variants={drawerItemVariants}
-            custom={prefersReducedMotion}
-            className="grid grid-cols-1 gap-6 md:grid-cols-2"
-          >
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {study.methodology.length > 0 ? (
               <div className="space-y-3">
                 <h4 className="text-base font-semibold text-balance text-text-primary/90">
@@ -246,15 +212,11 @@ function CaseStudyDrawer({
                 </ul>
               </div>
             ) : null}
-          </m.div>
+          </div>
         ) : null}
 
         {/* CTA / Close */}
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
-        >
+        <div className="flex items-center justify-between gap-4 border-t border-white/8 pt-6">
           <LiquidGlassButton
             variant="tinted"
             href={`mailto:${CONTACT_EMAIL}`}
@@ -267,8 +229,8 @@ function CaseStudyDrawer({
               className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </LiquidGlassButton>
-        </m.div>
-      </m.div>
+        </div>
+      </div>
     </BaseDrawer>
   );
 }

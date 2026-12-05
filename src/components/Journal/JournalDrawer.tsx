@@ -1,15 +1,9 @@
-import { m } from "motion/react";
 import { BookOpen, MessageSquare } from "../Icons";
 import type { Article } from "../../data/articles";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BaseDrawer from "../BaseDrawer";
-import {
-  drawerContentVariants,
-  drawerItemVariants,
-} from "../../utils/motionVariants";
 import { CONTACT_EMAIL } from "../../constants/contact";
 import { mdxComponents } from "../../utils/mdxComponents";
-import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
 interface DrawerProps {
   open: boolean;
@@ -24,8 +18,6 @@ function JournalDrawer({
   onClose,
   onExitComplete,
 }: Readonly<DrawerProps>) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-
   if (!article) return null;
 
   return (
@@ -38,18 +30,8 @@ function JournalDrawer({
       hashId={`article-${article.id}`}
       onExitComplete={onExitComplete}
     >
-      <m.div
-        variants={drawerContentVariants}
-        initial="hidden"
-        animate="visible"
-        custom={prefersReducedMotion}
-        className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
-      >
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="space-y-3"
-        >
+      <div className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8">
+        <div className="space-y-3">
           <div className="space-y-2 pr-14">
             <p className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
               {article.subtitle}
@@ -66,21 +48,13 @@ function JournalDrawer({
               {article.date} &middot; {article.readTime}
             </span>
           </div>
-        </m.div>
+        </div>
 
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="markdown-prose text-base leading-relaxed text-text-primary/90"
-        >
+        <div className="markdown-prose text-base leading-relaxed text-text-primary/90">
           <article.Content components={mdxComponents} />
-        </m.div>
+        </div>
 
-        <m.div
-          variants={drawerItemVariants}
-          custom={prefersReducedMotion}
-          className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
-        >
+        <div className="flex items-center justify-between gap-4 border-t border-white/8 pt-6">
           <LiquidGlassButton
             variant="tinted"
             href={`mailto:${CONTACT_EMAIL}?subject=Regarding Article: ${encodeURIComponent(article.title)}`}
@@ -89,8 +63,8 @@ function JournalDrawer({
             Discuss this thought piece
             <MessageSquare size={16} />
           </LiquidGlassButton>
-        </m.div>
-      </m.div>
+        </div>
+      </div>
     </BaseDrawer>
   );
 }

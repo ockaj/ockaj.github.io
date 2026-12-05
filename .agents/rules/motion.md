@@ -9,4 +9,4 @@ description: Motion/react compositor animation and reduced-motion UX policy.
 
 - **Compositor-only properties:** Animate `opacity` and independent transforms (`x`, `y`, `scale`, `rotate`); use `layout` / `layoutId` for layout morphs instead of animating `height`, `width`, `top`, `left`, or `margin`.
 - **Reduced motion UX:** Replace vestibular motion with 150 ms opacity cross-fades via `REDUCED_MOTION_TRANSITION` (`src/utils/motionVariants.ts`), suppressing stagger delays and spring bounce.
-- **Shared variants:** Reuse `modalVariants` for center modals and pass `custom={prefersReducedMotion}` to drawer child containers using `drawerItemVariants`.
+- **Shared variants:** Reuse `modalVariants` for center modals; keep drawer content static on the sliding drawer surface without child staggering.

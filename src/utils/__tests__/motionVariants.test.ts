@@ -4,8 +4,6 @@ import {
   REDUCED_MOTION_TRANSITION,
   containerStaggerVariants,
   cardStaggerVariants,
-  drawerContentVariants,
-  drawerItemVariants,
   modalVariants,
   getBackdropTransition,
   mobileMenuPanelVariants,
@@ -43,32 +41,6 @@ describe("motionVariants invariant specifications", () => {
       const visibleNormal = cardStaggerVariants.visible(false);
       expect(visibleNormal.transition.duration).toBeGreaterThan(0);
       expect(visibleNormal.transition.ease).toBe(EASE.out);
-    });
-
-    it("disables drawer stagger delays under reduced motion", () => {
-      const visibleReduced = drawerContentVariants.visible(true);
-      expect(visibleReduced).toEqual({
-        transition: { staggerChildren: 0, delayChildren: 0 },
-      });
-
-      const visibleNormal = drawerContentVariants.visible(false);
-      expect(visibleNormal.transition.staggerChildren).toBeGreaterThan(0);
-      expect(visibleNormal.transition.delayChildren).toBeGreaterThanOrEqual(0);
-    });
-
-    it("clamps drawer item y-offset to 0 under reduced motion", () => {
-      expect(drawerItemVariants.hidden(true)).toEqual({ opacity: 0, y: 0 });
-
-      const hiddenNormal = drawerItemVariants.hidden(false);
-      expect(hiddenNormal.opacity).toBe(0);
-      expect(typeof hiddenNormal.y).toBe("number");
-      expect(hiddenNormal.y).toBeGreaterThan(0);
-
-      const visibleReduced = drawerItemVariants.visible(true);
-      expect(visibleReduced.transition).toEqual(REDUCED_MOTION_TRANSITION);
-
-      const visibleNormal = drawerItemVariants.visible(false);
-      expect(visibleNormal.transition).toEqual(SPRING.exit);
     });
 
     it("modalVariants handles desktop, mobile and reduced motion scale bounds", () => {

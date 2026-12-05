@@ -58,32 +58,6 @@ export const cardStaggerVariants = {
   }),
 };
 
-export const drawerContentVariants = {
-  hidden: {},
-  visible: (prefersReducedMotion: boolean | null) => ({
-    transition: prefersReducedMotion
-      ? { staggerChildren: 0, delayChildren: 0 }
-      : {
-          staggerChildren: 0.04,
-          delayChildren: 0.05,
-        },
-  }),
-};
-
-export const drawerItemVariants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
-    opacity: 0,
-    y: prefersReducedMotion ? 0 : 10,
-  }),
-  visible: (prefersReducedMotion: boolean | null) => ({
-    opacity: 1,
-    y: 0,
-    transition: prefersReducedMotion
-      ? REDUCED_MOTION_TRANSITION
-      : SPRING.exit,
-  }),
-};
-
 export const modalVariants: Variants = {
   hidden: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => {
     let scale = 0.95;
