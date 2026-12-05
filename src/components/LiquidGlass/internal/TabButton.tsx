@@ -24,6 +24,7 @@ import {
 } from "./liquidGlassUtils";
 import {
   computeTabSnapshotFromSlice,
+  selectDraggableTabSnapshotSlice,
   selectTabSnapshotSlice,
   type TabValue,
 } from "./liquidGlassStore";
@@ -133,6 +134,7 @@ const REDUCED_LAYOUT_TRANSITION = { layout: { duration: 0 } } as const;
 
 function useTabDimensions(
   buttonRef: RefObject<HTMLButtonElement | null>,
+  trackState: boolean,
   onLayoutChange?: () => void,
 ) {
   const [dimensions, setDimensions] = useState({ width: 120, height: 36 });
@@ -140,11 +142,13 @@ function useTabDimensions(
   useResizeObserver(buttonRef, (entry) => {
     const { width, height } = getEntryDimensions(entry);
     if (width > 0 && height > 0) {
-      setDimensions((prev) =>
-        prev.width === width && prev.height === height
-          ? prev
-          : { width, height },
-      );
+      if (trackState) {
+        setDimensions((prev) =>
+          prev.width === width && prev.height === height
+            ? prev
+            : { width, height },
+        );
+      }
       onLayoutChange?.();
     }
   });
@@ -250,7 +254,11 @@ export function TabButton({
 
   const snapshotSlice = useStore(
     store,
-    useShallow((s) => selectTabSnapshotSlice(s, value, isTouchDevice)),
+    useShallow((s) =>
+      isDraggable
+        ? selectDraggableTabSnapshotSlice(s, value, isTouchDevice)
+        : selectTabSnapshotSlice(s, value, isTouchDevice),
+    ),
   );
 
   const effectiveRoundedClass = tabRoundedClass ?? contextRoundedClass;
@@ -264,7 +272,11 @@ export function TabButton({
     : HIGHLIGHT_TRANSITION;
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const dimensions = useTabDimensions(buttonRef, dragBridge?.measureTabs);
+  const dimensions = useTabDimensions(
+    buttonRef,
+    !isDraggable,
+    dragBridge?.measureTabs,
+  );
 
   useLayoutEffect(() => {
     if (!isDraggable || !dragBridge) return;

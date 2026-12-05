@@ -1,4 +1,4 @@
-import { Suspense, useState, type ComponentProps } from "react";
+import { Suspense, useEffect, useState, type ComponentProps } from "react";
 import { AnimatePresence, LazyMotion, domMax } from "motion/react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 
@@ -54,12 +54,35 @@ function AppSectionHeader({
   );
 }
 
+const completeLoading = () => {
+  useAppStore.getState().completeLoading();
+};
+
 function DesktopBpmnOverlay() {
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (isMobile && useAppStore.getState().activeModal === "bpmn") {
+      useAppStore.getState().closeModal();
+    }
+  }, [isMobile]);
+
   if (isMobile) return null;
   return (
     <Suspense fallback={null}>
       <BpmnOverlay />
+    </Suspense>
+  );
+}
+
+function CvModalBoundary() {
+  const hasCvMounted = useAppStore((state) => state.hasCvMounted);
+
+  if (!hasCvMounted) return null;
+
+  return (
+    <Suspense fallback={null}>
+      <PdfViewerModal />
     </Suspense>
   );
 }
@@ -83,17 +106,16 @@ function EasterEggOverlay() {
 
 function App() {
   const isLoading = useAppStore((state) => state.isLoading);
-  const hasCvMounted = useAppStore((state) => state.hasCvMounted);
 
-  useNavigation();
+  useNavigation(isLoading);
   useDynamicFavicon();
-
-  const completeLoading = useAppStore((state) => state.completeLoading);
 
   return (
     <LazyMotion features={domMax} strict>
       <AnimatePresence mode="wait">
-        {isLoading ? <LoadingScreen onComplete={completeLoading} /> : null}
+        {isLoading ? (
+          <LoadingScreen key="loading-screen" onComplete={completeLoading} />
+        ) : null}
       </AnimatePresence>
 
       <Aurora paused={isLoading} />
@@ -190,11 +212,7 @@ function App() {
           <ContactSection />
           <Footer />
 
-          {hasCvMounted ? (
-            <Suspense fallback={null}>
-              <PdfViewerModal />
-            </Suspense>
-          ) : null}
+          <CvModalBoundary />
 
           {!isLoading ? <DesktopBpmnOverlay /> : null}
 

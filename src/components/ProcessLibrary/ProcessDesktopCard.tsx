@@ -2,7 +2,7 @@ import { m, AnimatePresence, type Variants } from "motion/react";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import ProcessCardHeader from "./ProcessCardHeader";
 import ProcessVariantStage from "./ProcessVariantStage";
-import type { ProcessItem } from "../../data/processItems";
+import type { ProcessItem, ProcessViewMode } from "../../data/processItems";
 import {
   useProcessStore,
   selectActiveTopic,
@@ -34,12 +34,15 @@ interface ProcessDesktopCardProps {
   onOpenLightbox: (item: ProcessItem) => void;
 }
 
+const handleViewModeChange = (topicId: number, mode: ProcessViewMode) => {
+  useProcessStore.getState().setViewMode(topicId, mode);
+};
+
 function ProcessDesktopCard({
   onOpenLightbox,
 }: Readonly<ProcessDesktopCardProps>) {
   const activeTopic = useProcessStore(selectActiveTopic);
   const activeViewMode = useProcessStore(selectActiveViewMode);
-  const setViewMode = useProcessStore((state) => state.setViewMode);
   const prefersReducedMotion = usePrefersReducedMotion();
   return (
     <div className="flex w-full min-w-0 flex-col justify-center lg:col-span-7">
@@ -65,7 +68,7 @@ function ProcessDesktopCard({
               topicId={activeTopic.id}
               title={activeTopic.title}
               viewMode={activeViewMode}
-              onViewModeChange={setViewMode}
+              onViewModeChange={handleViewModeChange}
             />
 
             {/* Zero-Unmount Layer Staged Content */}

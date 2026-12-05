@@ -7,7 +7,7 @@ import { PROCESS_TOPICS } from "../../data/processItems";
 import { cn } from "cn";
 import {
   useProcessStore,
-  selectActiveIndex,
+  getProcessTopicIndex,
 } from "../../store/useProcessStore";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -15,11 +15,14 @@ import { EASE } from "../../utils/springConfig";
 
 const PAGE_SIZE = 10;
 
+const handleSelectTopic = (id: number) => {
+  useProcessStore.getState().selectTopic(id);
+};
+
 function ProcessDesktopControls() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const activeTopicId = useProcessStore((state) => state.activeTopicId);
-  const activeIndex = useProcessStore(selectActiveIndex);
-  const selectTopic = useProcessStore((state) => state.selectTopic);
+  const activeIndex = getProcessTopicIndex(activeTopicId);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [visibleCount, setVisibleCount] = useState(() =>
@@ -68,7 +71,7 @@ function ProcessDesktopControls() {
         >
           <Tabs
             value={activeTopicId}
-            onChange={selectTopic}
+            onChange={handleSelectTopic}
             layoutId="active-process-highlight"
             orientation="vertical"
             variant="segmented"

@@ -7,10 +7,7 @@ import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnHotkeyToast from "./BpmnHotkeyToast";
 import BpmnDiagram from "./BpmnDiagram";
 import { getSessionStorageItem, setSessionStorageItem } from "./bpmnStorage";
-import {
-  useIsMobile,
-  usePrefersReducedMotion,
-} from "../../hooks/useMediaQuery";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
 import {
   modalVariants,
@@ -21,7 +18,6 @@ const BPMN_KEYS = new Set(["b", "p", "m", "n"]);
 const BPMN_HOTKEY_TOAST_ID = "bpmn-hotkey-tip";
 
 export default function BpmnOverlay() {
-  const isMobile = useIsMobile();
   const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, open, close } = useModal("bpmn");
   const typedBufferRef = useRef<string[]>([]);
@@ -30,8 +26,6 @@ export default function BpmnOverlay() {
 
   // Keyboard shortcut listener for 'B-P-M-N'
   useEffect(() => {
-    if (isMobile) return;
-
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore keypresses in input fields or textareas
       const activeEl = document.activeElement;
@@ -60,7 +54,7 @@ export default function BpmnOverlay() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMobile, open, hotkeyToastManager]);
+  }, [open, hotkeyToastManager]);
 
   // Show a brief toast notification on how to trigger if user spends time on the site (once per session)
   useEffect(() => {
@@ -69,7 +63,7 @@ export default function BpmnOverlay() {
       return;
     }
 
-    if (isMobile || getSessionStorageItem("bpmn_tip_dismissed") === "true") {
+    if (getSessionStorageItem("bpmn_tip_dismissed") === "true") {
       return;
     }
 
@@ -84,7 +78,7 @@ export default function BpmnOverlay() {
     return () => {
       clearTimeout(showTipTimer);
     };
-  }, [isMobile, isOpen, hotkeyToastManager]);
+  }, [isOpen, hotkeyToastManager]);
 
   const handleTaskClick = (sectionId: string) => {
     close();
@@ -138,7 +132,7 @@ export default function BpmnOverlay() {
                   initialFocus={popupRef}
                   render={
                     <m.div
-                      custom={{ prefersReducedMotion, isMobile }}
+                      custom={{ prefersReducedMotion, isMobile: false }}
                       initial="hidden"
                       animate="visible"
                       exit="hidden"

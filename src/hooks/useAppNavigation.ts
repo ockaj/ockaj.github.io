@@ -18,7 +18,10 @@ import {
   safeDecodeFragment,
   findIndicatedElement,
 } from "../utils/sectionResolution";
-import { useIsMobile, isReducedMotionPreferred } from "./useMediaQuery";
+import {
+  isMobileViewport,
+  isReducedMotionPreferred,
+} from "./useMediaQuery";
 const SECTIONS = Object.keys(LABEL_MAP);
 const LAST_SECTION = SECTIONS.at(-1);
 
@@ -452,7 +455,7 @@ function useScrollSpy(isLoading: boolean) {
  * Register the passive hashchange listener on the window.
  * Return a function that removes the listener.
  */
-export function setupHashNavigationListener(isMobile: boolean): () => void {
+export function setupHashNavigationListener(isMobile?: boolean): () => void {
   const onHashChange = () => {
     if (isClosingOverlayViaPopstate) {
       isClosingOverlayViaPopstate = false;
@@ -464,7 +467,11 @@ export function setupHashNavigationListener(isMobile: boolean): () => void {
         return;
       }
     }
-    applyHashNavigation(window.location.hash, isMobile, "smooth");
+    applyHashNavigation(
+      window.location.hash,
+      isMobile ?? isMobileViewport(),
+      "smooth",
+    );
   };
 
   window.addEventListener("hashchange", onHashChange, { passive: true });
@@ -474,17 +481,14 @@ export function setupHashNavigationListener(isMobile: boolean): () => void {
   };
 }
 
-export function useNavigation() {
-  const isLoading = useAppStore((state) => state.isLoading);
-  const isMobile = useIsMobile();
-
+export function useNavigation(isLoading: boolean) {
   useEffect(() => {
     if (isLoading) return;
 
-    applyHashNavigation(window.location.hash, isMobile, "instant");
+    applyHashNavigation(window.location.hash, isMobileViewport(), "instant");
 
-    return setupHashNavigationListener(isMobile);
-  }, [isLoading, isMobile]);
+    return setupHashNavigationListener();
+  }, [isLoading]);
 
   useScrollSpy(isLoading);
 

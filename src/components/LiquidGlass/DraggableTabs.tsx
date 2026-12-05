@@ -87,7 +87,6 @@ function DraggableTabsController({
   const draggableRipple = useRipple(!prefersReducedMotion);
 
   const draggable = useDraggableTabs({
-    enabled: true,
     controller,
     containerRef,
     capsuleOffsetX,

@@ -292,14 +292,10 @@ function useDrawerDrag(open: boolean, onClose: () => void) {
   const [exitVelocityX, setExitVelocityX] = useState<number | undefined>(
     undefined,
   );
-  const [prevOpen, setPrevOpen] = useState(open);
 
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open && exitVelocityX !== undefined) {
-      setExitVelocityX(undefined);
-    }
-  }
+  const resetExitVelocity = () => {
+    setExitVelocityX(undefined);
+  };
 
   const handleDragEnd = (
     _e: MouseEvent | TouchEvent | PointerEvent,
@@ -378,6 +374,7 @@ function useDrawerDrag(open: boolean, onClose: () => void) {
     canDrag,
     dragControls,
     exitVelocityX,
+    resetExitVelocity,
     handleDragEnd,
     handleContentPointerDown,
   };
@@ -398,6 +395,7 @@ function BaseDrawer({
     canDrag,
     dragControls,
     exitVelocityX,
+    resetExitVelocity,
     handleDragEnd,
     handleContentPointerDown,
   } = useDrawerDrag(open, onClose);
@@ -426,6 +424,11 @@ function BaseDrawer({
     onClose,
   };
 
+  const handleExitComplete = () => {
+    resetExitVelocity();
+    onExitComplete?.();
+  };
+
   if (typeof document === "undefined") return null;
 
   return (
@@ -439,7 +442,7 @@ function BaseDrawer({
         }
       }}
     >
-      <AnimatePresence onExitComplete={onExitComplete}>
+      <AnimatePresence onExitComplete={handleExitComplete}>
         {open ? (
           <Dialog.Portal keepMounted>
             <DrawerContext value={drawerContextValue}>

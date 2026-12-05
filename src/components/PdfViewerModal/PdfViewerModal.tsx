@@ -18,7 +18,6 @@ import {
 import { EASE } from "../../utils/springConfig";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
-import { useCvStore } from "../../store/useCvStore";
 
 const MODAL_CONTAINER_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
@@ -102,7 +101,7 @@ function PdfModalDesktopActions({
   const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
-    <div className="hidden items-center gap-2 md:flex md:justify-self-end">
+    <div className="relative hidden items-center gap-2 md:flex md:justify-self-end">
       <AnimatePresence mode="popLayout">
         {activeTab === "pdf" ? (
           <m.div
@@ -262,17 +261,19 @@ function PdfDocumentPanel({
   );
 }
 
-function InteractiveCvContent() {
-  const cvLang = useCvStore((state) => state.lang);
-  return <InteractiveCvView activeCv={CV_DATA[cvLang]} lang={cvLang} />;
-}
-
 interface PdfModalBodyProps {
   activeTab: "pdf" | "interactive";
   isMobile: boolean;
+  cvLang: "en" | "sk";
+  onLangChange: (lang: "en" | "sk") => void;
 }
 
-function PdfModalBody({ activeTab, isMobile }: Readonly<PdfModalBodyProps>) {
+function PdfModalBody({
+  activeTab,
+  isMobile,
+  cvLang,
+  onLangChange,
+}: Readonly<PdfModalBodyProps>) {
   return (
     <>
       <PdfDocumentPanel
@@ -289,7 +290,11 @@ function PdfModalBody({ activeTab, isMobile }: Readonly<PdfModalBodyProps>) {
             : "hidden"
         }
       >
-        <InteractiveCvContent />
+        <InteractiveCvView
+          activeCv={CV_DATA[cvLang]}
+          lang={cvLang}
+          onLangChange={onLangChange}
+        />
       </div>
     </>
   );
@@ -299,8 +304,10 @@ function PdfViewerModal() {
   const isMobile = useIsMobile();
   const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, close } = useModal("cv");
-  const activeTab = useCvStore((state) => state.activeTab);
-  const setActiveTab = useCvStore((state) => state.setActiveTab);
+  const [activeTab, setActiveTab] = useState<"interactive" | "pdf">(
+    "interactive",
+  );
+  const [cvLang, setCvLang] = useState<"en" | "sk">("en");
   const effectiveTab = isMobile ? "interactive" : activeTab;
   const popupRef = useRef<HTMLDivElement>(null);
 
@@ -386,7 +393,12 @@ function PdfViewerModal() {
 
                   {/* Viewer Body Content */}
                   <div className="relative flex-1 overflow-hidden bg-bg/40">
-                    <PdfModalBody activeTab={effectiveTab} isMobile={isMobile} />
+                    <PdfModalBody
+                      activeTab={effectiveTab}
+                      isMobile={isMobile}
+                      cvLang={cvLang}
+                      onLangChange={setCvLang}
+                    />
                   </div>
                 </div>
               </Dialog.Popup>

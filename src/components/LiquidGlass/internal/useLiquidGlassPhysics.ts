@@ -2,7 +2,6 @@ import {
   useState,
   useRef,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -553,8 +552,12 @@ export function useLiquidGlassPhysics({
     });
   }, [engine, effectiveMagnetic, effectiveSpringScale, magneticStrength]);
 
+  const holdListenersCleanupRef = useRef<(() => void) | null>(null);
+
   useEffect(() => {
     return () => {
+      holdListenersCleanupRef.current?.();
+      holdListenersCleanupRef.current = null;
       engine.destroy();
     };
   }, [engine]);
@@ -608,50 +611,10 @@ export function useLiquidGlassPhysics({
 
   useResizeObserver(isHovered ? elementRef : null, handleResize);
 
-  const onEndHold = useEffectEvent((e?: Event) => {
-    const pointerEvent =
-      e && "pointerId" in e ? (e as PointerEvent) : undefined;
-    frame.read(() => {
-      const liveRect = elementRef.current?.getBoundingClientRect() ?? null;
-      const next = engine.pointerUpOrCancel({
-        pointerId: pointerEvent?.pointerId,
-        clientX: pointerEvent?.clientX,
-        clientY: pointerEvent?.clientY,
-        liveRect,
-      });
-      if (!next) return;
-      setIsHolding(false);
-      setIsHovered(next.isHovered);
-      syncMotionTargets(next);
-    });
-  });
-
-  const onWindowPointerMove = useEffectEvent((e: PointerEvent) => {
-    const { pointerId, clientX, clientY } = e;
-    frame.read(() => {
-      const next = engine.pointerMove({ pointerId, clientX, clientY });
-      if (!next) return;
-      syncMotionTargets(next);
-    });
-  });
-
-  useEffect(() => {
-    if (!isHolding) return;
-
-    window.addEventListener("pointermove", onWindowPointerMove, {
-      passive: true,
-    });
-    window.addEventListener("pointerup", onEndHold);
-    window.addEventListener("pointercancel", onEndHold);
-    window.addEventListener("blur", onEndHold);
-
-    return () => {
-      window.removeEventListener("pointermove", onWindowPointerMove);
-      window.removeEventListener("pointerup", onEndHold);
-      window.removeEventListener("pointercancel", onEndHold);
-      window.removeEventListener("blur", onEndHold);
-    };
-  }, [isHolding]);
+  const detachHoldListeners = () => {
+    holdListenersCleanupRef.current?.();
+    holdListenersCleanupRef.current = null;
+  };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || e.isPrimary === false) return;
@@ -668,6 +631,58 @@ export function useLiquidGlassPhysics({
       rawType === "touch" || rawType === "pen" ? "touch" : "mouse";
     setPointerType(detectedType);
     setIsHolding(true);
+
+    detachHoldListeners();
+
+    const onWindowPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      const { clientX: moveX, clientY: moveY } = moveEvent;
+      frame.read(() => {
+        const next = engine.pointerMove({
+          pointerId,
+          clientX: moveX,
+          clientY: moveY,
+        });
+        if (!next) return;
+        syncMotionTargets(next);
+      });
+    };
+
+    const onEndHold = (endEvent?: Event) => {
+      const pointerEvent =
+        endEvent && "pointerId" in endEvent
+          ? (endEvent as PointerEvent)
+          : undefined;
+      if (pointerEvent && pointerEvent.pointerId !== pointerId) return;
+      detachHoldListeners();
+      frame.read(() => {
+        const liveRect = elementRef.current?.getBoundingClientRect() ?? null;
+        const next = engine.pointerUpOrCancel({
+          pointerId: pointerEvent?.pointerId,
+          clientX: pointerEvent?.clientX,
+          clientY: pointerEvent?.clientY,
+          liveRect,
+        });
+        if (!next) return;
+        setIsHolding(false);
+        setIsHovered(next.isHovered);
+        syncMotionTargets(next);
+      });
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", onEndHold);
+    window.addEventListener("pointercancel", onEndHold);
+    window.addEventListener("blur", onEndHold);
+
+    holdListenersCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onEndHold);
+      window.removeEventListener("pointercancel", onEndHold);
+      window.removeEventListener("blur", onEndHold);
+    };
 
     frame.read(() => {
       const rect = target.getBoundingClientRect();

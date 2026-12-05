@@ -92,9 +92,6 @@ function ProcessLibrary() {
     if (!displayedLightboxItem) return;
     const nextItem = getProcessItem(displayedLightboxItem.topicId, mode);
     if (nextItem && nextItem.id !== displayedLightboxItem.id) {
-      useProcessStore
-        .getState()
-        .setViewMode(displayedLightboxItem.topicId, mode);
       openLightbox(nextItem);
     }
   };

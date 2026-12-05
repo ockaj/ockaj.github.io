@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { AnimatePresence, m } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import {
@@ -7,7 +7,6 @@ import {
   mobileMenuItemVariants,
 } from "../../utils/motionVariants";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
-import { useAppStore } from "../../store/useAppStore";
 
 interface NavLinkItem {
   id: string;
@@ -37,6 +36,8 @@ function MobileMenu({
     { id: "contact", label: "Contact" },
   ];
 
+  const onEscapeClose = useEffectEvent(onClose);
+
   useEffect(() => {
     document.documentElement.toggleAttribute("data-mobile-nav-open", isOpen);
     if (!isOpen) {
@@ -46,7 +47,7 @@ function MobileMenu({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        useAppStore.getState().closeModal();
+        onEscapeClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);

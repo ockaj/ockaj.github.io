@@ -11,6 +11,7 @@ import {
   PROCESS_TOPICS,
   type ProcessItem,
   type ProcessTopic,
+  type ProcessViewMode,
 } from "../../data/processItems";
 import { cn } from "cn";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
@@ -30,6 +31,10 @@ interface ProcessMobileSlideProps {
   nudgeX?: MotionValue<number>;
 }
 
+const handleSlideViewModeChange = (topicId: number, mode: ProcessViewMode) => {
+  useProcessStore.getState().setViewMode(topicId, mode);
+};
+
 function ProcessMobileSlide({
   topic,
   idx,
@@ -42,7 +47,6 @@ function ProcessMobileSlide({
   const cardViewMode = useProcessStore(
     (state) => state.viewModes[topic.id] ?? "source",
   );
-  const setViewMode = useProcessStore((state) => state.setViewMode);
 
   let motionClass = "opacity-100 [transform:scale(1)]";
   if (!isActive) {
@@ -78,7 +82,7 @@ function ProcessMobileSlide({
             topicId={topic.id}
             title={topic.title}
             viewMode={cardViewMode}
-            onViewModeChange={setViewMode}
+            onViewModeChange={handleSlideViewModeChange}
             isMobile
           />
 
@@ -119,7 +123,6 @@ function ProcessMobileCarousel({
   onOpenLightbox,
 }: Readonly<ProcessMobileCarouselProps>) {
   const activeTopicId = useProcessStore((state) => state.activeTopicId);
-  const selectTopic = useProcessStore((state) => state.selectTopic);
   const prefersReducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const slidesByTopicIdRef = useRef(new Map<number, HTMLDivElement>());
@@ -300,7 +303,9 @@ function ProcessMobileCarousel({
         }
       }
 
-      if (closestTopicId !== -1) selectTopic(closestTopicId);
+      if (closestTopicId !== -1) {
+        useProcessStore.getState().selectTopic(closestTopicId);
+      }
     };
 
     const handleScrollEnd = () => {
@@ -367,7 +372,7 @@ function ProcessMobileCarousel({
         scrollFrameRef.current = null;
       }
     };
-  }, [selectTopic]);
+  }, []);
 
   return (
     <div className="col-span-1 flex w-full min-w-0 flex-col justify-center">

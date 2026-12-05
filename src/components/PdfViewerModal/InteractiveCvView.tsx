@@ -7,7 +7,6 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";
 import { CV_DATA, type CvDataLanguageSection } from "../../data/cvData";
-import { useCvStore } from "../../store/useCvStore";
 
 const PHONE_PREFIX_REGEX = /^[+\d]/;
 
@@ -397,16 +396,18 @@ function CvPhoneContact({
 interface InteractiveCvViewProps {
   activeCv: CvDataLanguageSection;
   lang: "en" | "sk";
+  onLangChange: (lang: "en" | "sk") => void;
 }
 
 export function InteractiveCvView({
   activeCv,
   lang,
+  onLangChange,
 }: Readonly<InteractiveCvViewProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const handleLangChange = (val: string | number) => {
-    useCvStore.getState().setLang(val as "en" | "sk");
+    onLangChange(val as "en" | "sk");
   };
 
   const directionMultiplier = lang === "sk" ? 1 : -1;

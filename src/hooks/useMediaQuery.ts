@@ -79,6 +79,10 @@ export function isReducedMotionPreferred(): boolean {
   return getMediaQuerySnapshot("(prefers-reduced-motion: reduce)");
 }
 
+export function isMobileViewport(): boolean {
+  return !getMediaQuerySnapshot("(min-width: 768px)");
+}
+
 function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(
     (callback: () => void) => subscribeMediaQuery(query, callback),

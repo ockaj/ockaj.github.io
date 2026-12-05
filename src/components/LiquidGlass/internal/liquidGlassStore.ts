@@ -414,6 +414,55 @@ function computeTabStateMask(
   );
 }
 
+/** Pure selector returning the pill target tab value from store state. */
+export function selectPillTargetValue(
+  state: TabsPhysicsState,
+  isTouchDevice: boolean,
+): TabValue {
+  if (state.isDragging && state.dragPreviewValue !== null) {
+    return state.dragPreviewValue;
+  }
+  if (!isTouchDevice && state.hoveredValue !== null) {
+    return state.hoveredValue;
+  }
+  return state.activeValue;
+}
+
+/** Minimal bitmask selector for draggable tabs whose highlight pill is rendered externally. */
+export function selectDraggableTabSnapshotSlice(
+  state: TabsPhysicsState,
+  val: TabValue,
+  isTouchDevice: boolean,
+): TabSnapshotSlice {
+  const isActive = state.activeValue === val;
+  const isHovered =
+    !isTouchDevice && !state.isDragging && state.hoveredValue === val;
+  const showHighlight =
+    !state.isDragging &&
+    shouldShowTabHighlight(
+      isActive,
+      isHovered,
+      state.hoveredValue,
+      isTouchDevice,
+    );
+  const isDragPreview = state.isDragging && state.dragPreviewValue === val;
+  const hasDragPreview = state.dragPreviewValue !== null;
+  const mask =
+    (isActive ? 1 : 0) |
+    (showHighlight ? 16 : 0) |
+    (isDragPreview ? 128 : 0) |
+    (hasDragPreview ? 256 : 0);
+
+  return {
+    mask,
+    effectiveDistance: 0,
+    tabCount: 0,
+    hoverVelocity: 0,
+    isDragging: false,
+    isPillAnimating: false,
+  };
+}
+
 /** Pure selector extracting the minimal per-tab snapshot slice from store state. */
 export function selectTabSnapshotSlice(
   state: TabsPhysicsState,
@@ -786,16 +835,8 @@ export function createTabsController({
       lastMousePos = null;
     },
 
-    getPillTargetValue: () => {
-      const state = store.getState();
-      if (state.isDragging && state.dragPreviewValue !== null) {
-        return state.dragPreviewValue;
-      }
-      if (!isTouchDevice && state.hoveredValue !== null) {
-        return state.hoveredValue;
-      }
-      return state.activeValue;
-    },
+    getPillTargetValue: () =>
+      selectPillTargetValue(store.getState(), isTouchDevice),
 
     setActiveValue: (val) => {
       if (destroyed) return;

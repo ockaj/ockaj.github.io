@@ -15,7 +15,6 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
   const handleAction = (action?: string) => {
     if (!action) return;
     if (action === "cv") {
-      useAppStore.getState().mountCv();
       useAppStore.getState().openModal("cv");
     } else if (
       action === "work" ||

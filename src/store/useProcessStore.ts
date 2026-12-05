@@ -25,7 +25,6 @@ type ProcessViewModesMap = {
 
 export interface ProcessState {
   activeTopicId: number;
-  direction: 1 | -1;
   viewModes: ProcessViewModesMap;
 
   // Actions
@@ -34,7 +33,6 @@ export interface ProcessState {
   selectNextTopic: () => void;
   setViewMode: (topicId: number, mode: ProcessViewMode) => void;
   syncModal: (target: ProcessTopicModalInput) => void;
-  reset: () => void;
 }
 
 /**
@@ -95,19 +93,14 @@ const initial = getInitialTopicIdAndModes();
 
 export const useProcessStore = create<ProcessState>((set) => ({
   activeTopicId: initial.topicId,
-  direction: 1,
   viewModes: initial.viewModes,
 
   selectTopic: (id: number) =>
     set((state) => {
-      const nextIndex = PROCESS_TOPIC_INDEX_MAP.get(id);
-      if (nextIndex === undefined || state.activeTopicId === id) return state;
-
-      const previousIndex = PROCESS_TOPIC_INDEX_MAP.get(state.activeTopicId);
-      const direction: 1 | -1 =
-        previousIndex !== undefined && nextIndex < previousIndex ? -1 : 1;
-
-      return { activeTopicId: id, direction };
+      if (!PROCESS_TOPIC_MAP.has(id) || state.activeTopicId === id) {
+        return state;
+      }
+      return { activeTopicId: id };
     }),
 
   selectPreviousTopic: () =>
@@ -116,7 +109,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
       if (currentIndex === undefined || currentIndex <= 0) return state;
 
       const prevTopic = PROCESS_TOPICS[currentIndex - 1];
-      return { activeTopicId: prevTopic.id, direction: -1 };
+      return { activeTopicId: prevTopic.id };
     }),
 
   selectNextTopic: () =>
@@ -130,7 +123,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
       }
 
       const nextTopic = PROCESS_TOPICS[currentIndex + 1];
-      return { activeTopicId: nextTopic.id, direction: 1 };
+      return { activeTopicId: nextTopic.id };
     }),
 
   setViewMode: (topicId: number, mode: ProcessViewMode) =>
@@ -150,20 +143,14 @@ export const useProcessStore = create<ProcessState>((set) => ({
       const resolved = resolveModalInput(target);
       if (!resolved) return state;
 
-      const nextIndex = PROCESS_TOPIC_INDEX_MAP.get(resolved.topicId);
-      if (nextIndex === undefined) return state;
+      if (!PROCESS_TOPIC_MAP.has(resolved.topicId)) return state;
 
       let nextTopicId = state.activeTopicId;
-      let nextDirection = state.direction;
       let nextViewModes = state.viewModes;
       let changed = false;
 
       if (state.activeTopicId !== resolved.topicId) {
-        const previousIndex = PROCESS_TOPIC_INDEX_MAP.get(state.activeTopicId);
         nextTopicId = resolved.topicId;
-        if (previousIndex !== undefined && previousIndex !== nextIndex) {
-          nextDirection = nextIndex > previousIndex ? 1 : -1;
-        }
         changed = true;
       }
 
@@ -179,19 +166,15 @@ export const useProcessStore = create<ProcessState>((set) => ({
       return changed
         ? {
             activeTopicId: nextTopicId,
-            direction: nextDirection,
             viewModes: nextViewModes,
           }
         : state;
     }),
-
-  reset: () =>
-    set({
-      activeTopicId: PROCESS_TOPICS[0]?.id ?? 1,
-      direction: 1,
-      viewModes: {},
-    }),
 }));
+
+export function getProcessTopicIndex(topicId: number): number {
+  return PROCESS_TOPIC_INDEX_MAP.get(topicId) ?? 0;
+}
 
 // Derived Selectors (Referentially Stable & Equality Optimized)
 export const selectActiveTopic = (state: ProcessState): ProcessTopic =>
@@ -202,10 +185,3 @@ export const selectActiveIndex = (state: ProcessState): number =>
 
 export const selectActiveViewMode = (state: ProcessState): ProcessViewMode =>
   state.viewModes[state.activeTopicId] ?? "source";
-
-export const selectPrevDisabled = (state: ProcessState): boolean =>
-  PROCESS_TOPICS.length === 0 || state.activeTopicId === PROCESS_TOPICS[0].id;
-
-export const selectNextDisabled = (state: ProcessState): boolean =>
-  PROCESS_TOPICS.length === 0 ||
-  state.activeTopicId === PROCESS_TOPICS[PROCESS_TOPICS.length - 1].id;

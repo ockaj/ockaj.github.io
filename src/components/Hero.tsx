@@ -190,7 +190,6 @@ function Hero() {
   };
 
   const handleViewCv = () => {
-    useAppStore.getState().mountCv();
     void loadPdfViewerModal();
     useAppStore.getState().openModal("cv");
   };

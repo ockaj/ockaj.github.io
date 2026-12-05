@@ -5,18 +5,21 @@ import { PROCESS_TOPICS } from "../../data/processItems";
 import {
   useProcessStore,
   selectActiveIndex,
-  selectPrevDisabled,
-  selectNextDisabled,
 } from "../../store/useProcessStore";
+
+const handleSelectPreviousTopic = () => {
+  useProcessStore.getState().selectPreviousTopic();
+};
+
+const handleSelectNextTopic = () => {
+  useProcessStore.getState().selectNextTopic();
+};
 
 function ProcessMobileControls() {
   const activeIndex = useProcessStore(selectActiveIndex);
-  const prevDisabled = useProcessStore(selectPrevDisabled);
-  const nextDisabled = useProcessStore(selectNextDisabled);
-  const selectPreviousTopic = useProcessStore(
-    (state) => state.selectPreviousTopic,
-  );
-  const selectNextTopic = useProcessStore((state) => state.selectNextTopic);
+  const prevDisabled = PROCESS_TOPICS.length === 0 || activeIndex <= 0;
+  const nextDisabled =
+    PROCESS_TOPICS.length === 0 || activeIndex >= PROCESS_TOPICS.length - 1;
   const activePosition = activeIndex + 1;
   return (
     <div className="flex w-full justify-center">
@@ -27,7 +30,7 @@ function ProcessMobileControls() {
         innerClassName="flex items-center gap-3.5"
       >
         <LiquidGlassButton
-          onClick={selectPreviousTopic}
+          onClick={handleSelectPreviousTopic}
           disabled={prevDisabled}
           roundedClass="rounded-full"
           className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"
@@ -47,7 +50,7 @@ function ProcessMobileControls() {
         </span>
 
         <LiquidGlassButton
-          onClick={selectNextTopic}
+          onClick={handleSelectNextTopic}
           disabled={nextDisabled}
           roundedClass="rounded-full"
           className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"

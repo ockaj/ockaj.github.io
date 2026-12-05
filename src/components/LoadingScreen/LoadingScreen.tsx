@@ -152,11 +152,19 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
         if (doneRef.current) return;
         const current = Math.floor(latest);
 
-        const currentActiveNodes = getActiveNodesForProgress(current);
-        const nodesUpdated =
-          currentActiveNodes.size !== activeNodeCountRef.current;
+        let nextNodeCount = activeNodeCountRef.current;
+        while (
+          nextNodeCount < NODE_THRESHOLDS.length &&
+          current >= NODE_THRESHOLDS[nextNodeCount].threshold
+        ) {
+          nextNodeCount++;
+        }
+        const nodesUpdated = nextNodeCount !== activeNodeCountRef.current;
+        const currentActiveNodes = nodesUpdated
+          ? getActiveNodesForProgress(current)
+          : null;
         if (nodesUpdated) {
-          activeNodeCountRef.current = currentActiveNodes.size;
+          activeNodeCountRef.current = nextNodeCount;
         }
 
         const { stepsDirty, stepIdx, completed } = checkStepThresholds(
@@ -169,7 +177,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
 
         if (nodesUpdated || stepsDirty) {
           setLoadingState((prev) => ({
-            activeNodes: nodesUpdated ? currentActiveNodes : prev.activeNodes,
+            activeNodes: currentActiveNodes ?? prev.activeNodes,
             activeStepIdx: stepsDirty ? stepIdx : prev.activeStepIdx,
             completedSteps: stepsDirty ? completed : prev.completedSteps,
           }));

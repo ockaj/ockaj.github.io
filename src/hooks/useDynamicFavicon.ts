@@ -46,19 +46,27 @@ const SECTION_TO_GLYPH: { readonly [section: string]: BpmnGlyphKey } = {
   contact: "end",
 };
 
+function applyFaviconForSection(activeSection: string): void {
+  const link = document.querySelector<HTMLLinkElement>(
+    'link[rel="icon"][type="image/svg+xml"]',
+  );
+  if (!link) return;
+
+  const glyphKey = SECTION_TO_GLYPH[activeSection] ?? "start";
+  const nextHref = FAVICON_BY_GLYPH[glyphKey];
+  if (link.getAttribute("href") !== nextHref) {
+    link.setAttribute("href", nextHref);
+  }
+}
+
 export function useDynamicFavicon(): void {
-  const activeSection = useAppStore((state) => state.activeSection);
-
   useEffect(() => {
-    const link = document.querySelector<HTMLLinkElement>(
-      'link[rel="icon"][type="image/svg+xml"]',
-    );
-    if (!link) return;
+    applyFaviconForSection(useAppStore.getState().activeSection);
 
-    const glyphKey = SECTION_TO_GLYPH[activeSection] ?? "start";
-    const nextHref = FAVICON_BY_GLYPH[glyphKey];
-    if (link.getAttribute("href") !== nextHref) {
-      link.setAttribute("href", nextHref);
-    }
-  }, [activeSection]);
+    return useAppStore.subscribe((state, prevState) => {
+      if (state.activeSection !== prevState.activeSection) {
+        applyFaviconForSection(state.activeSection);
+      }
+    });
+  }, []);
 }

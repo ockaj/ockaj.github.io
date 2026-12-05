@@ -7,11 +7,10 @@ import {
 } from "../../data/processItems";
 import {
   useProcessStore,
+  getProcessTopicIndex,
   selectActiveTopic,
   selectActiveIndex,
   selectActiveViewMode,
-  selectPrevDisabled,
-  selectNextDisabled,
   resolveModalInput,
 } from "../useProcessStore";
 
@@ -51,7 +50,10 @@ describe("processItems lookup & modal target resolution", () => {
 
 describe("useProcessStore Zustand controller", () => {
   beforeEach(() => {
-    useProcessStore.getState().reset();
+    useProcessStore.setState({
+      activeTopicId: PROCESS_TOPICS[0]?.id ?? 1,
+      viewModes: {},
+    });
   });
 
   it("initializes with default topic and handles resolveModalInput boundaries", () => {
@@ -59,9 +61,9 @@ describe("useProcessStore Zustand controller", () => {
     expect(state.activeTopicId).toBe(1);
     expect(selectActiveTopic(state).id).toBe(1);
     expect(selectActiveIndex(state)).toBe(0);
+    expect(getProcessTopicIndex(1)).toBe(0);
+    expect(getProcessTopicIndex(999)).toBe(0);
     expect(selectActiveViewMode(state)).toBe("source");
-    expect(selectPrevDisabled(state)).toBe(true);
-    expect(selectNextDisabled(state)).toBe(false);
 
     // Boundary and invalid inputs
     expect(resolveModalInput(null)).toBeNull();
@@ -89,36 +91,31 @@ describe("useProcessStore Zustand controller", () => {
     });
   });
 
-  it("navigates topics, updates direction, and enforces boundary limits", () => {
+  it("navigates topics and enforces boundary limits", () => {
     const store = useProcessStore.getState;
 
     // At first topic, selectPreviousTopic is a no-op
     store().selectPreviousTopic();
     expect(store().activeTopicId).toBe(1);
-    expect(selectPrevDisabled(store())).toBe(true);
+    expect(selectActiveIndex(store())).toBe(0);
 
     // Advance forward
     store().selectNextTopic();
     expect(store().activeTopicId).toBe(2);
     expect(selectActiveIndex(store())).toBe(1);
-    expect(store().direction).toBe(1);
-    expect(selectPrevDisabled(store())).toBe(false);
-    expect(selectNextDisabled(store())).toBe(false);
 
     store().selectNextTopic();
     expect(store().activeTopicId).toBe(3);
     expect(selectActiveIndex(store())).toBe(2);
-    expect(selectNextDisabled(store())).toBe(true);
 
     // At last topic, selectNextTopic is a no-op
     store().selectNextTopic();
     expect(store().activeTopicId).toBe(3);
 
-    // Step backward updates direction to -1
+    // Step backward
     store().selectPreviousTopic();
     expect(store().activeTopicId).toBe(2);
     expect(selectActiveIndex(store())).toBe(1);
-    expect(store().direction).toBe(-1);
 
     // Selecting unknown or identical topic ID is a no-op (reference equality preserved)
     const prevState = store();
@@ -157,7 +154,6 @@ describe("useProcessStore Zustand controller", () => {
     expect(store().activeTopicId).toBe(3);
     expect(selectActiveIndex(store())).toBe(2);
     expect(selectActiveViewMode(store())).toBe("optimized");
-    expect(store().direction).toBe(1);
 
     // Navigation backward to Topic 1 Source item
     const topic1Source = getProcessItem(1, "source")!;
@@ -165,7 +161,6 @@ describe("useProcessStore Zustand controller", () => {
     expect(store().activeTopicId).toBe(1);
     expect(selectActiveIndex(store())).toBe(0);
     expect(selectActiveViewMode(store())).toBe("source");
-    expect(store().direction).toBe(-1);
 
     // Numeric topic syncModal call
     store().syncModal(2);

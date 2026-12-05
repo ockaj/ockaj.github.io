@@ -81,8 +81,11 @@ export default function TulipAsciiPlayer({
   const preRef = useRef<HTMLPreElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const isLoading = status === "loading";
+  const hasError = status === "error";
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const framesRef = useRef<string[]>([]);
@@ -123,13 +126,12 @@ export default function TulipAsciiPlayer({
           framesRef.current = data.frames;
           imgsRef.current = data.imgs;
           ctxRef.current = data.ctx;
-          setIsLoading(false);
+          setStatus("ready");
         }
       })
       .catch(() => {
         if (!isCancelled) {
-          setHasError(true);
-          setIsLoading(false);
+          setStatus("error");
         }
       });
 
@@ -140,7 +142,7 @@ export default function TulipAsciiPlayer({
 
   // Continuous animation loop (or static final frame for reduced motion)
   useEffect(() => {
-    if (isLoading || hasError) return;
+    if (status !== "ready") return;
 
     onFit();
 
@@ -190,7 +192,7 @@ export default function TulipAsciiPlayer({
         cancelAnimationFrame(animFrameIdRef.current);
       }
     };
-  }, [isLoading, hasError, prefersReducedMotion]);
+  }, [status, prefersReducedMotion]);
 
   return (
     <div

@@ -16,10 +16,11 @@ import {
   type MotionValue,
 } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
-import type {
-  TabGeometry,
-  TabValue,
-  TabsPhysicsController,
+import {
+  selectPillTargetValue,
+  type TabGeometry,
+  type TabValue,
+  type TabsPhysicsController,
 } from "./liquidGlassStore";
 import {
   APPLE_DECELERATION_RATE,
@@ -178,7 +179,6 @@ interface DragSession {
 }
 
 interface UseDraggableTabsOptions {
-  enabled: boolean;
   controller: TabsPhysicsController;
   containerRef: RefObject<HTMLDivElement | null>;
   capsuleOffsetX?: MotionValue<number>;
@@ -194,7 +194,6 @@ interface UseDraggableTabsOptions {
 }
 
 export function useDraggableTabs({
-  enabled,
   controller,
   containerRef,
   capsuleOffsetX,
@@ -397,7 +396,6 @@ export function useDraggableTabs({
   );
 
   const measureTabs = useCallback(() => {
-    if (!enabled) return;
     const containerEl = containerRef.current;
     if (!containerEl) return;
 
@@ -461,7 +459,6 @@ export function useDraggableTabs({
     animatePillTo,
     containerRef,
     controller,
-    enabled,
     getTabElements,
     layoutVersionMv,
     pillCenterX,
@@ -481,59 +478,18 @@ export function useDraggableTabs({
     [getTabElements],
   );
 
-  const pillTargetValue = useStore(
-    controller.store,
-    useCallback(
-      (state) => {
-        if (state.isDragging && state.dragPreviewValue !== null) {
-          return state.dragPreviewValue;
-        }
-        if (!isTouchDevice && state.hoveredValue !== null) {
-          return state.hoveredValue;
-        }
-        return state.activeValue;
-      },
-      [isTouchDevice],
-    ),
+  const pillTargetValue = useStore(controller.store, (state) =>
+    selectPillTargetValue(state, isTouchDevice),
   );
 
   const isDragging = useStore(controller.store, (state) => state.isDragging);
 
   useLayoutEffect(() => {
-    if (!enabled) {
-      cleanupListenersRef.current?.();
-      cleanupListenersRef.current = null;
-      hasActiveGrabRef.current = false;
-      isDraggingMv.jump(0);
-      stopPillAnimation();
-      stopCapsuleReturn();
-      resolvedCapsuleOffsetX.jump(0);
-      resetSquishImmediate();
-      controller.cancelDrag();
-      isMeasuredRef.current = false;
-      pillOpacity.jump(0);
-      return;
-    }
     measureTabs();
-  }, [
-    enabled,
-    controller,
-    isDraggingMv,
-    measureTabs,
-    pillOpacity,
-    resetSquishImmediate,
-    resolvedCapsuleOffsetX,
-    stopCapsuleReturn,
-    stopPillAnimation,
-  ]);
+  }, [measureTabs]);
 
   useLayoutEffect(() => {
-    if (
-      !enabled ||
-      isDragging ||
-      !isMeasuredRef.current ||
-      hasActiveGrabRef.current
-    ) {
+    if (isDragging || !isMeasuredRef.current || hasActiveGrabRef.current) {
       return;
     }
     const tabs = controller.getTabGeometries();
@@ -546,7 +502,6 @@ export function useDraggableTabs({
     animatePillTo(targetRect.centerX, handoffVelocity, handoffSpring);
     syncPillWidth(targetRect.width, isMotionReduced);
   }, [
-    enabled,
     isDragging,
     pillTargetValue,
     isMotionReduced,
@@ -587,7 +542,6 @@ export function useDraggableTabs({
 
   const handleTabPointerDown = useCallback(
     (val: TabValue, e: ReactPointerEvent<HTMLButtonElement>): boolean => {
-      if (!enabled) return false;
       if (e.button !== 0 || e.isPrimary === false) return false;
 
       const containerEl = containerRef.current;
@@ -821,7 +775,6 @@ export function useDraggableTabs({
       animateSquishToRest,
       containerRef,
       controller,
-      enabled,
       isDraggingMv,
       isMotionReduced,
       onChange,
