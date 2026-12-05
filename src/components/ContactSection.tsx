@@ -97,7 +97,7 @@ function ContactSection() {
                         aria-hidden="true"
                         viewBox="0 0 24 24"
                         fill="currentColor"
-                        className="size-3.5 shrink-0 sm:size-4"
+                        className="size-4 shrink-0"
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <path d={social.path} />
@@ -105,7 +105,8 @@ function ContactSection() {
                       <span>{social.label}</span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 transition-transform duration-300 group-hover/social-btn:translate-x-0.5 group-hover/social-btn:-translate-y-0.5 sm:size-4"
+                        size={16}
+                        className="shrink-0 transition-transform duration-300 group-hover/social-btn:translate-x-0.5 group-hover/social-btn:-translate-y-0.5"
                       />
                     </span>
                   </LiquidGlassButton>
