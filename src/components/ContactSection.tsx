@@ -97,7 +97,7 @@ function ContactSection() {
                         aria-hidden="true"
                         viewBox="0 0 24 24"
                         fill="currentColor"
-                        className="size-4 shrink-0"
+                        className="size-3.5 shrink-0"
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <path d={social.path} />

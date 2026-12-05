@@ -43,6 +43,7 @@ Standard 4-step display scale (keep icons within the same toolbar or control gro
 - **`18%` glass fill instead of `30%`–`40%` Classic Duo:** On `#0a0a0a` obsidian and `#141414` glass surfaces, `18%` reads like frosted glass without overpowering `1.5px` strokes or muddying `filled` (`#9b9cf2`) buttons.
 - **Source SVGs in `src/icons/` + inline React components in `src/components/Icons.tsx` & `src/components/Bpmn/BpmnNodeBadge.tsx`:** Keeps standalone `.svg` files for contact-sheet verification (`sheet.mjs`) while inlining SVG markup directly in React with zero bundler plugin overhead, zero icon-font downloads, and full `currentColor` support.
 - **BPMN 2.0 semantic weights:** `bpmn-end-event-none` uses `stroke-width="2.5"` to preserve the standard BPMN 2.0 bold end-event ring; dense inner markers (`bpmn-subprocess-collapsed`, `bpmn-intermediate-event-catch-message`, `bpmn-user-task`, `bpmn-script-task`) step down to `1.15–1.35` inside the container so gaps stay open at `20px`.
+- **Solid brand marks optical step-down (`14px`):** Full-bleed solid external brand marks (`GitHub`, `X` in `ContactSection.tsx`) render at `14px` (`size-3.5`) beside `text-sm` labels to optically balance open-stroke `16px` directional arrows (`53%–65%` box fill).
 
 ## Neighbors
 
