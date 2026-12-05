@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { m } from "motion/react";
 import { Maximize2 } from "../Icons";
+import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { cn } from "cn";
@@ -209,6 +210,14 @@ function ProcessVariantStage({
   badges = true,
 }: Readonly<ProcessVariantStageProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const activeVariant = topic[activeViewMode];
+
+  const handleOpenLightbox = () => {
+    const item = getProcessItem(topic.id, activeViewMode);
+    if (item) {
+      setLightboxItem(item);
+    }
+  };
 
   return (
     <div className="flex w-full flex-1 flex-col justify-start">
@@ -229,12 +238,22 @@ function ProcessVariantStage({
           ))}
         </div>
 
-        {/* Permanent Expand Badge */}
-        <div className="pointer-events-none absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3">
-          <span className="inline-flex size-7 items-center justify-center rounded-full border border-white/15 bg-surface/80 text-sm font-semibold text-text-primary shadow-xl backdrop-blur-md transition duration-200 group-hover/canvas:scale-105 group-hover/canvas:border-accent/60 group-hover/canvas:text-accent sm:size-auto sm:gap-1.5 sm:rounded-xl sm:px-3.5 sm:py-1.5">
-            <Maximize2 size={14} className="text-accent" />
+        {/* Floating LiquidGlass Expand Control */}
+        <div className="absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3">
+          <LiquidGlassButton
+            onClick={handleOpenLightbox}
+            tabIndex={-1}
+            ariaLabel={`Expand diagram: ${activeVariant.title}`}
+            variant="elevated"
+            roundedClass="rounded-full sm:rounded-lg"
+            magnetic
+            magneticStrength={0.04}
+            className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
+            innerClassName="flex items-center justify-center sm:gap-1.5"
+          >
+            <Maximize2 size={14} className="shrink-0 text-accent" />
             <span className="hidden sm:inline">Expand Diagram</span>
-          </span>
+          </LiquidGlassButton>
         </div>
       </div>
 

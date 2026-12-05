@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
+import { StaticGlass } from "./LiquidGlass/StaticGlass";
 import { cn } from "cn";
 
 interface TooltipProps {
@@ -25,14 +26,21 @@ export default function Tooltip({ content, children }: Readonly<TooltipProps>) {
         <BaseTooltip.Positioner side="top" sideOffset={8} className="z-9999">
           <BaseTooltip.Popup
             className={cn(
-              "pointer-events-none z-9999 max-w-xs rounded-xl border border-white/15 bg-surface/95 px-3.5 py-2 text-center text-sm leading-relaxed font-normal tracking-normal text-text-primary shadow-2xl",
+              "pointer-events-none z-9999 max-w-xs",
               "origin-(--transform-origin) transition-slide duration-150 ease-out",
               "data-starting-style:translate-y-1 data-starting-style:scale-95 data-starting-style:opacity-0",
               "data-ending-style:translate-y-1 data-ending-style:scale-95 data-ending-style:opacity-0",
               "data-instant:transition-none motion-reduce:transition-none",
             )}
           >
-            {content}
+            <StaticGlass
+              variant="elevated"
+              roundedClass="rounded-xl"
+              className="px-3.5 py-2 shadow-drawer"
+              innerClassName="text-center text-sm leading-relaxed font-normal tracking-normal text-text-primary"
+            >
+              {content}
+            </StaticGlass>
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

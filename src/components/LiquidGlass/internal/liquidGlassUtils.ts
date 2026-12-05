@@ -153,6 +153,16 @@ export function resolveGlassVariantPresentation(
         dataVariant: "clear",
         dataTint,
       };
+    case "elevated":
+      return {
+        surfaceClasses: cn(
+          "liquid-glass-elevated text-text-primary",
+          hasTint && "liquid-glass-surface-tinted",
+        ),
+        tintStyle,
+        dataVariant: "elevated",
+        dataTint,
+      };
     default:
       return {
         surfaceClasses: hasTint

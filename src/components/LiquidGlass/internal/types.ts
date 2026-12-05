@@ -10,10 +10,10 @@ import { type MotionStyle } from "motion/react";
 export const DEFAULT_STYLE: CSSProperties = {};
 
 /** Glass card / surface variants for `InteractiveGlass` and `StaticGlass`. */
-type GlassSurfaceVariant = "regular" | "clear";
+type GlassSurfaceVariant = "regular" | "clear" | "elevated";
 
 /** Interactive button variants for `LiquidGlassButton`. */
-type GlassButtonVariant = "glass" | "tinted" | "filled";
+type GlassButtonVariant = "glass" | "tinted" | "filled" | "elevated";
 
 /** Internal union shared by Desktop/Mobile glass renderers. */
 export type InternalGlassVariant = GlassSurfaceVariant | GlassButtonVariant;
@@ -42,7 +42,7 @@ interface StaticGlassProps extends Omit<
   innerClassName?: string;
   style?: CSSProperties;
   roundedClass?: string;
-  /** Glass surface material variant (`regular` frosted, `clear` transparent). */
+  /** Glass surface material variant (`regular` frosted, `clear` transparent, `elevated` floating over content). */
   variant?: GlassSurfaceVariant;
   /** Optional CSS colour that tints the glass surface. */
   tint?: string;
@@ -70,7 +70,7 @@ interface InteractiveGlassProps extends Omit<StaticGlassProps, "as"> {
  * Specialized interactive button and anchor properties.
  */
 type GlassButtonProps = Omit<InteractiveGlassProps, "as" | "variant"> & {
-  /** `glass` is clear; `tinted` is translucent accent glass; `filled` is solid accent fill. */
+  /** `glass` is clear; `tinted` is translucent accent glass; `filled` is solid accent fill; `elevated` floats over bright or busy content. */
   variant?: GlassButtonVariant;
 };
 

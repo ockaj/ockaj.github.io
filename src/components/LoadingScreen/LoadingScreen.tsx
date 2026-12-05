@@ -4,6 +4,7 @@ import {
   useIsMobile,
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
+import { LiquidGlassButton } from "../LiquidGlass/Button";
 import LoadingBpmnDiagram, { type LoadingNodeId } from "./LoadingBpmnDiagram";
 import LoadingMethodologyChecklist from "./LoadingMethodologyChecklist";
 import { BPMN_STEPS } from "./loadingData";
@@ -219,15 +220,22 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
         >
           Ondrej Michal Očkaj
         </m.div>
-        <m.button
-          onClick={handleSkip}
-          className="pointer-events-auto z-20 flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/3 px-4 py-2 text-sm text-muted transition-colors duration-200 hover:border-white/20 hover:bg-white/8 hover:text-text-primary active:scale-95"
+        <m.div
+          className="pointer-events-auto z-20"
           initial={HEADER_INITIAL}
           animate={SECTION_ANIMATE}
           transition={HEADER_TRANSITION}
         >
-          Skip
-        </m.button>
+          <LiquidGlassButton
+            onClick={handleSkip}
+            roundedClass="rounded-full"
+            magnetic
+            magneticStrength={0.04}
+            className="min-h-11 p-optical-compact-2 text-sm text-muted hover:text-text-primary"
+          >
+            Skip
+          </LiquidGlassButton>
+        </m.div>
       </div>
 
       {/* Center: BPMN Diagram Area */}

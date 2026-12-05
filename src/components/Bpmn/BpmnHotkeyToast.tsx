@@ -32,8 +32,9 @@ function BpmnHotkeyToastList() {
       <Toast.Content>
         <InteractiveGlass
           as="div"
+          variant="elevated"
           roundedClass="rounded-xl"
-          className="bg-surface/90 p-3"
+          className="p-3 shadow-drawer"
           innerClassName="flex w-full items-center gap-3"
         >
           <BpmnNodeBadge type="script-task" className="shrink-0" />

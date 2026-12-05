@@ -7,6 +7,7 @@ import {
 } from "react-zoom-pan-pinch";
 import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 
 interface LightboxControlsProps {
   isMobile: boolean;
@@ -54,7 +55,11 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
       className="notranslate absolute top-safe-4 left-1/2 z-60 -translate-x-1/2 md:top-4 md:right-4 md:left-auto md:translate-x-0"
       translate="no"
     >
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-surface/80 p-1.5 shadow-2xl backdrop-blur-md select-none">
+      <StaticGlass
+        roundedClass="rounded-full"
+        className="p-1.5"
+        innerClassName="flex items-center gap-1.5"
+      >
         {/* Scale / Reset */}
         <span
           className="notranslate inline-flex"
@@ -134,7 +139,7 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
             </LiquidGlassButton>
           }
         />
-      </div>
+      </StaticGlass>
     </div>
   );
 }
