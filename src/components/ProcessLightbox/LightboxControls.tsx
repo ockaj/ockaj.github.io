@@ -8,12 +8,66 @@ import {
 import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
+import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import type { ProcessViewMode } from "../../data/processItems";
+
+interface LightboxModeSwitchProps {
+  viewMode: ProcessViewMode;
+  onViewModeChange: (mode: ProcessViewMode) => void;
+}
+
+export function LightboxModeSwitch({
+  viewMode,
+  onViewModeChange,
+}: Readonly<LightboxModeSwitchProps>) {
+  const handleModeChange = (val: string | number) => {
+    onViewModeChange(val as ProcessViewMode);
+  };
+
+  return (
+    <StaticGlass
+      tint="hsl(var(--bg))"
+      roundedClass="rounded-full"
+      className="pointer-events-auto p-1.5"
+    >
+      <Tabs
+        value={viewMode}
+        onChange={handleModeChange}
+        layoutId="lightbox-view-mode-pill"
+        variant="capsule"
+        aria-label="Diagram view mode"
+        className="isolate inline-flex transform-gpu items-center gap-0.5 rounded-full select-none"
+      >
+        <Tab
+          value="source"
+          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+          activeClassName="font-semibold text-text-primary"
+        >
+          <span>Source</span>
+        </Tab>
+        <Tab
+          value="optimized"
+          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+          activeClassName="font-semibold text-text-primary"
+        >
+          <span>Optimized</span>
+        </Tab>
+      </Tabs>
+    </StaticGlass>
+  );
+}
 
 interface LightboxControlsProps {
   isMobile: boolean;
+  viewMode?: ProcessViewMode;
+  onViewModeChange?: (mode: ProcessViewMode) => void;
 }
 
-function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
+function LightboxControls({
+  isMobile,
+  viewMode,
+  onViewModeChange,
+}: Readonly<LightboxControlsProps>) {
   const libraryContext = useTransformContext();
   const scaleTextRef = useRef<HTMLSpanElement>(null);
   const { zoomIn, zoomOut, resetTransform } = useControls();
@@ -50,14 +104,26 @@ function LightboxControls({ isMobile }: Readonly<LightboxControlsProps>) {
     updateText();
   });
 
+  const showDesktopModeSwitch = Boolean(!isMobile && viewMode && onViewModeChange);
+
   return (
     <div
-      className="notranslate absolute top-safe-4 left-1/2 z-60 -translate-x-1/2 md:top-4 md:right-4 md:left-auto md:translate-x-0"
+      className="notranslate pointer-events-none absolute inset-x-4 top-safe-4 z-60 flex items-center justify-center md:top-4 md:justify-between"
       translate="no"
     >
+      {showDesktopModeSwitch && viewMode && onViewModeChange ? (
+        <LightboxModeSwitch
+          viewMode={viewMode}
+          onViewModeChange={onViewModeChange}
+        />
+      ) : (
+        <div className="hidden md:block" />
+      )}
+
       <StaticGlass
+        tint="hsl(var(--bg))"
         roundedClass="rounded-full"
-        className="p-1.5"
+        className="pointer-events-auto p-1.5"
         innerClassName="flex items-center gap-1.5"
       >
         {/* Scale / Reset */}

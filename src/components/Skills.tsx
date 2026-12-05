@@ -1,6 +1,6 @@
 import { m } from "motion/react";
 import { BoxIcon, Zap, Database, Briefcase, Palette, FileText } from "./Icons";
-import { InteractiveGlass } from "./LiquidGlass/Glass";
+import { StaticGlass } from "./LiquidGlass/StaticGlass";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { isBoneyardBuild } from "../utils/boneyard";
@@ -36,7 +36,7 @@ const SKILL_CATEGORIES = [
     summary: "Certified formal notation and enterprise modeling suites.",
     icon: Zap,
     skills: [
-      "ADONIS (Expert)",
+      "ADONIS (Certified)",
       "Camunda Modeler",
       "Enterprise Architect",
       "UML Fundamentals",
@@ -162,12 +162,11 @@ function Skills() {
         </div>
         <div className="flex flex-wrap gap-4">
           {LANGUAGES.map((lang) => (
-            <InteractiveGlass
+            <StaticGlass
               key={lang.language}
               as="div"
               className="px-4 py-2"
               innerClassName="flex items-center gap-3"
-              magnetic={false}
             >
               <span className="text-sm font-semibold text-text-primary">
                 {lang.language}
@@ -175,7 +174,7 @@ function Skills() {
               <span className="text-sm text-muted tabular-nums">
                 {lang.level}
               </span>
-            </InteractiveGlass>
+            </StaticGlass>
           ))}
         </div>
       </m.div>
@@ -216,7 +215,7 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
   const Icon = category.icon;
 
   return (
-    <InteractiveGlass
+    <StaticGlass
       as="div"
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
@@ -237,7 +236,7 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               {category.summary}
             </p>
           </div>
-          <span className="hidden text-xs text-muted/55 tabular-nums md:block">
+          <span className="text-xs text-muted/55 tabular-nums">
             {category.skills.length} competencies
           </span>
         </div>
@@ -248,7 +247,7 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               key={skill}
               skill={skill}
               className={cn(
-                "py-2 first:pt-0 last:pb-0 md:py-2 md:first:pt-2 md:last:pb-2",
+                "py-2 first:pt-0 last:pb-0 md:flex md:items-end md:py-2 md:first:pt-2 md:last:pb-2",
                 idx < category.skills.length - 2 &&
                   "md:border-b md:border-white/8",
               )}
@@ -256,7 +255,7 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           ))}
         </div>
       </div>
-    </InteractiveGlass>
+    </StaticGlass>
   );
 }
 
@@ -264,7 +263,7 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
   const Icon = category.icon;
 
   return (
-    <InteractiveGlass
+    <StaticGlass
       as="div"
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
@@ -285,17 +284,22 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           </p>
         </div>
 
-        <div className="divide-y divide-white/8">
-          {category.skills.map((skill) => (
-            <SkillItem
-              key={skill}
-              skill={skill}
-              className="py-1.5 first:pt-0 last:pb-0"
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="divide-y divide-white/8">
+            {category.skills.map((skill) => (
+              <SkillItem
+                key={skill}
+                skill={skill}
+                className="py-1.5 first:pt-0 last:pb-0"
+              />
+            ))}
+          </div>
+          <span className="block text-xs text-muted/55 tabular-nums">
+            {category.skills.length} competencies
+          </span>
         </div>
       </div>
-    </InteractiveGlass>
+    </StaticGlass>
   );
 }
 

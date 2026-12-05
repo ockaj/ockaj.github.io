@@ -27,9 +27,9 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
                 {study.category}
               </p>
 
-              <span className="mb-1 line-clamp-2 block font-display text-xl text-balance wrap-break-word text-text-primary md:text-2xl">
+              <h3 className="mb-1 line-clamp-2 font-display text-xl text-balance wrap-break-word text-text-primary md:text-2xl">
                 {study.title}
-              </span>
+              </h3>
 
               <p className="text-base leading-relaxed text-pretty text-muted">
                 {study.subtitle}
@@ -43,7 +43,7 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
           </div>
 
           {/* Tools */}
-          <p className="hidden flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-muted/85 md:flex md:pt-2">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-muted/85 md:pt-2">
             {study.tools.map((tool, index) => (
               <span key={tool} className="inline-flex items-center gap-2">
                 {index > 0 ? (
@@ -61,7 +61,7 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
         </div>
 
         {/* Right column: Results, timeline, CTA */}
-        <div className="flex flex-col justify-between gap-4 md:col-span-5 md:gap-6 md:border-l md:border-white/8 md:pl-8">
+        <div className="flex flex-col justify-between gap-4 border-t border-white/8 pt-5 md:col-span-5 md:gap-6 md:border-t-0 md:border-l md:pt-0 md:pl-8">
           <div>
             <p className="mb-3 text-sm font-medium text-muted/80">
               Key results

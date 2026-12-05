@@ -187,19 +187,23 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
 
 interface PdfDocumentPanelProps {
   isActive: boolean;
+  isMobile: boolean;
 }
 
-function PdfDocumentPanel({ isActive }: Readonly<PdfDocumentPanelProps>) {
+function PdfDocumentPanel({
+  isActive,
+  isMobile,
+}: Readonly<PdfDocumentPanelProps>) {
   const [pdfLoading, setPdfLoading] = useState(true);
   const [hasDeferredMount, setHasDeferredMount] = useState(false);
-  const shouldMountPdf = hasDeferredMount || isActive;
+  const shouldMountPdf = !isMobile && (hasDeferredMount || isActive);
 
   const handlePdfLoaded = () => {
     setPdfLoading(false);
   };
 
   useEffect(() => {
-    if (shouldMountPdf) return;
+    if (isMobile || shouldMountPdf) return;
 
     let idleId: number | null = null;
     const timerId = window.setTimeout(() => {
@@ -214,7 +218,7 @@ function PdfDocumentPanel({ isActive }: Readonly<PdfDocumentPanelProps>) {
         cancelIdle(idleId);
       }
     };
-  }, [shouldMountPdf]);
+  }, [isMobile, shouldMountPdf]);
 
   return (
     <div
@@ -265,12 +269,16 @@ function InteractiveCvContent() {
 
 interface PdfModalBodyProps {
   activeTab: "pdf" | "interactive";
+  isMobile: boolean;
 }
 
-function PdfModalBody({ activeTab }: Readonly<PdfModalBodyProps>) {
+function PdfModalBody({ activeTab, isMobile }: Readonly<PdfModalBodyProps>) {
   return (
     <>
-      <PdfDocumentPanel isActive={activeTab === "pdf"} />
+      <PdfDocumentPanel
+        isActive={!isMobile && activeTab === "pdf"}
+        isMobile={isMobile}
+      />
       <div
         role="tabpanel"
         id="tabpanel-interactive"
@@ -293,13 +301,14 @@ function PdfViewerModal() {
   const { isOpen, close } = useModal("cv");
   const activeTab = useCvStore((state) => state.activeTab);
   const setActiveTab = useCvStore((state) => state.setActiveTab);
+  const effectiveTab = isMobile ? "interactive" : activeTab;
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isMobile) {
       prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
     }
-  }, [isOpen]);
+  }, [isOpen, isMobile]);
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -367,17 +376,17 @@ function PdfViewerModal() {
 
                     {/* Tab Selector */}
                     <PdfModalTabs
-                      activeTab={activeTab}
+                      activeTab={effectiveTab}
                       onTabChange={setActiveTab}
                     />
 
                     {/* Desktop Action Buttons */}
-                    <PdfModalDesktopActions activeTab={activeTab} />
+                    <PdfModalDesktopActions activeTab={effectiveTab} />
                   </div>
 
                   {/* Viewer Body Content */}
                   <div className="relative flex-1 overflow-hidden bg-bg/40">
-                    <PdfModalBody activeTab={activeTab} />
+                    <PdfModalBody activeTab={effectiveTab} isMobile={isMobile} />
                   </div>
                 </div>
               </Dialog.Popup>

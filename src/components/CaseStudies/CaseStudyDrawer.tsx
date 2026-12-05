@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { Activity, FileText } from "../Icons";
+import { Activity, ArrowUpRight, FileText } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -97,7 +97,7 @@ function CaseStudyDrawer({
                 <StaticGlass
                   key={`${res.metric}::${res.description}`}
                   roundedClass="rounded-xl"
-                  className="w-full p-3 text-center select-text"
+                  className="w-full p-4 text-center select-text"
                   innerClassName="flex flex-col items-center justify-center"
                 >
                   <p className="font-display text-xl tracking-tight text-accent tabular-nums md:text-2xl">
@@ -137,7 +137,7 @@ function CaseStudyDrawer({
               {study.asIsFlow.length > 0 ? (
                 <StaticGlass
                   roundedClass="rounded-2xl"
-                  tint="color-mix(in srgb, var(--color-red-500) 8%, hsl(var(--surface)))"
+                  tint="color-mix(in oklch, var(--color-red-500) 8%, hsl(var(--surface)))"
                   className="w-full p-4 select-text"
                 >
                   <p className="mb-3 text-sm font-semibold text-red-400">
@@ -149,7 +149,12 @@ function CaseStudyDrawer({
                         key={step}
                         className="flex gap-2 text-sm leading-relaxed text-muted"
                       >
-                        <span className="shrink-0 text-red-400/80">✕</span>
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 text-red-400/80"
+                        >
+                          ✕
+                        </span>
                         <span className="text-pretty">{step}</span>
                       </li>
                     ))}
@@ -161,7 +166,7 @@ function CaseStudyDrawer({
               {study.toBeFlow.length > 0 ? (
                 <StaticGlass
                   roundedClass="rounded-2xl"
-                  tint="color-mix(in srgb, var(--color-emerald-500) 8%, hsl(var(--surface)))"
+                  tint="color-mix(in oklch, var(--color-emerald-500) 8%, hsl(var(--surface)))"
                   className="w-full p-4 select-text"
                 >
                   <p className="mb-3 text-sm font-semibold text-emerald-400">
@@ -173,7 +178,12 @@ function CaseStudyDrawer({
                         key={step}
                         className="flex gap-2 text-sm leading-relaxed text-text-primary/95"
                       >
-                        <span className="shrink-0 text-emerald-400">✓</span>
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 text-emerald-400"
+                        >
+                          ✓
+                        </span>
                         <span className="text-pretty">{step}</span>
                       </li>
                     ))}
@@ -246,10 +256,16 @@ function CaseStudyDrawer({
           className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
         >
           <LiquidGlassButton
+            variant="tinted"
             href={`mailto:${CONTACT_EMAIL}`}
-            className="p-optical-pill-3.5 text-sm"
+            className="p-optical-pill-3.5 pill-icon-end text-sm"
           >
-            Request project details ↗
+            <span>Request project details</span>
+            <ArrowUpRight
+              size={16}
+              aria-hidden="true"
+              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
           </LiquidGlassButton>
         </m.div>
       </m.div>

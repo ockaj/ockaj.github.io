@@ -118,7 +118,7 @@ function App() {
               <AppSectionHeader
                 badgeType="task"
                 title="Process transformation projects"
-                subtitle="Real-world analysis and digital solutions across supply chain, logistics, and HR domains."
+                subtitle="Enterprise process modeling and ADONIS architecture grounded in audited institutional deliverables."
               />
             }
           >

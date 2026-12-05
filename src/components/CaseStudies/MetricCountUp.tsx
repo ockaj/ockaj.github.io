@@ -34,20 +34,22 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
 
   return (
     <span ref={containerRef} className="inline-block">
-      <NumberFlow
-        value={displayValue}
-        prefix={prefix}
-        suffix={suffix}
-        format={{
-          minimumFractionDigits: target % 1 === 0 ? 0 : 1,
-          maximumFractionDigits: 2,
-        }}
-
-        transformTiming={{
-          duration: prefersReducedMotion ? 0 : 800,
-          easing: EASING_EXPO_OUT,
-        }}
-      />
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true">
+        <NumberFlow
+          value={displayValue}
+          prefix={prefix}
+          suffix={suffix}
+          format={{
+            minimumFractionDigits: target % 1 === 0 ? 0 : 1,
+            maximumFractionDigits: 2,
+          }}
+          transformTiming={{
+            duration: prefersReducedMotion ? 0 : 800,
+            easing: EASING_EXPO_OUT,
+          }}
+        />
+      </span>
     </span>
   );
 }

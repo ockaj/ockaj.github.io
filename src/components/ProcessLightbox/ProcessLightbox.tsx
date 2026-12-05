@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import { m, AnimatePresence } from "motion/react";
+import { m, AnimatePresence, type Variants } from "motion/react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { useOverlay } from "../../hooks/useAppNavigation";
 import {
@@ -10,9 +10,12 @@ import {
 import {
   modalVariants,
   getBackdropTransition,
+  REDUCED_MOTION_TRANSITION,
 } from "../../utils/motionVariants";
+import { SPRING } from "../../utils/springConfig";
+import type { ProcessViewMode } from "../../data/processItems";
 import ZoomableImage from "./ZoomableImage";
-import LightboxControls from "./LightboxControls";
+import LightboxControls, { LightboxModeSwitch } from "./LightboxControls";
 
 interface ProcessLightboxProps {
   open?: boolean;
@@ -22,7 +25,9 @@ interface ProcessLightboxProps {
     description: string;
     image: string;
     type: string;
+    mode?: ProcessViewMode;
   } | null;
+  onViewModeChange?: (mode: ProcessViewMode) => void;
   onClose: () => void;
   onExitComplete?: () => void;
 }
@@ -67,23 +72,88 @@ const DIALOG_POPUP_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
 };
 
+const SPRING_STAGE_DELAYED = { ...SPRING.stage, delay: 0.04 };
+
+interface FooterTransitionContext {
+  direction: 1 | -1;
+  reduced: boolean;
+}
+
+const FOOTER_DESCRIPTION_VARIANTS: Variants = {
+  enter: ({ direction, reduced }: FooterTransitionContext) => ({
+    opacity: 0,
+    x: reduced ? 0 : 10 * direction,
+  }),
+  center: ({ reduced }: FooterTransitionContext) => ({
+    opacity: 1,
+    x: 0,
+    transition: reduced ? REDUCED_MOTION_TRANSITION : SPRING_STAGE_DELAYED,
+  }),
+  exit: ({ direction, reduced }: FooterTransitionContext) => ({
+    opacity: 0,
+    x: reduced ? 0 : -10 * direction,
+    transition: reduced ? REDUCED_MOTION_TRANSITION : SPRING.stageExit,
+  }),
+};
+
 interface LightboxFooterProps {
   title: string;
   description: string;
+  isMobile: boolean;
+  prefersReducedMotion: boolean | null;
+  viewMode?: ProcessViewMode;
+  onViewModeChange?: (mode: ProcessViewMode) => void;
 }
 
-function LightboxFooter({ title, description }: Readonly<LightboxFooterProps>) {
+function LightboxFooter({
+  title,
+  description,
+  isMobile,
+  prefersReducedMotion,
+  viewMode,
+  onViewModeChange,
+}: Readonly<LightboxFooterProps>) {
+  const transitionContext: FooterTransitionContext = {
+    direction: viewMode === "optimized" ? 1 : -1,
+    reduced: Boolean(prefersReducedMotion),
+  };
+
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/95 via-black/40 to-transparent p-5 pb-safe-5">
+      {isMobile && viewMode && onViewModeChange ? (
+        <div className="notranslate mb-4 flex justify-center" translate="no">
+          <LightboxModeSwitch
+            viewMode={viewMode}
+            onViewModeChange={onViewModeChange}
+          />
+        </div>
+      ) : null}
       <Dialog.Title
         id="lightbox-title"
         className="mb-1 text-base font-semibold text-balance text-white"
       >
         {title}
       </Dialog.Title>
-      <Dialog.Description className="text-sm text-pretty text-white/80">
-        {description}
-      </Dialog.Description>
+      <div className="relative overflow-hidden">
+        <AnimatePresence
+          mode="popLayout"
+          initial={false}
+          custom={transitionContext}
+        >
+          <m.div
+            key={`${viewMode ?? "default"}-${description}`}
+            custom={transitionContext}
+            variants={FOOTER_DESCRIPTION_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+          >
+            <Dialog.Description className="text-sm text-pretty text-white/80">
+              {description}
+            </Dialog.Description>
+          </m.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
@@ -91,6 +161,7 @@ function LightboxFooter({ title, description }: Readonly<LightboxFooterProps>) {
 function ProcessLightbox({
   open = true,
   item,
+  onViewModeChange,
   onClose,
   onExitComplete,
 }: Readonly<ProcessLightboxProps>) {
@@ -196,7 +267,11 @@ function ProcessLightbox({
                     }}
                   >
                     {/* Floating Island Control Panel inside context to use useControls */}
-                    <LightboxControls isMobile={isMobile} />
+                    <LightboxControls
+                      isMobile={isMobile}
+                      viewMode={item.mode}
+                      onViewModeChange={onViewModeChange}
+                    />
 
                     <TransformComponent
                       wrapperClass="w-full h-full flex justify-center items-center cursor-default group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing"
@@ -204,7 +279,12 @@ function ProcessLightbox({
                       wrapperStyle={TRANSFORM_CONTAINER_STYLE}
                       contentStyle={TRANSFORM_CONTAINER_STYLE}
                     >
-                      <ZoomableImage src={item.image} alt={item.title} />
+                      <ZoomableImage
+                        src={item.image}
+                        alt={item.title}
+                        mode={item.mode}
+                        prefersReducedMotion={prefersReducedMotion}
+                      />
                     </TransformComponent>
                   </TransformWrapper>
                 </div>
@@ -213,6 +293,10 @@ function ProcessLightbox({
                 <LightboxFooter
                   title={item.title}
                   description={item.description}
+                  isMobile={isMobile}
+                  prefersReducedMotion={prefersReducedMotion}
+                  viewMode={item.mode}
+                  onViewModeChange={onViewModeChange}
                 />
               </Dialog.Popup>
             </Dialog.Viewport>

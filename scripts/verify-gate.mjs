@@ -637,6 +637,24 @@ if (/\bcontent-visibility\s*:\s*auto\b/.test(indexCssContent)) {
   );
 }
 
+const NON_OKLCH_COLOR_MIX_REGEX = /color-mix\(\s*in\s+(?!oklch\b)[a-z-]+/i;
+if (NON_OKLCH_COLOR_MIX_REGEX.test(indexCssContent)) {
+  fail(
+    "OKLCH Color-Mix Preference",
+    "src/index.css",
+    "Use color-mix(in oklch, ...) instead of non-OKLCH color spaces (e.g. srgb, hsl).",
+  );
+}
+for (const [file, content] of allSourceCorpus.entries()) {
+  if (NON_OKLCH_COLOR_MIX_REGEX.test(content)) {
+    fail(
+      "OKLCH Color-Mix Preference",
+      file,
+      "Use color-mix(in oklch, ...) instead of non-OKLCH color spaces (e.g. srgb, hsl).",
+    );
+  }
+}
+
 const iconsTsxContent = readText("src/components/Icons.tsx");
 if (
   !/interface\s+IconProps\s+extends\s+Omit<[\s\S]*?"strokeWidth"/.test(

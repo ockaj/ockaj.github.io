@@ -82,6 +82,7 @@ function Faq() {
 
               <div className="shrink-0">
                 <LiquidGlassButton
+                  variant="tinted"
                   type="button"
                   onClick={handleScrollToContact}
                   roundedClass="rounded-full"

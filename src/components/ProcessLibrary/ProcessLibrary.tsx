@@ -4,6 +4,8 @@ import {
   PROCESS_TOPICS,
   PROCESS_ITEMS,
   PROCESS_ITEMS_BY_ID,
+  getProcessItem,
+  type ProcessViewMode,
 } from "../../data/processItems";
 import { useEntityModal } from "../../hooks/useEntityModal";
 import ProcessLightbox from "../ProcessLightbox/ProcessLightbox";
@@ -91,6 +93,14 @@ function ProcessLibrary() {
     );
   }
 
+  const handleLightboxModeChange = (mode: ProcessViewMode) => {
+    if (!displayedLightboxItem) return;
+    const nextItem = getProcessItem(displayedLightboxItem.topicId, mode);
+    if (nextItem && nextItem.id !== displayedLightboxItem.id) {
+      openLightbox(nextItem);
+    }
+  };
+
   return (
     <>
       <div className="px-6 md:px-10 lg:px-16">
@@ -122,7 +132,11 @@ function ProcessLibrary() {
         </m.div>
       </div>
 
-      <ProcessLightbox item={displayedLightboxItem} {...lightboxDrawerProps} />
+      <ProcessLightbox
+        item={displayedLightboxItem}
+        onViewModeChange={handleLightboxModeChange}
+        {...lightboxDrawerProps}
+      />
     </>
   );
 }

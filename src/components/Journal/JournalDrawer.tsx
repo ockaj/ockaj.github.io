@@ -82,6 +82,7 @@ function JournalDrawer({
           className="flex items-center justify-between gap-4 border-t border-white/8 pt-6"
         >
           <LiquidGlassButton
+            variant="tinted"
             href={`mailto:${CONTACT_EMAIL}?subject=Regarding Article: ${encodeURIComponent(article.title)}`}
             className="p-optical-pill-3.5 text-sm pill-icon-end"
           >

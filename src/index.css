@@ -694,11 +694,11 @@ p {
 }
 
 .liquid-glass-surface-tinted {
-  background-color: color-mix(in srgb, var(--glass-tint) 86%, transparent);
+  background-color: color-mix(in oklch, var(--glass-tint) 86%, transparent);
 }
 
 .liquid-glass-clear.liquid-glass-surface-tinted {
-  background-color: color-mix(in srgb, var(--glass-tint) 70%, transparent);
+  background-color: color-mix(in oklch, var(--glass-tint) 70%, transparent);
 }
 
 /* Button variants (glass + tint label, tinted translucent glass, filled solid) */
@@ -709,7 +709,7 @@ p {
 .liquid-glass-btn-tinted {
   --glass-fill: var(--glass-tint, hsl(var(--accent)));
   background-color: color-mix(
-    in srgb,
+    in oklch,
     var(--glass-fill) 26%,
     hsl(var(--surface) / 0.45)
   );
@@ -718,7 +718,7 @@ p {
 
 .liquid-glass-btn-tinted:active:not(:disabled, [aria-disabled="true"]) {
   background-color: color-mix(
-    in srgb,
+    in oklch,
     var(--glass-fill) 20%,
     hsl(var(--surface) / 0.55)
   );
@@ -732,14 +732,14 @@ p {
 }
 
 .liquid-glass-btn-filled:active:not(:disabled, [aria-disabled="true"]) {
-  background-color: color-mix(in srgb, var(--glass-fill) 85%, hsl(0 0% 0%));
+  background-color: color-mix(in oklch, var(--glass-fill) 85%, oklch(0% 0 0));
   transition-duration: 0s;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .liquid-glass-btn-tinted:hover:not(:disabled, [aria-disabled="true"]) {
     background-color: color-mix(
-      in srgb,
+      in oklch,
       var(--glass-fill) 34%,
       hsl(var(--surface) / 0.45)
     );
@@ -747,18 +747,22 @@ p {
 
   .liquid-glass-btn-tinted:hover:active:not(:disabled, [aria-disabled="true"]) {
     background-color: color-mix(
-      in srgb,
+      in oklch,
       var(--glass-fill) 20%,
       hsl(var(--surface) / 0.55)
     );
   }
 
   .liquid-glass-btn-filled:hover:not(:disabled, [aria-disabled="true"]) {
-    background-color: color-mix(in srgb, var(--glass-fill) 88%, hsl(0 0% 100%));
+    background-color: color-mix(
+      in oklch,
+      var(--glass-fill) 88%,
+      oklch(100% 0 0)
+    );
   }
 
   .liquid-glass-btn-filled:hover:active:not(:disabled, [aria-disabled="true"]) {
-    background-color: color-mix(in srgb, var(--glass-fill) 85%, hsl(0 0% 0%));
+    background-color: color-mix(in oklch, var(--glass-fill) 85%, oklch(0% 0 0));
   }
 }
 
@@ -805,7 +809,7 @@ p {
 
   .liquid-glass-btn-tinted {
     background-color: color-mix(
-      in srgb,
+      in oklch,
       var(--glass-fill) 32%,
       hsl(var(--surface))
     );
@@ -843,7 +847,7 @@ p {
   }
 
   .liquid-glass-btn-tinted {
-    background-color: color-mix(in srgb, var(--glass-fill) 32%, hsl(var(--bg)));
+    background-color: color-mix(in oklch, var(--glass-fill) 32%, hsl(var(--bg)));
     outline: 1px solid hsl(var(--text) / 0.5);
   }
 

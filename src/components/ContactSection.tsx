@@ -64,6 +64,7 @@ function ContactSection() {
               {/* Email button wrapper */}
               <div className="flex w-full max-w-sm justify-center sm:w-auto sm:max-w-none">
                 <LiquidGlassButton
+                  variant="tinted"
                   href={`mailto:${CONTACT_EMAIL}`}
                   className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm pill-icon-end sm:w-auto sm:p-optical-pill-4 sm:text-base sm:whitespace-nowrap"
                   ariaLabel={`Send email to ${CONTACT_EMAIL}`}

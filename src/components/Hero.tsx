@@ -49,11 +49,6 @@ const SLOT_TEXT_OPTIONS = {
   easing: "cubic-bezier(0.22, 1, 0.36, 1)",
 };
 
-const REDUCED_MOTION_SLOT_TEXT_OPTIONS = {
-  ...SLOT_TEXT_OPTIONS,
-  duration: 200,
-};
-
 interface RotatingSpecializationProps {
   prefersReducedMotion: boolean | null;
 }
@@ -67,23 +62,23 @@ function RotatingSpecialization({
   const isPageInView = usePageInView();
 
   useEffect(() => {
-    if (!isPageInView) return;
+    if (!isPageInView || prefersReducedMotion) return;
 
     const interval = setInterval(() => {
       setRoleIndex(getNextRoleIndex);
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [isPageInView]);
+  }, [isPageInView, prefersReducedMotion]);
+
+  if (prefersReducedMotion) {
+    return <span>{SPECIALIZATIONS[0]}.</span>;
+  }
 
   return (
     <SlotText
       text={SPECIALIZATIONS[roleIndex] + "."}
-      options={
-        prefersReducedMotion
-          ? REDUCED_MOTION_SLOT_TEXT_OPTIONS
-          : SLOT_TEXT_OPTIONS
-      }
+      options={SLOT_TEXT_OPTIONS}
     />
   );
 }
@@ -266,14 +261,15 @@ function Hero() {
         {/* CTA Buttons */}
         <m.div
           variants={heroItemVariants}
-          className="inline-flex flex-wrap justify-center gap-3 sm:gap-4 md:justify-start"
+          className="flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 md:justify-start"
         >
-          <span className="inline-flex">
+          <span className="inline-flex w-full sm:w-auto">
             <LiquidGlassButton
+              variant="tinted"
               onClick={handleViewCv}
               onPointerEnter={handleCvPreload}
               onFocus={handleCvPreload}
-              className="p-optical-pill-3.5 pill-icon-end sm:p-optical-pill-4"
+              className="w-full p-optical-pill-3.5 pill-icon-end sm:w-auto sm:p-optical-pill-4"
               ariaLabel="View CV"
             >
               View CV
@@ -282,7 +278,7 @@ function Hero() {
           </span>
           <LiquidGlassButton
             href="#work"
-            className="p-optical-pill-3.5 sm:p-optical-pill-4"
+            className="w-full p-optical-pill-3.5 sm:w-auto sm:p-optical-pill-4"
             ariaLabel="View Case Studies"
             onClick={handleViewWork}
           >
