@@ -71,20 +71,6 @@ export function ArrowUp(props: Readonly<IconProps>) {
   );
 }
 
-export function ArrowDown(props: Readonly<IconProps>) {
-  return (
-    <IconBase {...props}>
-      <path
-        d="M10 4.5V15.5M5.5 11L10 15.5L14.5 11"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </IconBase>
-  );
-}
-
 export function ArrowUpRight(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>

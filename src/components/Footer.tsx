@@ -1,12 +1,23 @@
-import { ArrowUp } from "./Icons";
+import { Activity, ArrowUp } from "./Icons";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
+import { useAppStore } from "../store/useAppStore";
+import { loadBpmnOverlay } from "../lazyComponents";
 
 function scrollToTop(): void {
   window.scrollTo({
     top: 0,
     behavior: isReducedMotionPreferred() ? "auto" : "smooth",
   });
+}
+
+function handleBpmnPreload(): void {
+  void loadBpmnOverlay();
+}
+
+function handleOpenBpmn(): void {
+  void loadBpmnOverlay();
+  useAppStore.getState().openModal("bpmn");
 }
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -26,20 +37,38 @@ function Footer() {
           </p>
         </div>
 
-        {/* Scroll to Top Styled as LiquidGlassButton */}
-        <LiquidGlassButton
-          onClick={scrollToTop}
-          className="group/top-btn p-optical-compact-3 text-sm pill-icon-end"
-          ariaLabel="Scroll back to top"
-        >
-          <span className="flex items-center gap-1.5">
-            Back to Top
-            <ArrowUp
-              size={14}
-              className="transition-transform duration-300 group-hover/top-btn:-translate-y-0.5"
-            />
-          </span>
-        </LiquidGlassButton>
+        {/* Footer actions */}
+        <div className="flex items-center gap-2.5">
+          <div className="hidden md:block">
+            <LiquidGlassButton
+              onClick={handleOpenBpmn}
+              onPointerEnter={handleBpmnPreload}
+              onPointerDown={handleBpmnPreload}
+              onFocus={handleBpmnPreload}
+              className="p-optical-compact-3 text-sm pill-icon-end"
+              ariaLabel="Open portfolio BPMN process map"
+            >
+              <span className="flex items-center gap-1.5">
+                Process Map
+                <Activity size={14} />
+              </span>
+            </LiquidGlassButton>
+          </div>
+
+          <LiquidGlassButton
+            onClick={scrollToTop}
+            className="group/top-btn p-optical-compact-3 text-sm pill-icon-end"
+            ariaLabel="Scroll back to top"
+          >
+            <span className="flex items-center gap-1.5">
+              Back to Top
+              <ArrowUp
+                size={14}
+                className="transition-transform duration-300 group-hover/top-btn:-translate-y-0.5"
+              />
+            </span>
+          </LiquidGlassButton>
+        </div>
       </div>
     </footer>
   );

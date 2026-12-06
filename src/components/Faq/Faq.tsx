@@ -1,11 +1,8 @@
 import { m } from "motion/react";
-import { ArrowDown } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
-import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { FaqItem } from "./FaqItem";
 import { FAQ_ITEMS } from "../../data/faqData";
-import { navigateTo } from "../../hooks/useAppNavigation";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import {
   containerStaggerVariants,
@@ -19,18 +16,13 @@ const cardVariants = cardStaggerVariants;
 function Faq() {
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const handleScrollToContact = () => {
-    navigateTo("contact");
-  };
-
   return (
     <div className="px-6 md:px-10 lg:px-16">
-      {/* Accordion Items List & Editorial Transition Card */}
       <m.div
         custom={prefersReducedMotion}
         variants={containerVariants}
         {...getSectionRevealProps()}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-3"
       >
         {FAQ_ITEMS.length === 0 ? (
           <InteractiveGlass
@@ -43,7 +35,7 @@ function Faq() {
             </p>
           </InteractiveGlass>
         ) : (
-          <Accordion.Root multiple className="flex flex-col gap-4">
+          <Accordion.Root multiple className="flex flex-col gap-3">
             {FAQ_ITEMS.map((item) => (
               <m.div
                 key={item.id}
@@ -55,49 +47,6 @@ function Faq() {
             ))}
           </Accordion.Root>
         )}
-
-        {/* Editorial Transition Card */}
-        <m.div variants={cardVariants} custom={prefersReducedMotion}>
-          <InteractiveGlass
-            as="div"
-            roundedClass="rounded-2xl"
-            className="w-full text-left"
-          >
-            <div className="flex flex-col items-start justify-between gap-6 p-7 sm:p-8 md:flex-row md:items-center md:gap-8">
-              <div className="flex flex-col gap-1.5">
-                <h3 className="font-display text-xl font-normal text-balance text-text-primary md:text-2xl">
-                  Have an open analyst role or transformation project?
-                </h3>
-                <p className="max-w-xl text-base leading-relaxed text-pretty text-muted">
-                  I am open to part-time analyst roles during my master's
-                  studies, hybrid projects, and post-graduation full-time
-                  discussions (graduating 2027). Let's discuss how my process
-                  modeling and optimization skills fit your team.
-                </p>
-              </div>
-
-              <div className="shrink-0">
-                <LiquidGlassButton
-                  variant="tinted"
-                  type="button"
-                  onClick={handleScrollToContact}
-                  roundedClass="rounded-full"
-                  className="group/contact-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-pill-3 text-sm font-semibold whitespace-nowrap text-text-primary shadow-sm transition-colors pill-icon-end"
-                  ariaLabel="Get in Touch: scroll to contact section"
-                >
-                  <span className="flex items-center gap-2">
-                    <span>Get in Touch</span>
-                    <ArrowDown
-                      size={16}
-                      aria-hidden="true"
-                      className="transition-transform duration-300 ease-out group-hover/contact-btn:translate-y-0.5"
-                    />
-                  </span>
-                </LiquidGlassButton>
-              </div>
-            </div>
-          </InteractiveGlass>
-        </m.div>
       </m.div>
     </div>
   );

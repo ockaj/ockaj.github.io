@@ -3,15 +3,11 @@ import { BoxIcon, Zap, Database, Briefcase, Palette, FileText } from "./Icons";
 import { StaticGlass } from "./LiquidGlass/StaticGlass";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { isBoneyardBuild } from "../utils/boneyard";
 import { cn } from "cn";
-import { SPRING } from "../utils/springConfig";
 import {
   cardStaggerVariants,
   containerStaggerVariants,
   getSectionRevealProps,
-  SECTION_ANIMATE,
-  SECTION_VIEWPORT,
 } from "../utils/motionVariants";
 
 const SKILL_CATEGORIES = [
@@ -105,8 +101,8 @@ const SKILL_CATEGORIES = [
 
 const LANGUAGES = [
   { language: "Slovak", level: "Native" },
-  { language: "English", level: "Fluent (B2)" },
-  { language: "Russian", level: "Intermediate (B1)" },
+  { language: "English", level: "B2" },
+  { language: "Russian", level: "B1" },
 ];
 
 const containerVariants = containerStaggerVariants();
@@ -115,7 +111,6 @@ const cardVariants = cardStaggerVariants;
 
 function Skills() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const isBuildMode = isBoneyardBuild();
 
   return (
     <div className="px-6 md:px-10 lg:px-16">
@@ -140,41 +135,47 @@ function Skills() {
             )}
           </m.div>
         ))}
-      </m.div>
 
-      {/* Languages (inline tags) */}
-      <m.div
-        initial={
-          isBuildMode
-            ? SECTION_ANIMATE
-            : { opacity: 0, y: prefersReducedMotion ? 0 : 30 }
-        }
-        whileInView={isBuildMode ? undefined : SECTION_ANIMATE}
-        transition={prefersReducedMotion ? { duration: 0.15 } : SPRING.hero}
-        viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
-        className="relative z-30 pt-10 md:pt-14"
-      >
-        <div className="mb-6 flex items-center gap-3">
-          <BpmnNodeBadge type="gateway-parallel" className="translate-y-px" />
-          <h3 className="text-lg font-semibold text-text-primary">Languages</h3>
-        </div>
-        <div className="flex flex-wrap gap-4">
-          {LANGUAGES.map((lang) => (
-            <StaticGlass
-              key={lang.language}
-              as="div"
-              className="px-4 py-2"
-              innerClassName="flex items-center gap-3"
-            >
-              <span className="text-sm font-semibold text-text-primary">
-                {lang.language}
-              </span>
-              <span className="text-sm text-muted tabular-nums">
-                {lang.level}
-              </span>
-            </StaticGlass>
-          ))}
-        </div>
+        {/* Languages closing bento strip */}
+        <m.div
+          variants={cardVariants}
+          custom={prefersReducedMotion}
+          className="md:col-span-3"
+        >
+          <StaticGlass
+            as="div"
+            roundedClass="rounded-2xl"
+            className="w-full px-6 py-5 text-left md:px-8 md:py-6"
+          >
+            <div className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8">
+              <div className="flex items-center gap-3 md:col-span-4 md:border-r md:border-white/8 md:pr-6">
+                <BpmnNodeBadge
+                  type="gateway-parallel"
+                  className="translate-y-px"
+                />
+                <h3 className="text-lg font-semibold text-text-primary">
+                  Languages
+                </h3>
+              </div>
+
+              <div className="grid grid-cols-1 divide-y divide-white/8 md:col-span-8 md:grid-cols-3 md:divide-x md:divide-y-0">
+                {LANGUAGES.map((lang) => (
+                  <div
+                    key={lang.language}
+                    className="flex items-baseline justify-between gap-2 py-2.5 first:pt-0 last:pb-0 md:flex-col md:justify-center md:gap-0.5 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+                  >
+                    <span className="text-sm font-semibold text-text-primary">
+                      {lang.language}
+                    </span>
+                    <span className="text-sm text-muted/85 tabular-nums">
+                      {lang.level}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </StaticGlass>
+        </m.div>
       </m.div>
     </div>
   );
@@ -234,9 +235,6 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               {category.summary}
             </p>
           </div>
-          <span className="text-xs text-muted/55 tabular-nums">
-            {category.skills.length} competencies
-          </span>
         </div>
 
         <div className="divide-y divide-white/8 md:col-span-7 md:grid md:grid-cols-2 md:content-center md:gap-x-6 md:divide-y-0">
@@ -282,19 +280,14 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           </p>
         </div>
 
-        <div className="space-y-4">
-          <div className="divide-y divide-white/8">
-            {category.skills.map((skill) => (
-              <SkillItem
-                key={skill}
-                skill={skill}
-                className="py-1.5 first:pt-0 last:pb-0"
-              />
-            ))}
-          </div>
-          <span className="block text-xs text-muted/55 tabular-nums">
-            {category.skills.length} competencies
-          </span>
+        <div className="divide-y divide-white/8">
+          {category.skills.map((skill) => (
+            <SkillItem
+              key={skill}
+              skill={skill}
+              className="py-1.5 first:pt-0 last:pb-0"
+            />
+          ))}
         </div>
       </div>
     </StaticGlass>

@@ -106,14 +106,8 @@ function DesktopBpmnOverlay() {
 
     window.addEventListener("keydown", handleKeyDown);
 
-    const tipMountTimer = setTimeout(() => {
-      void loadBpmnOverlay();
-      setHasMounted(true);
-    }, 10000);
-
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      clearTimeout(tipMountTimer);
     };
   }, [isMobile, hasMounted]);
 
@@ -196,8 +190,8 @@ function App() {
             header={
               <AppSectionHeader
                 badgeType="task"
-                title="Process transformation projects"
-                subtitle="Enterprise process modeling and ADONIS architecture grounded in audited institutional deliverables."
+                title="Case studies"
+                subtitle="Mapping, auditing, and correcting institutional workflows into valid BPMN 2.0 models in ADONIS."
               />
             }
           >
@@ -212,7 +206,7 @@ function App() {
               <AppSectionHeader
                 badgeType="gateway-or"
                 title="Skills & competencies"
-                subtitle="Comprehensive toolkit for process analysis, business transformation, and digital solutions."
+                subtitle="Modeling notations, enterprise tools, and analytical methods used across my projects."
               />
             }
           >
@@ -227,7 +221,7 @@ function App() {
               <AppSectionHeader
                 badgeType="subprocess-collapsed"
                 title="BPMN & Process models"
-                subtitle="Real-world enterprise process diagrams, workflows, and transformation models."
+                subtitle="Interactive AS-IS and TO-BE BPMN 2.0 diagrams comparing baseline and target workflows."
               />
             }
           >
@@ -242,8 +236,8 @@ function App() {
               <div>
                 <AppSectionHeader
                   badgeType="intermediate-event-catch-message"
-                  title="Recent thought pieces"
-                  subtitle="Analyzing process optimization, systems integrations, and enterprise digital transformation frameworks."
+                  title="Articles"
+                  subtitle="Technical notes on BPMN 2.0 modeling in ADONIS and process notation standards."
                 />
               </div>
             }

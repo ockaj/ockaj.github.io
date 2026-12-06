@@ -16,7 +16,7 @@ export const SECTION_ID_SET: ReadonlySet<string> = new Set<string>(SECTION_IDS);
 export const PRIMARY_NAV_LINKS = [
   { id: "work", label: "Case Studies" },
   { id: "skills", label: "Skills" },
-  { id: "processes", label: "Process Library" },
-  { id: "journal", label: "Journal" },
+  { id: "processes", label: "Models" },
+  { id: "journal", label: "Articles" },
   { id: "faq", label: "FAQ" },
 ] as const;

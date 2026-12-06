@@ -43,14 +43,15 @@ function ContactSection() {
         >
           <p className="mb-5 flex items-center justify-center gap-2 text-base font-medium text-pretty text-muted/95">
             <BpmnNodeBadge type="end-event-none" />
-            Get in touch
+            End of the flow
           </p>
           <h2 className="leading-1.1 mb-6 pb-2 font-display text-headline-hero tracking-tight text-balance text-text-primary italic">
-            Let's work together
+            Let&apos;s talk
           </h2>
           <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-pretty text-muted md:text-lg">
-            Let's collaborate on process optimization, digital transformation,
-            and business analysis.
+            Available for part-time junior analyst roles and process modeling
+            projects during my Master&apos;s studies, and full-time roles after
+            2027.
           </p>
         </m.div>
         <m.div

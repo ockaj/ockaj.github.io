@@ -1,4 +1,4 @@
-import { ChevronDown, ArrowUpRight } from "../Icons";
+import { ChevronRight, ArrowUpRight } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -29,31 +29,20 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
     <Accordion.Item value={item.id} className="w-full">
       <InteractiveGlass
         as="div"
-        roundedClass="rounded-2xl"
+        roundedClass="rounded-xl"
         className="w-full text-left"
       >
-        <div className="p-6 md:p-7">
-          <Accordion.Header className="m-0 flex w-full items-center justify-between gap-4 p-0 font-normal">
-            <Accordion.Trigger className="flex-1 cursor-pointer text-left font-display text-lg font-normal text-balance wrap-anywhere text-text-primary transition-colors duration-200 select-none focus-visible:outline-none md:text-xl">
-              {item.question}
+        <div className="px-5 py-4 md:px-6 md:py-5">
+          <Accordion.Header className="m-0 flex w-full p-0 font-normal">
+            <Accordion.Trigger className="group/trigger flex min-h-11 w-full cursor-pointer items-center gap-3 text-left font-display text-lg font-normal text-balance wrap-anywhere text-text-primary transition-colors duration-200 select-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none md:text-xl">
+              <span
+                data-no-skeleton=""
+                className="flex shrink-0 items-center justify-center text-muted/65 transition-transform duration-300 ease-out group-data-panel-open/trigger:rotate-90 group-data-panel-open/trigger:text-accent motion-reduce:transition-none"
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </span>
+              <span className="flex-1">{item.question}</span>
             </Accordion.Trigger>
-
-            <Accordion.Trigger
-              render={
-                <LiquidGlassButton
-                  ariaLabel={`Toggle ${item.question}`}
-                  roundedClass="rounded-full"
-                  className="group flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center p-0 text-text-primary shadow-sm transition-colors"
-                >
-                  <span
-                    data-no-skeleton=""
-                    className="flex items-center justify-center text-text-primary transition-transform duration-300 ease-out group-data-panel-open:rotate-180 motion-reduce:transition-none"
-                  >
-                    <ChevronDown size={16} aria-hidden="true" />
-                  </span>
-                </LiquidGlassButton>
-              }
-            />
           </Accordion.Header>
 
           <Accordion.Panel
@@ -65,13 +54,13 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
               "data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none",
             )}
           >
-            <div className="mt-4 border-t border-white/8 pt-4 select-text">
+            <div className="pt-3 pl-7 select-text">
               <p className="text-base leading-relaxed text-pretty wrap-anywhere whitespace-pre-line text-muted select-text">
                 {item.answer}
               </p>
 
               {item.actionLink ? (
-                <div className="mt-5 flex items-center p-1.5">
+                <div className="mt-4 flex items-center py-1">
                   <LiquidGlassButton
                     type="button"
                     onClick={() => handleAction(item.actionLink?.action)}

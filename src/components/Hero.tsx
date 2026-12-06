@@ -1,15 +1,6 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { FileText } from "./Icons";
-import {
-  m,
-  useInView,
-  usePageInView,
-  useScroll,
-  useTransform,
-  useMotionValueEvent,
-} from "motion/react";
-import "slot-text/style.css";
-import { SlotText } from "slot-text/react";
+import { m, useScroll, useTransform, useMotionValueEvent } from "motion/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
@@ -35,64 +26,6 @@ const HERO_NAME_INITIAL_REDUCED = { opacity: 1, y: 0, scale: 1 };
 const CV_BUTTON_ICON = <FileText size={16} />;
 
 const EYEBROW_BADGE = <BpmnNodeBadge type="start-event-none" />;
-
-const SPECIALIZATIONS = [
-  "Process Analyst",
-  "Digital Transformer",
-  "Solution Designer",
-  "Enterprise Consultant",
-];
-
-const SLOT_TEXT_OPTIONS = {
-  direction: "down" as const,
-  skipUnchanged: false,
-  duration: 350,
-  stagger: 50,
-  bounce: 0.2,
-  easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-};
-
-interface RotatingSpecializationProps {
-  prefersReducedMotion: boolean | null;
-  isHeroInView: boolean;
-}
-
-const getNextRoleIndex = (i: number) => (i + 1) % SPECIALIZATIONS.length;
-
-function RotatingSpecialization({
-  prefersReducedMotion,
-  isHeroInView,
-}: Readonly<RotatingSpecializationProps>) {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const isPageInView = usePageInView();
-
-  useEffect(() => {
-    if (!isPageInView || !isHeroInView || prefersReducedMotion) return;
-
-    const interval = setInterval(() => {
-      setRoleIndex(getNextRoleIndex);
-    }, 2500);
-
-    return () => clearInterval(interval);
-  }, [isPageInView, isHeroInView, prefersReducedMotion]);
-
-  if (prefersReducedMotion) {
-    return (
-      <span className="block whitespace-nowrap sm:inline">
-        {SPECIALIZATIONS[0]}.
-      </span>
-    );
-  }
-
-  return (
-    <span className="block whitespace-nowrap sm:inline">
-      <SlotText
-        text={SPECIALIZATIONS[roleIndex] + "."}
-        options={SLOT_TEXT_OPTIONS}
-      />
-    </span>
-  );
-}
 
 function HeroScrollIndicatorDesktop({
   prefersReducedMotion,
@@ -178,8 +111,6 @@ function Hero() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const isMobile = useIsMobile();
   const isLoading = useAppStore((state) => state.isLoading);
-  const sectionRef = useRef<HTMLElement>(null);
-  const isHeroInView = useInView(sectionRef, { amount: "some" });
   const heroNameInitial = prefersReducedMotion
     ? HERO_NAME_INITIAL_REDUCED
     : HERO_NAME_INITIAL_MOTION;
@@ -201,10 +132,7 @@ function Hero() {
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0"
-    >
+    <section className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0">
       <m.div
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
@@ -233,25 +161,12 @@ function Hero() {
 
         {/* Role line */}
         <m.p
-          data-nosnippet
           variants={heroItemVariants}
           className="mb-4 max-w-full text-base leading-relaxed text-balance text-muted md:text-lg"
         >
-          <span className="sr-only">
-            Based in Slovakia, working as a Business Analyst &amp; Process
-            Analyst.
-          </span>
-          <span aria-hidden="true">
-            <span className="block sm:inline">
-              Based in Slovakia, working as a{" "}
-            </span>
-            <span className="font-semibold text-text-primary">
-              Business Analyst &amp;{" "}
-              <RotatingSpecialization
-                prefersReducedMotion={prefersReducedMotion}
-                isHeroInView={isHeroInView}
-              />
-            </span>
+          Based in Slovakia, focusing on{" "}
+          <span className="font-semibold text-text-primary">
+            Business &amp; Process Analysis.
           </span>
         </m.p>
 
@@ -260,8 +175,8 @@ function Hero() {
           variants={heroItemVariants}
           className="mb-10 max-w-md text-base leading-relaxed text-balance text-muted md:mb-12 md:max-w-xl md:text-lg"
         >
-          Specializing in process analysis, BPMN modeling, and digital
-          transformation solutions for enterprises.
+          AS-IS/TO-BE process mapping, BPMN 2.0 modeling in ADONIS, and
+          enterprise software evaluation.
         </m.p>
 
         {/* CTA Buttons */}

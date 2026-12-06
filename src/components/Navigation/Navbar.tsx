@@ -121,7 +121,7 @@ export default function Navbar() {
         <m.div
           ref={capsuleRef}
           className={cn(
-            "navbar-capsule pointer-events-auto relative isolate z-50 flex w-full max-w-85vw items-center justify-between gap-1 overflow-hidden rounded-full bg-surface/40 p-1.75 backdrop-blur-md backdrop-saturate-150 md:w-auto md:max-w-95vw md:justify-start md:gap-1.5 md:overflow-visible",
+            "navbar-capsule pointer-events-auto relative isolate z-50 flex w-full max-w-85vw items-center justify-between gap-1 overflow-hidden rounded-full bg-surface/40 p-1.75 backdrop-blur-md backdrop-saturate-150 md:w-auto md:max-w-95vw md:justify-start md:gap-1.5 md:overflow-visible md:p-1.5",
             scrolled && "bg-surface/60",
           )}
         >
@@ -137,7 +137,7 @@ export default function Navbar() {
               value="home"
               tabIndex={0}
               highlightClassName="hidden md:block"
-              className="relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:py-2.25 md:pr-3.75 md:pl-2.25"
+              className="relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:py-2.5 md:pr-4 md:pl-2.5"
               activeClassName="text-text-primary"
               aria-label="Ondrej Michal Očkaj, Home"
             >
@@ -169,7 +169,7 @@ export default function Navbar() {
                   key={link.id}
                   value={link.id}
                   tabIndex={0}
-                  className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-2.75"
+                  className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
                   activeClassName="text-text-primary"
                 >
                   <span>{link.label}</span>
@@ -180,7 +180,7 @@ export default function Navbar() {
               <DraggableTab
                 value="contact"
                 tabIndex={0}
-                className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-2.75"
+                className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
                 activeClassName="text-text-primary"
               >
                 <span>Contact</span>

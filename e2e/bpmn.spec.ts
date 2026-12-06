@@ -1,7 +1,7 @@
 import { test, expect, seedLoadedSession } from "./fixtures";
 
-test.describe("BPMN Hotkey, Diagram & Mobile Guard", () => {
-  test("opens blueprint dialog via B-P-M-N hotkey and navigates via SVG task node", async ({
+test.describe("BPMN Hotkey, Footer Trigger, Diagram & Mobile Guard", () => {
+  test("opens process map dialog via B-P-M-N hotkey and navigates via SVG task node", async ({
     page,
   }) => {
     await seedLoadedSession(page);
@@ -15,7 +15,7 @@ test.describe("BPMN Hotkey, Diagram & Mobile Guard", () => {
     await page.keyboard.press("n");
 
     const dialog = page.getByRole("dialog", {
-      name: "Portfolio System Operation Blueprint",
+      name: "Portfolio Process Map",
     });
     await expect(dialog).toBeVisible();
 
@@ -24,6 +24,26 @@ test.describe("BPMN Hotkey, Diagram & Mobile Guard", () => {
     await taskNode.click();
 
     await expect(page).not.toHaveURL(/#bpmn/);
+  });
+
+  test("opens process map dialog via desktop footer Process Map button", async ({
+    page,
+  }) => {
+    await seedLoadedSession(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("#main-content")).toBeVisible();
+
+    const footerBtn = page.getByRole("button", {
+      name: "Open portfolio BPMN process map",
+    });
+    await footerBtn.scrollIntoViewIfNeeded();
+    await expect(footerBtn).toBeVisible();
+    await footerBtn.click();
+
+    const dialog = page.getByRole("dialog", {
+      name: "Portfolio Process Map",
+    });
+    await expect(dialog).toBeVisible();
   });
 
   test.describe("Mobile viewport guard", () => {
@@ -35,58 +55,6 @@ test.describe("BPMN Hotkey, Diagram & Mobile Guard", () => {
       await seedLoadedSession(page);
       await page.goto("/#bpmn", { waitUntil: "domcontentloaded" });
       await expect(page).toHaveURL(/#home$|\/$/);
-    });
-  });
-
-  test.describe("Base UI Hotkey Toast lifecycle", () => {
-    test.beforeEach(async ({ page }) => {
-      await seedLoadedSession(page);
-      await page.addInitScript(() => {
-        try {
-          sessionStorage.removeItem("bpmn_tip_dismissed");
-        } catch {
-          // Ignored: storage might be restricted
-        }
-      });
-      await page.clock.install();
-    });
-
-    test("appears after 12s, pauses on hover, and auto-dismisses after leave", async ({
-      page,
-    }) => {
-      await page.goto("/", { waitUntil: "networkidle" });
-      await page.clock.fastForward(500);
-      await page.clock.fastForward(12_100);
-
-      const toastHeading = page.getByRole("heading", {
-        name: "Process Analyst Easter Egg",
-      });
-      await expect(toastHeading).toBeVisible();
-
-      await toastHeading.hover();
-      await page.clock.fastForward(10_500);
-      await expect(toastHeading).toBeVisible();
-
-      await page.mouse.move(10, 10);
-      await page.clock.fastForward(10_500);
-      await page.clock.runFor(400);
-      await expect(toastHeading).toBeHidden();
-    });
-
-    test("closes immediately via Dismiss tip button", async ({ page }) => {
-      await page.goto("/", { waitUntil: "networkidle" });
-      await page.clock.fastForward(500);
-      await page.clock.fastForward(12_100);
-
-      const toastHeading = page.getByRole("heading", {
-        name: "Process Analyst Easter Egg",
-      });
-      await expect(toastHeading).toBeVisible();
-
-      await toastHeading.hover();
-      await page.getByRole("button", { name: "Dismiss tip", exact: true }).click();
-      await page.clock.runFor(400);
-      await expect(toastHeading).toBeHidden();
     });
   });
 });
