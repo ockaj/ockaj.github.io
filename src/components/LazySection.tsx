@@ -36,7 +36,7 @@ const DEFAULT_SNAPSHOT_CONFIG: SnapshotConfig = {
   excludeSelectors: ["[data-no-skeleton]"],
 };
 
-const INITIAL_STYLE_MOTION = { opacity: 0, y: 30 };
+const INITIAL_STYLE_MOTION = { opacity: 0, y: 20 };
 const INITIAL_STYLE_REDUCED = { opacity: 0, y: 0 };
 const REDUCED_SECTION_TRANSITION = { duration: 0.15 };
 

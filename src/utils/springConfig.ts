@@ -76,6 +76,13 @@ export const SPRING = {
     bounce: 0,
     restDelta: 0.001,
   },
+  /** Section header & landmark reveal (critically damped Apple spring) */
+  section: {
+    type: "spring" as const,
+    duration: 0.45,
+    bounce: 0,
+    restDelta: 0.001,
+  },
   /** Navbar hamburger morphing */
   snappyMenu: {
     type: "spring" as const,

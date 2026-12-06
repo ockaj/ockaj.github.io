@@ -36,7 +36,7 @@ export function createDirectionalFadeVariants(
   };
 }
 
-export const containerStaggerVariants = (staggerDelay = 0.08) => ({
+export const containerStaggerVariants = (staggerDelay = 0.045) => ({
   hidden: {},
   visible: {
     transition: {
@@ -48,7 +48,7 @@ export const containerStaggerVariants = (staggerDelay = 0.08) => ({
 export const cardStaggerVariants = {
   hidden: (prefersReducedMotion: boolean | null) => ({
     opacity: 0,
-    y: prefersReducedMotion ? 0 : 24,
+    y: prefersReducedMotion ? 0 : 16,
   }),
   visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
@@ -88,10 +88,7 @@ export const modalVariants: Variants = {
 
 export const SECTION_ANIMATE = { opacity: 1, y: 0 };
 export const SECTION_VIEWPORT = { once: true, margin: "0px 0px -40px 0px" };
-export const SECTION_TRANSITION = {
-  duration: 0.45,
-  ease: EASE.out,
-};
+export const SECTION_TRANSITION = SPRING.section;
 
 export function getSectionRevealProps() {
   if (isBoneyardBuild()) {
