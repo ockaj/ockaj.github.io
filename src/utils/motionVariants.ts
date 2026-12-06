@@ -179,7 +179,7 @@ export const heroContainerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.06,
       delayChildren: 0,
     },
   },
@@ -193,7 +193,10 @@ export const heroNameVariants: Variants = {
   visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
     y: 0,
-    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.stage,
+    scale: 1,
+    transition: prefersReducedMotion
+      ? REDUCED_MOTION_TRANSITION
+      : SPRING.heroHeadline,
   }),
 };
 
@@ -205,7 +208,9 @@ export const heroItemVariants: Variants = {
   visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
     y: 0,
-    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.hero,
+    transition: prefersReducedMotion
+      ? REDUCED_MOTION_TRANSITION
+      : SPRING.heroHeadline,
   }),
 };
 

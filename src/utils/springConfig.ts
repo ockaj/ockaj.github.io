@@ -69,6 +69,13 @@ export const SPRING = {
     stiffness: 300,
     damping: 20,
   },
+  /** Hero display headline critically damped entrance (Apple WWDC bounce: 0, 550ms settle) */
+  heroHeadline: {
+    type: "spring" as const,
+    duration: 0.55,
+    bounce: 0,
+    restDelta: 0.001,
+  },
   /** Navbar hamburger morphing */
   snappyMenu: {
     type: "spring" as const,

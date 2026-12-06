@@ -29,8 +29,8 @@ import {
   heroScrollArrowVariants,
 } from "../utils/motionVariants";
 
-const HERO_NAME_INITIAL_MOTION = { opacity: 1, y: 12 };
-const HERO_NAME_INITIAL_REDUCED = { opacity: 1, y: 0 };
+const HERO_NAME_INITIAL_MOTION = { opacity: 1, y: 24, scale: 0.98 };
+const HERO_NAME_INITIAL_REDUCED = { opacity: 1, y: 0, scale: 1 };
 
 const CV_BUTTON_ICON = <FileText size={16} />;
 
@@ -177,8 +177,12 @@ function HeroScrollIndicatorDesktop({
 function Hero() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const isLoading = useAppStore((state) => state.isLoading);
   const sectionRef = useRef<HTMLElement>(null);
   const isHeroInView = useInView(sectionRef, { amount: "some" });
+  const heroNameInitial = prefersReducedMotion
+    ? HERO_NAME_INITIAL_REDUCED
+    : HERO_NAME_INITIAL_MOTION;
 
   const handleCvPreload = () => {
     useAppStore.getState().mountCv();
@@ -205,7 +209,7 @@ function Hero() {
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
         initial="hidden"
-        animate="visible"
+        animate={isLoading ? "hidden" : "visible"}
         className="relative z-10 mx-auto flex w-full max-w-350 flex-col items-center px-6 text-center md:items-start md:px-16 md:text-left lg:px-24"
       >
         {/* Eyebrow */}
@@ -220,12 +224,8 @@ function Hero() {
         {/* Name */}
         <m.h1
           variants={heroNameVariants}
-          initial={
-            prefersReducedMotion
-              ? HERO_NAME_INITIAL_REDUCED
-              : HERO_NAME_INITIAL_MOTION
-          }
-          animate="visible"
+          initial={heroNameInitial}
+          animate={isLoading ? heroNameInitial : "visible"}
           className="leading-1.1 mb-5 pb-1 font-display text-headline-hero tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
         >
           Ondrej Michal Očkaj
