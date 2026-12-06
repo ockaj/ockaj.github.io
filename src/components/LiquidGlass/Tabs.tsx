@@ -2,7 +2,7 @@ import { type ReactNode } from "react";
 import { TabButton, type TabButtonBaseProps } from "./internal/TabButton";
 import { TabsProvider, type TabsShellProps } from "./internal/TabsShell";
 import { useTabsShellController } from "./internal/useTabsShell";
-import type { TabValue } from "./internal/liquidGlassStore";
+import type { TabValue } from "./internal/tabScaleMath";
 import { DEFAULT_STYLE } from "./internal/types";
 
 type TabsProps<T extends string | number = string | number> = TabsShellProps<T>;

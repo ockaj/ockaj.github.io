@@ -11,7 +11,7 @@ import {
 import {
   computeAnisotropicStretch,
   createGlassGestureEngine,
-} from "../internal/useLiquidGlassPhysics";
+} from "../internal/glassGestureEngine";
 import { glassFeel, INNER_GLASS_STYLE } from "../internal/config";
 import { SPRING } from "../../../utils/springConfig";
 

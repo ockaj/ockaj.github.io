@@ -104,6 +104,13 @@ function EasterEggOverlay() {
   );
 }
 
+function AuroraLayer() {
+  const paused = useAppStore(
+    (state) => state.isLoading || state.activeModal === "bpmn-process",
+  );
+  return <Aurora paused={paused} />;
+}
+
 function App() {
   const isLoading = useAppStore((state) => state.isLoading);
 
@@ -118,7 +125,7 @@ function App() {
         ) : null}
       </AnimatePresence>
 
-      <Aurora paused={isLoading} />
+      <AuroraLayer />
 
       <BaseTooltip.Provider delay={0} timeout={300}>
         <main

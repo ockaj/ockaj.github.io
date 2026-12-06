@@ -7,9 +7,9 @@ import {
   useIsMobile,
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
+import DialogBackdrop from "../DialogBackdrop";
 import {
   modalVariants,
-  getBackdropTransition,
   createDirectionalFadeVariants,
   type DirectionalFadeContext,
 } from "../../utils/motionVariants";
@@ -168,23 +168,7 @@ function ProcessLightbox({
         {open ? (
           <Dialog.Portal keepMounted>
             {/* Backdrop */}
-            <Dialog.Backdrop
-              onClick={onClose}
-              render={
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{
-                    opacity: 1,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  exit={{
-                    opacity: 0,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  className="fixed inset-0 z-90 overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm"
-                />
-              }
-            />
+            <DialogBackdrop onClick={onClose} />
 
             {/* Modal Viewport Container */}
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex touch-none items-center justify-center p-0 md:p-6">

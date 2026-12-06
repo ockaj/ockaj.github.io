@@ -9,11 +9,10 @@ import { SPRING } from "../utils/springConfig";
 import {
   cardStaggerVariants,
   containerStaggerVariants,
+  getSectionRevealProps,
   SECTION_ANIMATE,
   SECTION_VIEWPORT,
 } from "../utils/motionVariants";
-
-const isBuildMode = isBoneyardBuild();
 
 const SKILL_CATEGORIES = [
   {
@@ -116,6 +115,7 @@ const cardVariants = cardStaggerVariants;
 
 function Skills() {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isBuildMode = isBoneyardBuild();
 
   return (
     <div className="px-6 md:px-10 lg:px-16">
@@ -124,9 +124,7 @@ function Skills() {
         custom={prefersReducedMotion}
         className="grid grid-cols-1 gap-5 md:grid-cols-3"
         variants={containerVariants}
-        initial={isBuildMode ? "visible" : "hidden"}
-        whileInView={isBuildMode ? undefined : "visible"}
-        viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
+        {...getSectionRevealProps()}
       >
         {SKILL_CATEGORIES.map((category) => (
           <m.div

@@ -1,5 +1,6 @@
 import type { Transition, Variants } from "motion/react";
 import { EASE, SPRING } from "./springConfig";
+import { isBoneyardBuild } from "./boneyard";
 
 /** Standardized Motion Stagger & Viewport animation variants across section components */
 
@@ -91,6 +92,17 @@ export const SECTION_TRANSITION = {
   duration: 0.45,
   ease: EASE.out,
 };
+
+export function getSectionRevealProps() {
+  if (isBoneyardBuild()) {
+    return { initial: "visible" as const };
+  }
+  return {
+    initial: "hidden" as const,
+    whileInView: "visible" as const,
+    viewport: SECTION_VIEWPORT,
+  };
+}
 
 export const getBackdropTransition = (prefersReducedMotion: boolean | null) =>
   prefersReducedMotion

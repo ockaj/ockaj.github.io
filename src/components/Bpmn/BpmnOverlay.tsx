@@ -3,16 +3,14 @@ import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { Toast } from "@base-ui/react/toast";
 import { X } from "../Icons";
+import DialogBackdrop from "../DialogBackdrop";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnHotkeyToast from "./BpmnHotkeyToast";
 import BpmnDiagram from "./BpmnDiagram";
 import { getSessionStorageItem, setSessionStorageItem } from "./bpmnStorage";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
-import {
-  modalVariants,
-  getBackdropTransition,
-} from "../../utils/motionVariants";
+import { modalVariants } from "../../utils/motionVariants";
 
 const BPMN_KEYS = new Set(["b", "p", "m", "n"]);
 const BPMN_HOTKEY_TOAST_ID = "bpmn-hotkey-tip";
@@ -107,23 +105,7 @@ export default function BpmnOverlay() {
           {isOpen ? (
             <Dialog.Portal keepMounted>
               {/* Backdrop */}
-              <Dialog.Backdrop
-                onClick={close}
-                render={
-                  <m.div
-                    initial={{ opacity: 0 }}
-                    animate={{
-                      opacity: 1,
-                      transition: getBackdropTransition(prefersReducedMotion),
-                    }}
-                    exit={{
-                      opacity: 0,
-                      transition: getBackdropTransition(prefersReducedMotion),
-                    }}
-                    className="fixed inset-0 z-90 overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm"
-                  />
-                }
-              />
+              <DialogBackdrop onClick={close} />
 
               {/* Modal Viewport Container */}
               <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">

@@ -8,16 +8,6 @@ import {
   normalizeHash,
 } from "../utils/sectionResolution";
 
-export const LABEL_MAP: { readonly [sectionId: string]: string } = {
-  home: "Home",
-  work: "Case Studies",
-  skills: "Skills",
-  processes: "Process Library",
-  journal: "Journal",
-  faq: "FAQ",
-  contact: "Contact",
-};
-
 export interface AppState {
   isLoading: boolean;
   hasCvMounted: boolean;

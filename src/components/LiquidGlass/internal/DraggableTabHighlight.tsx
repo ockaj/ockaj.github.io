@@ -19,15 +19,15 @@ import {
   resolveContextHighlightClass,
 } from "./liquidGlassUtils";
 import type { TabOrientation } from "./types";
+import type { ReadonlyTabsStore } from "./liquidGlassStore";
 import {
   REF_VELOCITY,
   computeDragVelocityScaleX,
   computeTabSnapshotFromSlice,
   selectTabSnapshotSlice,
-  type ReadonlyTabsStore,
   type TabGeometry,
   type TabValue,
-} from "./liquidGlassStore";
+} from "./tabScaleMath";
 import {
   BASE_PILL_HEIGHT,
   BASE_PILL_WIDTH,

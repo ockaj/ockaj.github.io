@@ -7,7 +7,7 @@ import {
 import { mergeProps } from "@base-ui/react/merge-props";
 import { LayoutGroup } from "motion/react";
 import { cn } from "cn";
-import type { TabValue } from "./liquidGlassStore";
+import type { TabValue } from "./tabScaleMath";
 import { getDefaultTabRadius } from "./liquidGlassUtils";
 import { DEFAULT_STYLE, type TabOrientation, type TabVariant } from "./types";
 import {

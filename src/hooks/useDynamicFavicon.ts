@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAppStore } from "../store/useAppStore";
+import type { SectionId } from "../constants/sections";
 
 const THEME_STYLE =
   "<style>:root{color:#4f46e5}@media(prefers-color-scheme:dark){:root{color:#9b9cf2}}</style>";
@@ -36,7 +37,7 @@ const FAVICON_BY_GLYPH: { readonly [K in BpmnGlyphKey]: string } = {
   end: buildFaviconDataUri(BPMN_GLYPHS.end),
 };
 
-const SECTION_TO_GLYPH: { readonly [section: string]: BpmnGlyphKey } = {
+const SECTION_TO_GLYPH: { readonly [K in SectionId]: BpmnGlyphKey } = {
   home: "start",
   work: "task",
   skills: "gateway",
@@ -52,7 +53,7 @@ function applyFaviconForSection(activeSection: string): void {
   );
   if (!link) return;
 
-  const glyphKey = SECTION_TO_GLYPH[activeSection] ?? "start";
+  const glyphKey = SECTION_TO_GLYPH[activeSection as SectionId] ?? "start";
   const nextHref = FAVICON_BY_GLYPH[glyphKey];
   if (link.getAttribute("href") !== nextHref) {
     link.setAttribute("href", nextHref);

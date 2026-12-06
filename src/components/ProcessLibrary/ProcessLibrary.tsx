@@ -13,10 +13,9 @@ import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
 import { isConnectionConstrained } from "../../utils/connection";
-import { isBoneyardBuild } from "../../utils/boneyard";
 import {
   containerStaggerVariants,
-  SECTION_VIEWPORT,
+  getSectionRevealProps,
 } from "../../utils/motionVariants";
 import {
   useIsDesktop,
@@ -28,7 +27,6 @@ import ProcessMobileCarousel from "./ProcessMobileCarousel";
 import ProcessMobileControls from "./ProcessMobileControls";
 import { useProcessStore } from "../../store/useProcessStore";
 
-const isBuildMode = isBoneyardBuild();
 const containerVariants = containerStaggerVariants();
 
 const INITIAL_TOPIC_IMAGES = new Set(
@@ -102,9 +100,7 @@ function ProcessLibrary() {
         <m.div
           custom={prefersReducedMotion}
           variants={containerVariants}
-          initial={isBuildMode ? "visible" : "hidden"}
-          whileInView={isBuildMode ? undefined : "visible"}
-          viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
+          {...getSectionRevealProps()}
           className="relative z-20 grid grid-cols-1 items-stretch gap-5 sm:gap-6 md:gap-8 lg:min-h-160 lg:grid-cols-12 lg:gap-12"
         >
           {isDesktop ? (

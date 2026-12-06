@@ -1,15 +1,6 @@
-import {
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useCallback,
-  startTransition,
-} from "react";
-import {
-  useAppStore,
-  selectIsAnyModalOpen,
-  LABEL_MAP,
-} from "../store/useAppStore";
+import { useEffect, useEffectEvent, useRef, startTransition } from "react";
+import { useAppStore, selectIsAnyModalOpen } from "../store/useAppStore";
+import { SECTION_IDS, SECTION_ID_SET } from "../constants/sections";
 import {
   resolveSectionFromHash,
   isValidModalHash,
@@ -18,18 +9,14 @@ import {
   safeDecodeFragment,
   findIndicatedElement,
 } from "../utils/sectionResolution";
-import {
-  isMobileViewport,
-  isReducedMotionPreferred,
-} from "./useMediaQuery";
-const SECTIONS = Object.keys(LABEL_MAP);
-const LAST_SECTION = SECTIONS.at(-1);
+import { isMobileViewport, isReducedMotionPreferred } from "./useMediaQuery";
+const LAST_SECTION = SECTION_IDS.at(-1);
 
 let isClosingOverlayViaPopstate = false;
 
 function resolveSection(target: string): string | null {
   const clean = normalizeHash(target);
-  return clean in LABEL_MAP ? clean : null;
+  return SECTION_ID_SET.has(clean) ? clean : null;
 }
 
 let isNavigating = false;
@@ -419,7 +406,7 @@ function useScrollSpy(isLoading: boolean) {
 
         if (isNavigating) return;
 
-        const intersectedId = SECTIONS.findLast((id) =>
+        const intersectedId = SECTION_IDS.findLast((id) =>
           visibleSections.has(id),
         );
         const targetId =
@@ -437,7 +424,7 @@ function useScrollSpy(isLoading: boolean) {
       { rootMargin: "-80px 0px -50% 0px" },
     );
 
-    for (const id of SECTIONS) {
+    for (const id of SECTION_IDS) {
       const element = document.getElementById(id);
       if (element) observer.observe(element);
     }
@@ -562,17 +549,17 @@ export interface ModalController {
 export function useModal(id: string): ModalController {
   const isOpen = useAppStore((state) => state.activeModal === id);
 
-  const open = useCallback(() => {
+  const open = () => {
     startTransition(() => {
       useAppStore.getState().openModal(id);
     });
-  }, [id]);
+  };
 
-  const close = useCallback(() => {
+  const close = () => {
     startTransition(() => {
       useAppStore.getState().closeModal();
     });
-  }, []);
+  };
 
   useOverlay(isOpen, close, id);
 

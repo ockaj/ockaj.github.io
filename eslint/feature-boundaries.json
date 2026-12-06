@@ -28,7 +28,7 @@
   },
   "Aurora": {
     "publicEntries": ["Aurora/Aurora"],
-    "privateEntries": ["AuroraFallback", "auroraUtils"]
+    "privateEntries": ["AuroraFallback", "auroraShaders", "auroraUtils"]
   },
   "LoadingScreen": {
     "publicEntries": ["LoadingScreen/LoadingScreen"],
@@ -61,6 +61,8 @@
     "privateEntries": [
       "internal/config",
       "internal/types",
+      "internal/glassGestureEngine",
+      "internal/tabScaleMath",
       "internal/liquidGlassStore",
       "internal/tabDragPhysics",
       "internal/liquidGlassUtils",

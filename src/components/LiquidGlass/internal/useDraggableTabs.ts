@@ -1,5 +1,5 @@
 import {
-  useCallback,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -16,12 +16,12 @@ import {
   type MotionValue,
 } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
+import type { TabsPhysicsController } from "./liquidGlassStore";
 import {
   selectPillTargetValue,
   type TabGeometry,
   type TabValue,
-  type TabsPhysicsController,
-} from "./liquidGlassStore";
+} from "./tabScaleMath";
 import {
   APPLE_DECELERATION_RATE,
   BASE_PILL_HEIGHT,
@@ -114,7 +114,6 @@ function computeDragStepPillState(
   scaleX: number;
   scaleY: number;
   wallPinSide: number;
-  capsuleOffset: number;
 } {
   if (isMotionReduced) {
     return {
@@ -122,7 +121,6 @@ function computeDragStepPillState(
       scaleX: 1,
       scaleY: 1,
       wallPinSide: 0,
-      capsuleOffset: 0,
     };
   }
   const squish = computeBoundarySquish(rawCenter, BASE_PILL_WIDTH, currentTabs);
@@ -135,7 +133,6 @@ function computeDragStepPillState(
     scaleX: squish.squishScaleX,
     scaleY,
     wallPinSide: resolveWallPinSide(rawCenter, currentTabs),
-    capsuleOffset: 0,
   };
 }
 
@@ -146,10 +143,8 @@ function handleNonEngagedRelease(
   controller: TabsPhysicsController,
   currentTabs: readonly TabGeometry[],
   pillCenterX: MotionValue<number>,
-  animateCapsuleToZero: () => void,
   animatePillTo: (x: number, v?: number) => void,
 ) {
-  animateCapsuleToZero();
   controller.releaseTab(session.val, session.pointerType);
   if (
     isPointerOutsideElement(
@@ -181,7 +176,6 @@ interface DragSession {
 interface UseDraggableTabsOptions {
   controller: TabsPhysicsController;
   containerRef: RefObject<HTMLDivElement | null>;
-  capsuleOffsetX?: MotionValue<number>;
   isTouchDevice: boolean;
   prefersReducedMotion: boolean | null;
   onChange?: (value: TabValue) => void;
@@ -196,7 +190,6 @@ interface UseDraggableTabsOptions {
 export function useDraggableTabs({
   controller,
   containerRef,
-  capsuleOffsetX,
   isTouchDevice,
   prefersReducedMotion,
   onChange,
@@ -212,8 +205,6 @@ export function useDraggableTabs({
   const squishScaleX = useSpring(targetSquishX, SPRING.glassHoverX);
   const squishScaleY = useSpring(targetSquishY, SPRING.glassHoverY);
   const wallPinSide = useMotionValue(0);
-  const fallbackCapsuleOffsetX = useMotionValue(0);
-  const resolvedCapsuleOffsetX = capsuleOffsetX ?? fallbackCapsuleOffsetX;
   const isDraggingMv = useMotionValue(0);
   const rawPillVelocity = useVelocity(pillCenterX);
   const activeDragVelocity = useTransform(() =>
@@ -230,87 +221,55 @@ export function useDraggableTabs({
 
   const tabElementsRef = useRef<Map<TabValue, HTMLButtonElement> | null>(null);
 
-  const getTabElements = useCallback(() => {
+  const getTabElements = () => {
     if (!tabElementsRef.current) {
       tabElementsRef.current = new Map<TabValue, HTMLButtonElement>();
     }
     return tabElementsRef.current;
-  }, []);
+  };
   const pendingVelocityRef = useRef(0);
   const pendingSpringRef = useRef<
     typeof SPRING.highlight | typeof SPRING.pillWallRecoil | null
   >(null);
   const animControlsRef = useRef<ReturnType<typeof animate> | null>(null);
   const animGenRef = useRef(0);
-  const capsuleAnimControlsRef = useRef<ReturnType<typeof animate> | null>(
-    null,
-  );
-  const capsuleAnimGenRef = useRef(0);
   const isMeasuredRef = useRef(false);
   const hasActiveGrabRef = useRef(false);
   const suppressClickUntilRef = useRef(0);
   const suppressNextClickRef = useRef(false);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
 
-  const resetSquishImmediate = useCallback(() => {
+  const resetSquishImmediate = () => {
     targetSquishX.jump(1);
     targetSquishY.jump(1);
     squishScaleX.jump(1);
     squishScaleY.jump(1);
     wallPinSide.jump(0);
-  }, [squishScaleX, squishScaleY, targetSquishX, targetSquishY, wallPinSide]);
+  };
 
-  const animateSquishToRest = useCallback(
-    (isReduced: boolean) => {
-      if (isReduced) {
-        resetSquishImmediate();
-        return;
-      }
-      targetSquishX.set(1);
-      targetSquishY.set(1);
-    },
-    [resetSquishImmediate, targetSquishX, targetSquishY],
-  );
-
-  const stopCapsuleReturn = useCallback(() => {
-    capsuleAnimGenRef.current += 1;
-    if (capsuleAnimControlsRef.current) {
-      capsuleAnimControlsRef.current.stop();
-      capsuleAnimControlsRef.current = null;
-    }
-    resolvedCapsuleOffsetX.stop();
-  }, [resolvedCapsuleOffsetX]);
-
-  const animateCapsuleToZero = useCallback(() => {
-    stopCapsuleReturn();
-    if (isMotionReduced || Math.abs(resolvedCapsuleOffsetX.get()) < 0.25) {
-      resolvedCapsuleOffsetX.jump(0);
+  const animateSquishToRest = (isReduced: boolean) => {
+    if (isReduced) {
+      resetSquishImmediate();
       return;
     }
-    const gen = ++capsuleAnimGenRef.current;
-    const controls = animate(resolvedCapsuleOffsetX, 0, SPRING.highlight);
-    capsuleAnimControlsRef.current = controls;
-    const finish = () => {
-      if (capsuleAnimGenRef.current === gen) {
-        capsuleAnimControlsRef.current = null;
-      }
-    };
-    controls.then(finish, finish);
-  }, [isMotionReduced, resolvedCapsuleOffsetX, stopCapsuleReturn]);
+    targetSquishX.set(1);
+    targetSquishY.set(1);
+  };
 
-  const syncPillWidth = useCallback(
-    (width: number, immediate: boolean) => {
-      if (immediate || isMotionReduced) {
-        targetPillWidth.jump(width);
-        smoothPillWidth.jump(width);
-      } else {
-        targetPillWidth.set(width);
-      }
-    },
-    [isMotionReduced, smoothPillWidth, targetPillWidth],
-  );
+  const jumpPillWidth = (width: number) => {
+    targetPillWidth.jump(width);
+    smoothPillWidth.jump(width);
+  };
 
-  const stopPillAnimation = useCallback(() => {
+  const setPillWidth = (width: number) => {
+    if (isMotionReduced) {
+      jumpPillWidth(width);
+    } else {
+      targetPillWidth.set(width);
+    }
+  };
+
+  const stopPillAnimation = () => {
     animGenRef.current += 1;
     if (animControlsRef.current) {
       animControlsRef.current.stop();
@@ -318,84 +277,72 @@ export function useDraggableTabs({
     }
     pillCenterX.stop();
     controller.setPillAnimating(false);
-  }, [controller, pillCenterX]);
+  };
 
-  const animatePillTo = useCallback(
-    (
-      targetX: number,
-      velocity = 0,
-      customSpring?: typeof SPRING.highlight | typeof SPRING.pillWallRecoil,
-    ) => {
-      stopPillAnimation();
-      if (isMotionReduced) {
-        pillCenterX.jump(targetX);
-        resetSquishImmediate();
-        return;
-      }
-      const currentX = pillCenterX.get();
-      const hasSquish =
-        Math.abs(squishScaleX.get() - 1) > 0.005 ||
-        Math.abs(squishScaleY.get() - 1) > 0.005;
-      if (
-        !hasSquish &&
-        Math.abs(targetX - currentX) < 0.25 &&
-        Math.abs(velocity) < 10
-      ) {
-        pillCenterX.jump(targetX);
-        resetSquishImmediate();
-        return;
-      }
-      const gen = ++animGenRef.current;
-      const targetTab = controller
-        .getTabGeometries()
-        .find((t) => Math.abs(t.centerX - targetX) < 1);
-      const settleThresholdPx = Math.max(2, (targetTab?.width ?? 100) * 0.03);
-      let settledEarly = Math.abs(targetX - currentX) <= settleThresholdPx;
+  const animatePillTo = (
+    targetX: number,
+    velocity = 0,
+    customSpring?: typeof SPRING.highlight | typeof SPRING.pillWallRecoil,
+  ) => {
+    stopPillAnimation();
+    if (isMotionReduced) {
+      pillCenterX.jump(targetX);
+      resetSquishImmediate();
+      return;
+    }
+    const currentX = pillCenterX.get();
+    const hasSquish =
+      Math.abs(squishScaleX.get() - 1) > 0.005 ||
+      Math.abs(squishScaleY.get() - 1) > 0.005;
+    if (
+      !hasSquish &&
+      Math.abs(targetX - currentX) < 0.25 &&
+      Math.abs(velocity) < 10
+    ) {
+      pillCenterX.jump(targetX);
+      resetSquishImmediate();
+      return;
+    }
+    const gen = ++animGenRef.current;
+    const targetTab = controller
+      .getTabGeometries()
+      .find((t) => Math.abs(t.centerX - targetX) < 1);
+    const settleThresholdPx = Math.max(2, (targetTab?.width ?? 100) * 0.03);
+    let settledEarly = Math.abs(targetX - currentX) <= settleThresholdPx;
 
-      controller.setPillAnimating(!settledEarly);
+    controller.setPillAnimating(!settledEarly);
 
-      const springConfig = customSpring ?? SPRING.highlight;
-      const controls = animate(pillCenterX, targetX, {
-        ...springConfig,
-        velocity,
-        onUpdate: (latest) => {
-          if (
-            !settledEarly &&
-            animGenRef.current === gen &&
-            Math.abs(latest - targetX) <= settleThresholdPx
-          ) {
-            settledEarly = true;
-            controller.setPillAnimating(false);
-          }
-        },
-      });
-      animControlsRef.current = controls;
-
-      if (hasSquish) {
-        animateSquishToRest(isMotionReduced);
-      }
-
-      const finish = () => {
-        if (animGenRef.current === gen) {
-          animControlsRef.current = null;
+    const springConfig = customSpring ?? SPRING.highlight;
+    const controls = animate(pillCenterX, targetX, {
+      ...springConfig,
+      velocity,
+      onUpdate: (latest) => {
+        if (
+          !settledEarly &&
+          animGenRef.current === gen &&
+          Math.abs(latest - targetX) <= settleThresholdPx
+        ) {
+          settledEarly = true;
           controller.setPillAnimating(false);
         }
-      };
-      controls.then(finish, finish);
-    },
-    [
-      animateSquishToRest,
-      controller,
-      isMotionReduced,
-      pillCenterX,
-      resetSquishImmediate,
-      squishScaleX,
-      squishScaleY,
-      stopPillAnimation,
-    ],
-  );
+      },
+    });
+    animControlsRef.current = controls;
 
-  const measureTabs = useCallback(() => {
+    if (hasSquish) {
+      animateSquishToRest(isMotionReduced);
+    }
+
+    const finish = () => {
+      if (animGenRef.current === gen) {
+        animControlsRef.current = null;
+        controller.setPillAnimating(false);
+      }
+    };
+    controls.then(finish, finish);
+  };
+
+  const measureTabs = () => {
     const containerEl = containerRef.current;
     if (!containerEl) return;
 
@@ -440,7 +387,7 @@ export function useDraggableTabs({
     if (!isMeasuredRef.current) {
       isMeasuredRef.current = true;
       pillCenterX.jump(targetRect.centerX);
-      syncPillWidth(targetRect.width, true);
+      jumpPillWidth(targetRect.width);
       pillOpacity.jump(1);
       return;
     }
@@ -449,34 +396,22 @@ export function useDraggableTabs({
     if (!storeState.isDragging && !hasActiveGrabRef.current) {
       if (storeState.isPillAnimating || animControlsRef.current !== null) {
         animatePillTo(targetRect.centerX);
-        syncPillWidth(targetRect.width, false);
+        setPillWidth(targetRect.width);
       } else {
         pillCenterX.jump(targetRect.centerX);
-        syncPillWidth(targetRect.width, true);
+        jumpPillWidth(targetRect.width);
       }
     }
-  }, [
-    animatePillTo,
-    containerRef,
-    controller,
-    getTabElements,
-    layoutVersionMv,
-    pillCenterX,
-    pillOpacity,
-    syncPillWidth,
-  ]);
+  };
 
-  const registerTabElement = useCallback(
-    (val: TabValue, el: HTMLButtonElement | null) => {
-      const tabElements = getTabElements();
-      if (el) {
-        tabElements.set(val, el);
-      } else {
-        tabElements.delete(val);
-      }
-    },
-    [getTabElements],
-  );
+  const registerTabElement = (val: TabValue, el: HTMLButtonElement | null) => {
+    const tabElements = getTabElements();
+    if (el) {
+      tabElements.set(val, el);
+    } else {
+      tabElements.delete(val);
+    }
+  };
 
   const pillTargetValue = useStore(controller.store, (state) =>
     selectPillTargetValue(state, isTouchDevice),
@@ -484,326 +419,289 @@ export function useDraggableTabs({
 
   const isDragging = useStore(controller.store, (state) => state.isDragging);
 
-  useLayoutEffect(() => {
-    measureTabs();
-  }, [measureTabs]);
+  const onInitialMeasure = useEffectEvent(measureTabs);
 
   useLayoutEffect(() => {
-    if (isDragging || !isMeasuredRef.current || hasActiveGrabRef.current) {
+    onInitialMeasure();
+  }, []);
+
+  const onSyncPillTarget = useEffectEvent((targetValue: TabValue) => {
+    if (!isMeasuredRef.current || hasActiveGrabRef.current) {
       return;
     }
     const tabs = controller.getTabGeometries();
-    const targetRect = tabs.find((t) => t.value === pillTargetValue);
+    const targetRect = tabs.find((t) => t.value === targetValue);
     if (!targetRect) return;
     const handoffVelocity = pendingVelocityRef.current;
     pendingVelocityRef.current = 0;
     const handoffSpring = pendingSpringRef.current ?? SPRING.highlight;
     pendingSpringRef.current = null;
     animatePillTo(targetRect.centerX, handoffVelocity, handoffSpring);
-    syncPillWidth(targetRect.width, isMotionReduced);
-  }, [
-    isDragging,
-    pillTargetValue,
-    isMotionReduced,
-    animatePillTo,
-    controller,
-    syncPillWidth,
-  ]);
+    setPillWidth(targetRect.width);
+  });
+
+  useLayoutEffect(() => {
+    if (isDragging) return;
+    onSyncPillTarget(pillTargetValue);
+  }, [isDragging, pillTargetValue, isMotionReduced]);
+
+  const onCleanupDragState = useEffectEvent(() => {
+    cleanupListenersRef.current?.();
+    cleanupListenersRef.current = null;
+    hasActiveGrabRef.current = false;
+    isDraggingMv.jump(0);
+    stopPillAnimation();
+    resetSquishImmediate();
+    controller.cancelDrag();
+    isMeasuredRef.current = false;
+    pillOpacity.jump(0);
+  });
 
   useLayoutEffect(() => {
     return () => {
-      cleanupListenersRef.current?.();
-      cleanupListenersRef.current = null;
-      hasActiveGrabRef.current = false;
-      isDraggingMv.jump(0);
-      stopPillAnimation();
-      stopCapsuleReturn();
-      resolvedCapsuleOffsetX.jump(0);
-      resetSquishImmediate();
-      controller.cancelDrag();
-      isMeasuredRef.current = false;
-      pillOpacity.jump(0);
+      onCleanupDragState();
     };
-  }, [
-    controller,
-    isDraggingMv,
-    pillOpacity,
-    resetSquishImmediate,
-    resolvedCapsuleOffsetX,
-    stopCapsuleReturn,
-    stopPillAnimation,
-  ]);
+  }, []);
 
-  const consumeDragClickSuppression = useCallback(() => {
+  const consumeDragClickSuppression = () => {
     if (!suppressNextClickRef.current) return false;
     suppressNextClickRef.current = false;
     return performance.now() <= suppressClickUntilRef.current;
-  }, []);
+  };
 
-  const handleTabPointerDown = useCallback(
-    (val: TabValue, e: ReactPointerEvent<HTMLButtonElement>): boolean => {
-      if (e.button !== 0 || e.isPrimary === false) return false;
+  const handleTabPointerDown = (
+    val: TabValue,
+    e: ReactPointerEvent<HTMLButtonElement>,
+  ): boolean => {
+    if (e.button !== 0 || e.isPrimary === false) return false;
 
-      const containerEl = containerRef.current;
-      const tabs = controller.getTabGeometries();
-      if (!containerEl || tabs.length === 0) return false;
+    const containerEl = containerRef.current;
+    const tabs = controller.getTabGeometries();
+    if (!containerEl || tabs.length === 0) return false;
 
-      const containerRect = containerEl.getBoundingClientRect();
-      const liveCenter = pillCenterX.get();
-      const liveWidth =
-        smoothPillWidth.get() ||
-        interpolateTabField(liveCenter, tabs, "width", 120);
-      const liveHeight = interpolateTabField(
-        liveCenter,
-        tabs,
-        "height",
-        BASE_PILL_HEIGHT,
-      );
-      const liveTop = interpolateTabField(liveCenter, tabs, "top", 0);
-      const localPointerX = e.clientX - containerRect.left;
+    const containerRect = containerEl.getBoundingClientRect();
+    const liveCenter = pillCenterX.get();
+    const liveWidth =
+      smoothPillWidth.get() ||
+      interpolateTabField(liveCenter, tabs, "width", 120);
+    const liveHeight = interpolateTabField(
+      liveCenter,
+      tabs,
+      "height",
+      BASE_PILL_HEIGHT,
+    );
+    const liveTop = interpolateTabField(liveCenter, tabs, "top", 0);
+    const localPointerX = e.clientX - containerRect.left;
 
-      const storeState = controller.store.getState();
-      const isPillMoving =
-        storeState.isPillAnimating ||
-        storeState.activePhase === "flight" ||
-        storeState.isDragging;
-      const isLiveHit =
-        isPillMoving &&
-        localPointerX >= liveCenter - liveWidth / 2 - LIVE_PILL_HIT_SLOP &&
-        localPointerX <= liveCenter + liveWidth / 2 + LIVE_PILL_HIT_SLOP;
+    const storeState = controller.store.getState();
+    const isPillMoving =
+      storeState.isPillAnimating ||
+      storeState.activePhase === "flight" ||
+      storeState.isDragging;
+    const isLiveHit =
+      isPillMoving &&
+      localPointerX >= liveCenter - liveWidth / 2 - LIVE_PILL_HIT_SLOP &&
+      localPointerX <= liveCenter + liveWidth / 2 + LIVE_PILL_HIT_SLOP;
 
-      const canGrab = controller.canGrabTab(val, isLiveHit, e.pointerType);
+    const canGrab = controller.canGrabTab(val, isLiveHit, e.pointerType);
 
-      suppressNextClickRef.current = false;
+    suppressNextClickRef.current = false;
 
-      if (canGrab) {
-        const visualLeft = containerRect.left + liveCenter - liveWidth / 2;
-        const rippleLocalX =
-          ((e.clientX - visualLeft) / Math.max(liveWidth, 1)) * BASE_PILL_WIDTH;
-        const rippleLocalY =
-          ((e.clientY - (containerRect.top + liveTop)) /
-            Math.max(liveHeight, 1)) *
-          BASE_PILL_HEIGHT;
-        triggerRippleAt(rippleLocalX, rippleLocalY, liveWidth, liveHeight);
-      }
+    if (canGrab) {
+      const visualLeft = containerRect.left + liveCenter - liveWidth / 2;
+      const rippleLocalX =
+        ((e.clientX - visualLeft) / Math.max(liveWidth, 1)) * BASE_PILL_WIDTH;
+      const rippleLocalY =
+        ((e.clientY - (containerRect.top + liveTop)) /
+          Math.max(liveHeight, 1)) *
+        BASE_PILL_HEIGHT;
+      triggerRippleAt(rippleLocalX, rippleLocalY, liveWidth, liveHeight);
+    }
 
-      controller.pressTab(val, e.pointerType);
+    controller.pressTab(val, e.pointerType);
 
-      if (!canGrab) {
-        return true;
-      }
-
-      const currentCapsuleOffset = resolvedCapsuleOffsetX.get();
-      stopPillAnimation();
-      stopCapsuleReturn();
-      hasActiveGrabRef.current = true;
-      velocitySampler.reset(e.clientX, performance.now());
-
-      const session: DragSession = {
-        val,
-        pointerId: e.pointerId,
-        pointerType: e.pointerType,
-        startClientX: e.clientX,
-        grabOffset: localPointerX - liveCenter,
-        containerLeft: containerRect.left - currentCapsuleOffset,
-        engaged: false,
-      };
-
-      const cleanupSession = () => {
-        hasActiveGrabRef.current = false;
-        isDraggingMv.set(0);
-        window.removeEventListener("pointermove", onWindowPointerMove);
-        window.removeEventListener("pointerup", onWindowPointerEnd);
-        window.removeEventListener("pointercancel", onWindowPointerEnd);
-        cleanupListenersRef.current = null;
-        try {
-          if (containerEl.hasPointerCapture(session.pointerId)) {
-            containerEl.releasePointerCapture(session.pointerId);
-          }
-        } catch {
-          // Ignore if browser already released implicit capture
-        }
-      };
-
-      const onWindowPointerMove = (moveEvent: PointerEvent) => {
-        if (moveEvent.pointerId !== session.pointerId) return;
-        const currentTabs = controller.getTabGeometries();
-        const dx = moveEvent.clientX - session.startClientX;
-
-        if (!session.engaged) {
-          if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
-          session.engaged = true;
-          isDraggingMv.set(1);
-          try {
-            containerEl.setPointerCapture(session.pointerId);
-          } catch {
-            // Ignore in synthetic environments without active pointerId
-          }
-          const rawInitialCenter =
-            moveEvent.clientX - session.containerLeft - session.grabOffset;
-          const initialCenter = isMotionReduced
-            ? clampPillCenterForEdgePull(rawInitialCenter, currentTabs)
-            : computeBoundarySquish(
-                rawInitialCenter,
-                BASE_PILL_WIDTH,
-                currentTabs,
-              ).centerX;
-          const initialPreview =
-            resolveNearestTab(initialCenter, currentTabs) ?? session.val;
-          controller.startDrag(initialPreview);
-        }
-
-        const now = performance.now();
-        velocitySampler.push(moveEvent.clientX, now);
-        const rawCenter =
-          moveEvent.clientX - session.containerLeft - session.grabOffset;
-
-        const step = computeDragStepPillState(
-          rawCenter,
-          currentTabs,
-          isMotionReduced,
-        );
-        pillCenterX.set(step.center);
-        if (isMotionReduced) {
-          resetSquishImmediate();
-        } else {
-          wallPinSide.set(step.wallPinSide);
-          targetSquishX.set(step.scaleX);
-          targetSquishY.set(step.scaleY);
-        }
-        resolvedCapsuleOffsetX.set(step.capsuleOffset);
-
-        const nearest = resolveNearestTab(step.center, currentTabs);
-        if (nearest !== null) {
-          controller.setDragPreview(nearest);
-          const nearestRect = currentTabs.find((t) => t.value === nearest);
-          if (nearestRect) {
-            syncPillWidth(nearestRect.width, isMotionReduced);
-          }
-        }
-      };
-
-      const onWindowPointerEnd = (endEvent: PointerEvent) => {
-        if (endEvent.pointerId !== session.pointerId) return;
-        cleanupSession();
-        const currentTabs = controller.getTabGeometries();
-
-        if (!session.engaged) {
-          handleNonEngagedRelease(
-            session,
-            endEvent,
-            containerEl,
-            controller,
-            currentTabs,
-            pillCenterX,
-            animateCapsuleToZero,
-            animatePillTo,
-          );
-          return;
-        }
-
-        isDraggingMv.set(0);
-        wallPinSide.set(0);
-        animateCapsuleToZero();
-
-        if (endEvent.type === "pointercancel") {
-          controller.cancelDrag();
-          animateSquishToRest(isMotionReduced);
-          return;
-        }
-
-        suppressNextClickRef.current = true;
-        suppressClickUntilRef.current = performance.now() + CLICK_SUPPRESS_MS;
-
-        const rawCenter =
-          endEvent.clientX - session.containerLeft - session.grabOffset;
-        const overdragPx = computeOverdragDistance(rawCenter, currentTabs);
-        const releaseVelocity = isMotionReduced
-          ? 0
-          : velocitySampler.sample(performance.now());
-        const handoff = resolveReleaseRecoilHandoff(
-          overdragPx,
-          releaseVelocity,
-          isMotionReduced,
-        );
-
-        pendingVelocityRef.current = handoff.velocity;
-        pendingSpringRef.current = handoff.spring;
-        animateSquishToRest(isMotionReduced);
-
-        const liveX = pillCenterX.get();
-        const projectedX = isMotionReduced
-          ? liveX
-          : liveX + projectMomentum(releaseVelocity, APPLE_DECELERATION_RATE);
-        const targetTab =
-          resolveNearestTab(projectedX, currentTabs) ??
-          controller.store.getState().activeValue;
-        const targetRect = currentTabs.find((t) => t.value === targetTab);
-        const remainingPx = targetRect
-          ? Math.abs(targetRect.centerX - liveX)
-          : 0;
-        const explicitDistance =
-          isMotionReduced || Math.abs(releaseVelocity) >= 80 || remainingPx < 8
-            ? 0
-            : 1;
-
-        controller.commitDrag(targetTab, explicitDistance);
-        if (
-          isPointerOutsideElement(
-            endEvent.clientX,
-            endEvent.clientY,
-            containerEl.getBoundingClientRect(),
-          )
-        ) {
-          controller.leaveTabs();
-        }
-        onChange?.(targetTab);
-      };
-
-      cleanupListenersRef.current?.();
-      cleanupListenersRef.current = cleanupSession;
-      window.addEventListener("pointermove", onWindowPointerMove, {
-        passive: true,
-      });
-      window.addEventListener("pointerup", onWindowPointerEnd);
-      window.addEventListener("pointercancel", onWindowPointerEnd);
+    if (!canGrab) {
       return true;
-    },
-    [
-      animateCapsuleToZero,
-      animatePillTo,
-      animateSquishToRest,
-      containerRef,
-      controller,
-      isDraggingMv,
-      isMotionReduced,
-      onChange,
-      pillCenterX,
-      resetSquishImmediate,
-      resolvedCapsuleOffsetX,
-      smoothPillWidth,
-      stopCapsuleReturn,
-      stopPillAnimation,
-      syncPillWidth,
-      targetSquishX,
-      targetSquishY,
-      triggerRippleAt,
-      velocitySampler,
-      wallPinSide,
-    ],
-  );
+    }
 
-  const getTabDimensionsForValue = useCallback(
-    (val: TabValue) => {
-      const match = controller.getTabGeometries().find((t) => t.value === val);
-      return match
-        ? { width: match.width, height: match.height }
-        : { width: 120, height: BASE_PILL_HEIGHT };
-    },
-    [controller],
-  );
+    stopPillAnimation();
+    hasActiveGrabRef.current = true;
+    velocitySampler.reset(e.clientX, performance.now());
 
-  const isGrabActive = useCallback(() => hasActiveGrabRef.current, []);
+    const session: DragSession = {
+      val,
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startClientX: e.clientX,
+      grabOffset: localPointerX - liveCenter,
+      containerLeft: containerRect.left,
+      engaged: false,
+    };
+
+    const cleanupSession = () => {
+      hasActiveGrabRef.current = false;
+      isDraggingMv.set(0);
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerEnd);
+      window.removeEventListener("pointercancel", onWindowPointerEnd);
+      cleanupListenersRef.current = null;
+      try {
+        if (containerEl.hasPointerCapture(session.pointerId)) {
+          containerEl.releasePointerCapture(session.pointerId);
+        }
+      } catch {
+        // Ignore if browser already released implicit capture
+      }
+    };
+
+    const onWindowPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== session.pointerId) return;
+      const currentTabs = controller.getTabGeometries();
+      const dx = moveEvent.clientX - session.startClientX;
+
+      if (!session.engaged) {
+        if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
+        session.engaged = true;
+        isDraggingMv.set(1);
+        try {
+          containerEl.setPointerCapture(session.pointerId);
+        } catch {
+          // Ignore in synthetic environments without active pointerId
+        }
+        const rawInitialCenter =
+          moveEvent.clientX - session.containerLeft - session.grabOffset;
+        const initialCenter = isMotionReduced
+          ? clampPillCenterForEdgePull(rawInitialCenter, currentTabs)
+          : computeBoundarySquish(
+              rawInitialCenter,
+              BASE_PILL_WIDTH,
+              currentTabs,
+            ).centerX;
+        const initialPreview =
+          resolveNearestTab(initialCenter, currentTabs) ?? session.val;
+        controller.startDrag(initialPreview);
+      }
+
+      const now = performance.now();
+      velocitySampler.push(moveEvent.clientX, now);
+      const rawCenter =
+        moveEvent.clientX - session.containerLeft - session.grabOffset;
+
+      const step = computeDragStepPillState(
+        rawCenter,
+        currentTabs,
+        isMotionReduced,
+      );
+      pillCenterX.set(step.center);
+      if (isMotionReduced) {
+        resetSquishImmediate();
+      } else {
+        wallPinSide.set(step.wallPinSide);
+        targetSquishX.set(step.scaleX);
+        targetSquishY.set(step.scaleY);
+      }
+
+      const nearest = resolveNearestTab(step.center, currentTabs);
+      if (nearest !== null) {
+        controller.setDragPreview(nearest);
+        const nearestRect = currentTabs.find((t) => t.value === nearest);
+        if (nearestRect) {
+          setPillWidth(nearestRect.width);
+        }
+      }
+    };
+
+    const onWindowPointerEnd = (endEvent: PointerEvent) => {
+      if (endEvent.pointerId !== session.pointerId) return;
+      cleanupSession();
+      const currentTabs = controller.getTabGeometries();
+
+      if (!session.engaged) {
+        handleNonEngagedRelease(
+          session,
+          endEvent,
+          containerEl,
+          controller,
+          currentTabs,
+          pillCenterX,
+          animatePillTo,
+        );
+        return;
+      }
+
+      isDraggingMv.set(0);
+      wallPinSide.set(0);
+
+      if (endEvent.type === "pointercancel") {
+        controller.cancelDrag();
+        animateSquishToRest(isMotionReduced);
+        return;
+      }
+
+      suppressNextClickRef.current = true;
+      suppressClickUntilRef.current = performance.now() + CLICK_SUPPRESS_MS;
+
+      const rawCenter =
+        endEvent.clientX - session.containerLeft - session.grabOffset;
+      const overdragPx = computeOverdragDistance(rawCenter, currentTabs);
+      const releaseVelocity = isMotionReduced
+        ? 0
+        : velocitySampler.sample(performance.now());
+      const handoff = resolveReleaseRecoilHandoff(
+        overdragPx,
+        releaseVelocity,
+        isMotionReduced,
+      );
+
+      pendingVelocityRef.current = handoff.velocity;
+      pendingSpringRef.current = handoff.spring;
+      animateSquishToRest(isMotionReduced);
+
+      const liveX = pillCenterX.get();
+      const projectedX = isMotionReduced
+        ? liveX
+        : liveX + projectMomentum(releaseVelocity, APPLE_DECELERATION_RATE);
+      const targetTab =
+        resolveNearestTab(projectedX, currentTabs) ??
+        controller.store.getState().activeValue;
+      const targetRect = currentTabs.find((t) => t.value === targetTab);
+      const remainingPx = targetRect ? Math.abs(targetRect.centerX - liveX) : 0;
+      const explicitDistance =
+        isMotionReduced || Math.abs(releaseVelocity) >= 80 || remainingPx < 8
+          ? 0
+          : 1;
+
+      controller.commitDrag(targetTab, explicitDistance);
+      if (
+        isPointerOutsideElement(
+          endEvent.clientX,
+          endEvent.clientY,
+          containerEl.getBoundingClientRect(),
+        )
+      ) {
+        controller.leaveTabs();
+      }
+      onChange?.(targetTab);
+    };
+
+    cleanupListenersRef.current?.();
+    cleanupListenersRef.current = cleanupSession;
+    window.addEventListener("pointermove", onWindowPointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    return true;
+  };
+
+  const getTabDimensionsForValue = (val: TabValue) => {
+    const match = controller.getTabGeometries().find((t) => t.value === val);
+    return match
+      ? { width: match.width, height: match.height }
+      : { width: 120, height: BASE_PILL_HEIGHT };
+  };
+
+  const isGrabActive = () => hasActiveGrabRef.current;
 
   return {
     pillCenterX,

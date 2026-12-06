@@ -1,7 +1,6 @@
 import {
   createContext,
   use,
-  useCallback,
   useLayoutEffect,
   useRef,
   type CSSProperties,
@@ -13,10 +12,8 @@ import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { useRipple } from "./internal/useRipple";
 import DraggableTabHighlight from "./internal/DraggableTabHighlight";
 import { useDraggableTabs } from "./internal/useDraggableTabs";
-import type {
-  TabsPhysicsController,
-  TabValue,
-} from "./internal/liquidGlassStore";
+import type { TabsPhysicsController } from "./internal/liquidGlassStore";
+import type { TabValue } from "./internal/tabScaleMath";
 import { TabsProvider, type TabsShellProps } from "./internal/TabsShell";
 import { useTabsShellController } from "./internal/useTabsShell";
 import { getDefaultTabRadius } from "./internal/liquidGlassUtils";
@@ -28,9 +25,7 @@ import {
 import { DEFAULT_STYLE, type TabOrientation } from "./internal/types";
 
 type DraggableTabsProps<T extends string | number = string | number> =
-  TabsShellProps<T> & {
-    capsuleOffsetX?: MotionValue<number>;
-  };
+  TabsShellProps<T>;
 
 type DraggableTabProps = TabButtonBaseProps;
 
@@ -54,7 +49,6 @@ const DraggableTabsContext = createContext<DraggableTabsContextValue | null>(
 interface DraggableTabsControllerProps {
   controller: TabsPhysicsController;
   containerRef: RefObject<HTMLDivElement | null>;
-  capsuleOffsetX?: MotionValue<number>;
   registerBridge: (bridge: DraggableTabBridge | null) => void;
   scaleX: MotionValue<number>;
   scaleY: MotionValue<number>;
@@ -71,7 +65,6 @@ interface DraggableTabsControllerProps {
 function DraggableTabsController({
   controller,
   containerRef,
-  capsuleOffsetX,
   registerBridge,
   scaleX,
   scaleY,
@@ -89,7 +82,6 @@ function DraggableTabsController({
   const draggable = useDraggableTabs({
     controller,
     containerRef,
-    capsuleOffsetX,
     isTouchDevice,
     prefersReducedMotion,
     onChange,
@@ -162,7 +154,6 @@ function DraggableTabs<T extends TabValue>({
   highlightStyle = DEFAULT_STYLE,
   style,
   role = "tablist",
-  capsuleOffsetX,
   ...rest
 }: Readonly<DraggableTabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
@@ -176,9 +167,9 @@ function DraggableTabs<T extends TabValue>({
   );
   const bridgeRef = useRef<DraggableTabBridge | null>(null);
 
-  const registerBridge = useCallback((bridge: DraggableTabBridge | null) => {
+  const registerBridge = (bridge: DraggableTabBridge | null) => {
     bridgeRef.current = bridge;
-  }, []);
+  };
 
   const canLeaveTabs = () =>
     !(isDraggable && bridgeRef.current?.isGrabActive());
@@ -230,7 +221,6 @@ function DraggableTabs<T extends TabValue>({
           <DraggableTabsController
             controller={shell.controller}
             containerRef={shell.containerRef}
-            capsuleOffsetX={capsuleOffsetX}
             registerBridge={registerBridge}
             scaleX={shell.scaleX}
             scaleY={shell.scaleY}

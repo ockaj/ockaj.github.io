@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: LiquidGlass primitive selection, optical pill padding, concentric corner geometry, and blur layering.
+description: LiquidGlass primitive selection, internal physics module layout, optical pill padding, concentric corner geometry, and blur layering.
 ---
 
 # LiquidGlass Guidelines
@@ -8,13 +8,14 @@ description: LiquidGlass primitive selection, optical pill padding, concentric c
 Import primitives directly from `src/components/LiquidGlass/{Glass,Button,StaticGlass,Tabs,DraggableTabs}` (enforced by `eslint/boundaries.js`).
 
 - **Primitive selection:**
-  - `LiquidGlassButton` — standalone buttons and CTA anchor links (instead of raw `<button>` or styled CTA `<a>`).
+  - `LiquidGlassButton` — standalone buttons and CTA anchor links.
   - `InteractiveGlass` — clickable cards and tactile surfaces (`as="article" | "button" | "a" | "div" | "span"`).
   - `StaticGlass` — non-interactive containers, toolbars, and layout shells (zero physics overhead).
-  - `Tabs` / `Tab` — segmented controls and view switchers (`variant="capsule"` for floating stadium pills; `variant="segmented"` for card selectors). Use `DraggableTabs` for draggable top nav pills.
+  - `Tabs` / `Tab` — segmented controls and view switchers (`variant="capsule"` for floating stadium pills; `variant="segmented"` for card selectors). Use `DraggableTabs` for draggable horizontal pills.
+- **Internal module split:** Keep pure physics/math in `internal/{glassGestureEngine,tabScaleMath,tabDragPhysics}.ts`, store coordination in `internal/liquidGlassStore.ts`, and React hooks/renderers thin. Gate spring/sheen writes on enabled flags (`effectiveMagnetic`, `effectiveSpringScale`, `enableSheen`) so disabled effects cost zero ticks.
 - **Concentric corner geometry:** For nested controls (`variant="segmented"`), keep $R_{\text{inner}} = R_{\text{outer}} - \text{padding}$ (e.g. outer `rounded-xl` + `p-1` + inner `rounded-lg`).
 - **Optical pill padding:** Use `p-optical-pill-*` on primary `rounded-full` `LiquidGlassButton` CTAs and `p-optical-compact-*` on secondary utility pills; add `pill-icon-start` / `pill-icon-end` when an icon sits at the pill edge. Keep explicit `size-*` / `h-*` on icon-only buttons and height-matched controls.
 - **Layering & blur restraint:**
-  - Place outer elevation shadows (`shadow-glass`) on the root glass element, never on child overlays clipped by `overflow-hidden`.
-  - Apply `--mask-vertical-rim` only to rim-only layers (`::after` or `InnerBorderOverlay`), never on elements that paint a `background` fill.
-  - Omit `backdrop-blur-*` on nested controls over high-opacity surfaces (`bg-surface/85`+) inside an already blurred glass parent.
+  - Place outer elevation shadows (`shadow-glass`) on the root glass element so `overflow-hidden` keeps shadows intact.
+  - Apply `--mask-vertical-rim` exclusively to rim-only layers (`::after` or `InnerBorderOverlay`) rather than elements painting a `background` fill.
+  - Skip `backdrop-blur-*` on nested controls over high-opacity surfaces (`bg-surface/85`+) inside an already blurred glass parent.

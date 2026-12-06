@@ -19,12 +19,10 @@ import {
   PanInfo,
 } from "motion/react";
 import { X } from "./Icons";
+import DialogBackdrop from "./DialogBackdrop";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { SPRING } from "../utils/springConfig";
-import {
-  getBackdropTransition,
-  REDUCED_MOTION_TRANSITION,
-} from "../utils/motionVariants";
+import { REDUCED_MOTION_TRANSITION } from "../utils/motionVariants";
 import {
   useIsMobile,
   useIsTouchDevice,
@@ -53,7 +51,6 @@ interface DrawerCustom {
 interface DrawerContextValue {
   canDrag: boolean;
   dragControls: DragControls;
-  onClose: () => void;
 }
 
 const DrawerContext = createContext<DrawerContextValue | null>(null);
@@ -171,26 +168,6 @@ function useSyntheticClickSuppression() {
   };
 
   return suppressSyntheticClick;
-}
-
-function DrawerBackdrop() {
-  const { onClose } = useDrawerContext();
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const transition = getBackdropTransition(prefersReducedMotion);
-
-  return (
-    <Dialog.Backdrop
-      onClick={onClose}
-      render={
-        <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition }}
-          exit={{ opacity: 0, transition }}
-          className="fixed inset-0 z-90 overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm"
-        />
-      }
-    />
-  );
 }
 
 interface DrawerHeaderProps {
@@ -421,7 +398,6 @@ function BaseDrawer({
   const drawerContextValue: DrawerContextValue = {
     canDrag,
     dragControls,
-    onClose,
   };
 
   const handleExitComplete = () => {
@@ -446,7 +422,7 @@ function BaseDrawer({
         {open ? (
           <Dialog.Portal keepMounted>
             <DrawerContext value={drawerContextValue}>
-              <DrawerBackdrop />
+              <DialogBackdrop onClick={onClose} />
 
               <Dialog.Popup
                 ref={popupRef}

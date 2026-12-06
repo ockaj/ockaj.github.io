@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
+import DialogBackdrop from "../DialogBackdrop";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
@@ -11,10 +12,7 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import {
-  modalVariants,
-  getBackdropTransition,
-} from "../../utils/motionVariants";
+import { modalVariants } from "../../utils/motionVariants";
 import { EASE } from "../../utils/springConfig";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
@@ -334,23 +332,7 @@ function PdfViewerModal() {
         {isOpen ? (
           <Dialog.Portal keepMounted>
             {/* Backdrop */}
-            <Dialog.Backdrop
-              onClick={close}
-              render={
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{
-                    opacity: 1,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  exit={{
-                    opacity: 0,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  className="fixed inset-0 z-90 overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm"
-                />
-              }
-            />
+            <DialogBackdrop onClick={close} />
 
             {/* Modal Viewport Container */}
             <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">

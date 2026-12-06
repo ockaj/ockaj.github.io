@@ -27,7 +27,7 @@ import {
   selectDraggableTabSnapshotSlice,
   selectTabSnapshotSlice,
   type TabValue,
-} from "./liquidGlassStore";
+} from "./tabScaleMath";
 import { TabHighlight } from "./TabHighlight";
 import { useTabsContext } from "./useTabsShell";
 

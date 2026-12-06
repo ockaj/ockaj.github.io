@@ -8,8 +8,8 @@ import {
   resolveBaseRadius,
   resolveContextHighlightClass,
 } from "../internal/liquidGlassUtils";
+import { createTabsController } from "../internal/liquidGlassStore";
 import {
-  createTabsController,
   computeVelocityScales,
   computeDragVelocityScaleX,
   REF_VELOCITY,
@@ -18,13 +18,11 @@ import {
   LANDING_PULSE_MS,
   TRAVEL_IMPULSE_MS,
   type TabGeometry,
-} from "../internal/liquidGlassStore";
+} from "../internal/tabScaleMath";
 import {
   computeDragVelocityScaleY,
   projectMomentum,
-  clampCenterWithRubberBand,
   clampPillCenterForEdgePull,
-  computeCapsuleEdgeOffsetX,
   clampPillScaleXForTrack,
   interpolateTabField,
   resolveNearestTab,
@@ -808,27 +806,6 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
       expect(projectMomentum(500, 0)).toBe(0);
     });
 
-    it("clamps center with progressive rubber-band resistance at both bar edges", () => {
-      expect(clampCenterWithRubberBand(264, mockTabs)).toBe(264);
-
-      const leftPullSmall = clampCenterWithRubberBand(80, mockTabs);
-      const leftPullLarge = clampCenterWithRubberBand(-100, mockTabs);
-      expect(leftPullSmall).toBeLessThan(100);
-      expect(leftPullSmall).toBeGreaterThan(80);
-      expect(leftPullLarge).toBeLessThan(leftPullSmall);
-      expect(leftPullLarge).toBeGreaterThan(60);
-
-      const rightPullSmall = clampCenterWithRubberBand(466, mockTabs);
-      const rightPullLarge = clampCenterWithRubberBand(700, mockTabs);
-      expect(rightPullSmall).toBeGreaterThan(446);
-      expect(rightPullSmall).toBeLessThan(466);
-      expect(rightPullLarge).toBeGreaterThan(rightPullSmall);
-      expect(rightPullLarge).toBeLessThan(486);
-
-      expect(clampCenterWithRubberBand(100, [])).toBe(0);
-      expect(clampCenterWithRubberBand(NaN, mockTabs)).toBe(0);
-    });
-
     it("continuously interpolates width across unequal tabs and resolves nearest tab", () => {
       expect(interpolateTabField(100, mockTabs, "width", 120)).toBe(200);
       expect(interpolateTabField(182, mockTabs, "width", 120)).toBeCloseTo(
@@ -984,26 +961,18 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
       controller.destroy();
     });
 
-    it("bounds pill edge pull inside the track and transfers overscroll to the capsule", () => {
+    it("bounds pill edge pull inside the track", () => {
       expect(clampPillCenterForEdgePull(264, mockTabs)).toBe(264);
-      expect(computeCapsuleEdgeOffsetX(264, mockTabs)).toBe(0);
 
       const leftPill = clampPillCenterForEdgePull(-100, mockTabs);
-      const leftCapsule = computeCapsuleEdgeOffsetX(-100, mockTabs);
       expect(leftPill).toBeLessThan(100);
       expect(leftPill).toBeGreaterThan(98);
-      expect(leftCapsule).toBeLessThan(0);
-      expect(leftCapsule).toBeGreaterThan(-4);
 
       const rightPill = clampPillCenterForEdgePull(700, mockTabs);
-      const rightCapsule = computeCapsuleEdgeOffsetX(700, mockTabs);
       expect(rightPill).toBeGreaterThan(446);
       expect(rightPill).toBeLessThan(448);
-      expect(rightCapsule).toBeGreaterThan(0);
-      expect(rightCapsule).toBeLessThan(4);
 
       expect(clampPillCenterForEdgePull(100, [])).toBe(0);
-      expect(computeCapsuleEdgeOffsetX(NaN, mockTabs)).toBe(0);
     });
 
     it("clamps horizontal stretch at outer track edges while leaving center stretch untouched", () => {

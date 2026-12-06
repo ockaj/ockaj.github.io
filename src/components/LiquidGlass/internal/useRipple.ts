@@ -1,5 +1,5 @@
 import { type PointerEvent } from "react";
-import { useMotionValue, animate } from "motion/react";
+import { useMotionValue, animate, frame } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
 import { ripple as rippleCfg } from "./config";
 
@@ -29,13 +29,18 @@ export function useRipple(enabled: boolean) {
   const handlePointerDown = (e: PointerEvent<HTMLElement>) => {
     if (!enabled) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    triggerAt(
-      e.clientX - rect.left,
-      e.clientY - rect.top,
-      rect.width,
-      rect.height,
-    );
+    const target = e.currentTarget;
+    const { clientX, clientY } = e;
+    frame.read(() => {
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      triggerAt(
+        clientX - rect.left,
+        clientY - rect.top,
+        rect.width,
+        rect.height,
+      );
+    });
   };
 
   return {

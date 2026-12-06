@@ -5,16 +5,14 @@ import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { FaqItem } from "./FaqItem";
 import { FAQ_ITEMS } from "../../data/faqData";
-import { isBoneyardBuild } from "../../utils/boneyard";
 import { navigateTo } from "../../hooks/useAppNavigation";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
-  SECTION_VIEWPORT,
+  getSectionRevealProps,
 } from "../../utils/motionVariants";
 
-const isBuildMode = isBoneyardBuild();
 const containerVariants = containerStaggerVariants(0.05);
 const cardVariants = cardStaggerVariants;
 
@@ -31,9 +29,7 @@ function Faq() {
       <m.div
         custom={prefersReducedMotion}
         variants={containerVariants}
-        initial={isBuildMode ? "visible" : "hidden"}
-        whileInView={isBuildMode ? undefined : "visible"}
-        viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
+        {...getSectionRevealProps()}
         className="flex flex-col gap-4"
       >
         {FAQ_ITEMS.length === 0 ? (

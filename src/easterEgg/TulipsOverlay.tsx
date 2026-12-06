@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../components/Icons";
+import DialogBackdrop from "../components/DialogBackdrop";
 import { useModal } from "../hooks/useAppNavigation";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { getBackdropTransition } from "../utils/motionVariants";
@@ -26,22 +27,7 @@ export default function TulipsOverlay() {
       <AnimatePresence>
         {isOpen ? (
           <Dialog.Portal keepMounted>
-            <Dialog.Backdrop
-              render={
-                <m.div
-                  initial={{ opacity: 0 }}
-                  animate={{
-                    opacity: 1,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  exit={{
-                    opacity: 0,
-                    transition: getBackdropTransition(prefersReducedMotion),
-                  }}
-                  className="fixed inset-0 z-90 overscroll-none bg-black"
-                />
-              }
-            />
+            <DialogBackdrop className="fixed inset-0 z-90 overscroll-none bg-black" />
 
             <Dialog.Viewport className="fixed inset-0 z-100 flex h-dvh flex-col overflow-hidden">
               <Dialog.Popup

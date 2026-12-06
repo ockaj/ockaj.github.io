@@ -7,7 +7,7 @@ import {
   resolveReleaseRecoilVelocity,
   MAX_BOUNDARY_SQUISH_SCALE_X,
 } from "../internal/tabDragPhysics";
-import type { TabGeometry } from "../internal/liquidGlassStore";
+import type { TabGeometry } from "../internal/tabScaleMath";
 
 describe("tabDragPhysics boundary collision squish & recoil oscillator", () => {
   const mockTabs: readonly TabGeometry[] = [

@@ -5,15 +5,12 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import JournalEntry from "./JournalEntry";
 import JournalDrawer from "./JournalDrawer";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
-
-import { isBoneyardBuild } from "../../utils/boneyard";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
-  SECTION_VIEWPORT,
+  getSectionRevealProps,
 } from "../../utils/motionVariants";
 
-const isBuildMode = isBoneyardBuild();
 const containerVariants = containerStaggerVariants();
 const cardVariants = cardStaggerVariants;
 
@@ -39,9 +36,7 @@ function Journal() {
             custom={prefersReducedMotion}
             className="flex flex-col gap-8 md:gap-10"
             variants={containerVariants}
-            initial={isBuildMode ? "visible" : "hidden"}
-            whileInView={isBuildMode ? undefined : "visible"}
-            viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
+            {...getSectionRevealProps()}
           >
             {ARTICLES.map((article) => (
               <m.div

@@ -11,16 +11,9 @@ import {
 import { useModal, navigateTo } from "../../hooks/useAppNavigation";
 import { useAppStore } from "../../store/useAppStore";
 import { cn } from "cn";
+import { PRIMARY_NAV_LINKS } from "../../constants/sections";
 import { SPRING } from "../../utils/springConfig";
 import MobileMenu from "./MobileMenu";
-
-const NAV_LINKS = [
-  { id: "work", label: "Case Studies" },
-  { id: "skills", label: "Skills" },
-  { id: "processes", label: "Process Library" },
-  { id: "journal", label: "Journal" },
-  { id: "faq", label: "FAQ" },
-] as const;
 
 function getCloseIconAnim(isOpen: boolean, isMotionReduced: boolean) {
   if (isMotionReduced) {
@@ -171,7 +164,7 @@ export default function Navbar() {
 
             {/* Nav links (Desktop Only) */}
             <div className="hidden items-center gap-0.5 md:flex">
-              {NAV_LINKS.map((link) => (
+              {PRIMARY_NAV_LINKS.map((link) => (
                 <DraggableTab
                   key={link.id}
                   value={link.id}
@@ -236,7 +229,7 @@ export default function Navbar() {
           <MobileMenu
             isOpen={isOpen}
             active={active}
-            navLinks={NAV_LINKS}
+            navLinks={PRIMARY_NAV_LINKS}
             onClose={closeNavModal}
             onChange={handleNav}
           />

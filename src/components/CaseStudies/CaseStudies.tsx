@@ -5,14 +5,12 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import CaseStudyCard from "./CaseStudyCard";
 import CaseStudyDrawer from "./CaseStudyDrawer";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
-import { isBoneyardBuild } from "../../utils/boneyard";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
-  SECTION_VIEWPORT,
+  getSectionRevealProps,
 } from "../../utils/motionVariants";
 
-const isBuildMode = isBoneyardBuild();
 const containerVariants = containerStaggerVariants();
 const cardVariants = cardStaggerVariants;
 
@@ -36,9 +34,7 @@ function CaseStudies() {
             custom={prefersReducedMotion}
             className="space-y-6 md:space-y-8"
             variants={containerVariants}
-            initial={isBuildMode ? "visible" : "hidden"}
-            whileInView={isBuildMode ? undefined : "visible"}
-            viewport={isBuildMode ? undefined : SECTION_VIEWPORT}
+            {...getSectionRevealProps()}
           >
             {CASE_STUDIES.map((study) => (
               <m.div

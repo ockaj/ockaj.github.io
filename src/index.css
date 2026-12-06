@@ -552,10 +552,6 @@ p {
   padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
-@utility pb-safe-12 {
-  padding-bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
-}
-
 @utility top-safe-4 {
   top: calc(1rem + env(safe-area-inset-top, 0px));
 }
@@ -656,7 +652,6 @@ p {
 
 .liquid-glass-specular-bevel {
   pointer-events: none;
-  will-change: opacity, box-shadow;
 }
 
 .liquid-glass-vertical-rim {
@@ -843,7 +838,11 @@ p {
   }
 
   .liquid-glass-btn-tinted {
-    background-color: color-mix(in oklch, var(--glass-fill) 32%, hsl(var(--bg)));
+    background-color: color-mix(
+      in oklch,
+      var(--glass-fill) 32%,
+      hsl(var(--bg))
+    );
     outline: 1px solid hsl(var(--text) / 0.5);
   }
 

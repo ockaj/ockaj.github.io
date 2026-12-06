@@ -16,6 +16,7 @@ import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
 import { requestIdle, cancelIdle } from "../utils/idleCallback";
+import { isConnectionConstrained } from "../utils/connection";
 import { loadPdfViewerModal } from "../lazyComponents";
 import { prefetchAsset } from "../utils/quicklink";
 import { SPRING } from "../utils/springConfig";
@@ -168,11 +169,12 @@ function Hero() {
   const isMobile = useIsMobile();
 
   useEffect(() => {
-    if (useAppStore.getState().hasCvMounted) return;
+    if (useAppStore.getState().hasCvMounted || isConnectionConstrained()) {
+      return;
+    }
 
     const handle = requestIdle(
       () => {
-        useAppStore.getState().mountCv();
         void loadPdfViewerModal();
       },
       { timeout: 2000 },

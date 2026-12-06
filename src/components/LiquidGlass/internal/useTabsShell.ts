@@ -17,8 +17,8 @@ import {
   createTabsController,
   type ReadonlyTabsStore,
   type TabsPhysicsController,
-  type TabValue,
 } from "./liquidGlassStore";
+import type { TabValue } from "./tabScaleMath";
 import type { TabOrientation, TabVariant } from "./types";
 
 export interface TabsContextValue {

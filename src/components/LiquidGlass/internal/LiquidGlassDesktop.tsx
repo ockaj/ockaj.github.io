@@ -5,7 +5,6 @@ import {
 import {
   m,
   useComposedRefs,
-  useTransform,
   type MotionStyle,
   type MotionValue,
 } from "motion/react";
@@ -22,7 +21,6 @@ import {
   createKeyboardClickHandler,
   TAG_MAP,
   resolveGlassSurfaceProps,
-  computeReactiveSheenBoxShadow,
 } from "./liquidGlassUtils";
 import {
   InnerBorderOverlay,
@@ -103,6 +101,7 @@ export default function LiquidGlassDesktop({
     effectiveMagnetic,
     effectiveSpringScale,
     magneticStrength,
+    enableSheen: !isMotionReduced,
   });
 
   const {
@@ -200,22 +199,16 @@ export default function LiquidGlassDesktop({
   const Tag = href ? m.a : (TAG_MAP[as] ?? m.div);
   const rendersFullEffects = !isMotionReduced;
 
-  const reactiveBoxShadow = useTransform(() =>
-    computeReactiveSheenBoxShadow(
-      physics.springX.get(),
-      physics.springY.get(),
-      physics.springHolding.get(),
-      physics.width.get(),
-      physics.height.get(),
-    ),
-  );
-
   return (
     <Tag ref={handleRef} onClickCapture={handleClickCapture} {...tagProps}>
       {rendersFullEffects ? (
         <DesktopEffectsOverlay
           roundedClass={roundedClass}
-          boxShadow={reactiveBoxShadow}
+          springX={physics.springX}
+          springY={physics.springY}
+          springHolding={physics.springHolding}
+          width={physics.width}
+          height={physics.height}
           opacity={physics.sheenOpacity}
         />
       ) : null}

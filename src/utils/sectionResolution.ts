@@ -3,15 +3,7 @@
  * Complies with ASD-STE100 Simplified Technical English.
  */
 
-const SECTION_SET = new Set<string>([
-  "home",
-  "work",
-  "skills",
-  "processes",
-  "journal",
-  "faq",
-  "contact",
-]);
+import { SECTION_ID_SET } from "../constants/sections";
 
 const PERCENT_ENCODED_RE = /(?:%[0-9a-fA-F]{2})+/g;
 const CSS_ESCAPE_SPECIAL_RE = /(["\\])/g;
@@ -88,7 +80,7 @@ export function resolveSectionFromHash(hash: string): string {
   const clean = normalizeHash(hash);
   if (!clean) return "home";
 
-  if (SECTION_SET.has(clean)) {
+  if (SECTION_ID_SET.has(clean)) {
     return clean;
   }
 

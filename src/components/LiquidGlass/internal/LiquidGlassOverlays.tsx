@@ -1,6 +1,7 @@
 import { type CSSProperties } from "react";
-import { m, type MotionValue } from "motion/react";
+import { m, useTransform, type MotionValue } from "motion/react";
 import { cn } from "cn";
+import { computeReactiveSheenBoxShadow } from "./liquidGlassUtils";
 
 export function InnerBorderOverlay({
   borderActiveClasses,
@@ -33,13 +34,31 @@ export function InnerBorderOverlay({
 
 export function DesktopEffectsOverlay({
   roundedClass,
-  boxShadow,
+  springX,
+  springY,
+  springHolding,
+  width,
+  height,
   opacity,
 }: Readonly<{
   roundedClass: string;
-  boxShadow: MotionValue<string>;
+  springX: MotionValue<number>;
+  springY: MotionValue<number>;
+  springHolding: MotionValue<number>;
+  width: MotionValue<number>;
+  height: MotionValue<number>;
   opacity: MotionValue<number>;
 }>) {
+  const boxShadow = useTransform(() =>
+    computeReactiveSheenBoxShadow(
+      springX.get(),
+      springY.get(),
+      springHolding.get(),
+      width.get(),
+      height.get(),
+    ),
+  );
+
   return (
     <m.span
       className={cn(
