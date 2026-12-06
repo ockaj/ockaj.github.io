@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
-  <path d="M3.25 5.75H10.75M7 3.75V5.75M9.5 5.75C9 8.75 7 11.25 4 12.5M5.5 8.25C6.5 9.75 8 11.25 10 12.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M11.25 16.25L14 9.25L16.75 16.25M12.15 14H15.85" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="10" cy="10" r="7.75" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" />
+  <ellipse cx="10" cy="10" rx="3.25" ry="7.75" stroke="currentColor" stroke-width="1.5" />
+  <path d="M2.25 10H17.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
 </svg>

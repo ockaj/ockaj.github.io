@@ -521,19 +521,28 @@ export function MapPin(props: Readonly<IconProps>) {
 export function Languages(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
-      <path
-        d="M3.25 5.75H10.75M7 3.75V5.75M9.5 5.75C9 8.75 7 11.25 4 12.5M5.5 8.25C6.5 9.75 8 11.25 10 12.25"
+      <circle
+        cx="10"
+        cy="10"
+        r="7.75"
+        fill="currentColor"
+        fillOpacity="0.18"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      />
+      <ellipse
+        cx="10"
+        cy="10"
+        rx="3.25"
+        ry="7.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
       />
       <path
-        d="M11.25 16.25L14 9.25L16.75 16.25M12.15 14H15.85"
+        d="M2.25 10H17.75"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </IconBase>
   );

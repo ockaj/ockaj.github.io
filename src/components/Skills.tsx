@@ -1,7 +1,14 @@
 import { m } from "motion/react";
-import { BoxIcon, Zap, Database, Briefcase, Palette, FileText } from "./Icons";
+import {
+  BoxIcon,
+  Zap,
+  Database,
+  Briefcase,
+  Palette,
+  FileText,
+  Languages,
+} from "./Icons";
 import { StaticGlass } from "./LiquidGlass/StaticGlass";
-import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { cn } from "cn";
 import {
@@ -149,9 +156,9 @@ function Skills() {
           >
             <div className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8">
               <div className="flex items-center gap-3 md:col-span-4 md:border-r md:border-white/8 md:pr-6">
-                <BpmnNodeBadge
-                  type="gateway-parallel"
-                  className="translate-y-px"
+                <Languages
+                  size={20}
+                  className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
                 />
                 <h3 className="text-lg font-semibold text-text-primary">
                   Languages
