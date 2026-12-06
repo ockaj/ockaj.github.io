@@ -446,7 +446,7 @@ function BaseDrawer({
                     onDragEnd={handleDragEnd}
                     style={canDrag ? DRAG_TOUCH_STYLE : undefined}
                     className={cn(
-                      "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer focus:outline-none md:bg-surface/90 md:backdrop-blur-2xl",
+                      "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer focus:outline-none md:bg-surface/95",
                       maxWidthClass,
                       canDrag && "will-change-transform",
                     )}

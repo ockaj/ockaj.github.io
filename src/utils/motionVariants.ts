@@ -179,8 +179,8 @@ export const heroContainerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
+      staggerChildren: 0.08,
+      delayChildren: 0,
     },
   },
 };
@@ -193,7 +193,7 @@ export const heroNameVariants: Variants = {
   visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
     y: 0,
-    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.hero,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.stage,
   }),
 };
 
@@ -215,16 +215,12 @@ export const heroScrollIndicatorVariants: Variants = {
 };
 
 export const heroScrollCircleVariants: Variants = {
-  initial: { stroke: "rgba(255, 255, 255, 0.12)", scale: 1 },
+  initial: { opacity: 0.25, scale: 1 },
   animate: {
-    stroke: [
-      "rgba(255, 255, 255, 0.12)",
-      "hsl(244, 75%, 76%)",
-      "rgba(255, 255, 255, 0.12)",
-    ],
+    opacity: [0.25, 0.95, 0.25],
     scale: 1,
     transition: {
-      stroke: {
+      opacity: {
         duration: 1.8,
         repeat: Infinity,
         repeatDelay: 0.6,
@@ -234,23 +230,19 @@ export const heroScrollCircleVariants: Variants = {
     },
   },
   hover: {
-    stroke: "hsl(244, 75%, 76%)",
+    opacity: 1,
     scale: 1.15,
     transition: SPRING.hero,
   },
 };
 
 export const heroScrollLineVariants: Variants = {
-  initial: { stroke: "rgba(255, 255, 255, 0.12)", strokeDashoffset: 0 },
+  initial: { opacity: 0.25, strokeDashoffset: 0 },
   animate: {
-    stroke: [
-      "rgba(255, 255, 255, 0.12)",
-      "hsl(244, 75%, 76%)",
-      "rgba(255, 255, 255, 0.12)",
-    ],
+    opacity: [0.25, 0.95, 0.25],
     strokeDashoffset: 0,
     transition: {
-      stroke: {
+      opacity: {
         duration: 1.8,
         repeat: Infinity,
         repeatDelay: 0.6,
@@ -260,7 +252,7 @@ export const heroScrollLineVariants: Variants = {
     },
   },
   hover: {
-    stroke: "hsl(244, 75%, 76%)",
+    opacity: 1,
     strokeDashoffset: [0, -6],
     transition: {
       strokeDashoffset: {
@@ -273,16 +265,12 @@ export const heroScrollLineVariants: Variants = {
 };
 
 export const heroScrollArrowVariants: Variants = {
-  initial: { stroke: "rgba(255, 255, 255, 0.12)", y: 0 },
+  initial: { opacity: 0.25, y: 0 },
   animate: {
-    stroke: [
-      "rgba(255, 255, 255, 0.12)",
-      "hsl(244, 75%, 76%)",
-      "rgba(255, 255, 255, 0.12)",
-    ],
+    opacity: [0.25, 0.95, 0.25],
     y: 0,
     transition: {
-      stroke: {
+      opacity: {
         duration: 1.8,
         repeat: Infinity,
         repeatDelay: 0.6,
@@ -292,10 +280,10 @@ export const heroScrollArrowVariants: Variants = {
     },
   },
   hover: {
-    stroke: "hsl(244, 75%, 76%)",
+    opacity: 1,
     y: 1.5,
     transition: {
-      stroke: SPRING.hero,
+      opacity: SPRING.hero,
       y: SPRING.hero,
     },
   },

@@ -1,7 +1,8 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { FileText } from "./Icons";
 import {
   m,
+  useInView,
   usePageInView,
   useScroll,
   useTransform,
@@ -15,8 +16,6 @@ import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
-import { requestIdle, cancelIdle } from "../utils/idleCallback";
-import { isConnectionConstrained } from "../utils/connection";
 import { loadPdfViewerModal } from "../lazyComponents";
 import { prefetchAsset } from "../utils/quicklink";
 import { SPRING } from "../utils/springConfig";
@@ -29,6 +28,9 @@ import {
   heroScrollLineVariants,
   heroScrollArrowVariants,
 } from "../utils/motionVariants";
+
+const HERO_NAME_INITIAL_MOTION = { opacity: 1, y: 12 };
+const HERO_NAME_INITIAL_REDUCED = { opacity: 1, y: 0 };
 
 const CV_BUTTON_ICON = <FileText size={16} />;
 
@@ -52,35 +54,43 @@ const SLOT_TEXT_OPTIONS = {
 
 interface RotatingSpecializationProps {
   prefersReducedMotion: boolean | null;
+  isHeroInView: boolean;
 }
 
 const getNextRoleIndex = (i: number) => (i + 1) % SPECIALIZATIONS.length;
 
 function RotatingSpecialization({
   prefersReducedMotion,
+  isHeroInView,
 }: Readonly<RotatingSpecializationProps>) {
   const [roleIndex, setRoleIndex] = useState(0);
   const isPageInView = usePageInView();
 
   useEffect(() => {
-    if (!isPageInView || prefersReducedMotion) return;
+    if (!isPageInView || !isHeroInView || prefersReducedMotion) return;
 
     const interval = setInterval(() => {
       setRoleIndex(getNextRoleIndex);
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [isPageInView, prefersReducedMotion]);
+  }, [isPageInView, isHeroInView, prefersReducedMotion]);
 
   if (prefersReducedMotion) {
-    return <span>{SPECIALIZATIONS[0]}.</span>;
+    return (
+      <span className="block whitespace-nowrap sm:inline">
+        {SPECIALIZATIONS[0]}.
+      </span>
+    );
   }
 
   return (
-    <SlotText
-      text={SPECIALIZATIONS[roleIndex] + "."}
-      options={SLOT_TEXT_OPTIONS}
-    />
+    <span className="block whitespace-nowrap sm:inline">
+      <SlotText
+        text={SPECIALIZATIONS[roleIndex] + "."}
+        options={SLOT_TEXT_OPTIONS}
+      />
+    </span>
   );
 }
 
@@ -125,7 +135,7 @@ function HeroScrollIndicatorDesktop({
         height="50"
         viewBox="0 0 24 50"
         fill="none"
-        className="text-muted/70 transition-colors duration-300 group-hover:text-accent/60"
+        className="stroke-accent"
         aria-hidden="true"
       >
         {/* Top Open Circle (BPMN Message Flow Start) */}
@@ -167,23 +177,8 @@ function HeroScrollIndicatorDesktop({
 function Hero() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const isMobile = useIsMobile();
-
-  useEffect(() => {
-    if (useAppStore.getState().hasCvMounted || isConnectionConstrained()) {
-      return;
-    }
-
-    const handle = requestIdle(
-      () => {
-        void loadPdfViewerModal();
-      },
-      { timeout: 2000 },
-    );
-
-    return () => {
-      cancelIdle(handle);
-    };
-  }, []);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isHeroInView = useInView(sectionRef, { amount: "some" });
 
   const handleCvPreload = () => {
     useAppStore.getState().mountCv();
@@ -202,7 +197,10 @@ function Hero() {
   };
 
   return (
-    <section className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0">
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0"
+    >
       <m.div
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
@@ -222,6 +220,12 @@ function Hero() {
         {/* Name */}
         <m.h1
           variants={heroNameVariants}
+          initial={
+            prefersReducedMotion
+              ? HERO_NAME_INITIAL_REDUCED
+              : HERO_NAME_INITIAL_MOTION
+          }
+          animate="visible"
           className="leading-1.1 mb-5 pb-1 font-display text-headline-hero tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
         >
           Ondrej Michal Očkaj
@@ -245,6 +249,7 @@ function Hero() {
               Business Analyst &amp;{" "}
               <RotatingSpecialization
                 prefersReducedMotion={prefersReducedMotion}
+                isHeroInView={isHeroInView}
               />
             </span>
           </span>
@@ -269,6 +274,7 @@ function Hero() {
               variant="tinted"
               onClick={handleViewCv}
               onPointerEnter={handleCvPreload}
+              onPointerDown={handleCvPreload}
               onFocus={handleCvPreload}
               className="w-full p-optical-pill-3.5 pill-icon-end sm:w-auto sm:p-optical-pill-4"
               ariaLabel="View CV"

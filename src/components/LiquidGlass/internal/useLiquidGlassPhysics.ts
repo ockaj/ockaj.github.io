@@ -55,6 +55,11 @@ export function useLiquidGlassPhysics({
   ]);
 
   const holdListenersCleanupRef = useRef<(() => void) | null>(null);
+  const cachedRectRef = useRef<{
+    rect: DOMRect;
+    scrollX: number;
+    scrollY: number;
+  } | null>(null);
   const pendingMouseRef = useRef<{
     target: HTMLElement;
     clientX: number;
@@ -118,6 +123,7 @@ export function useLiquidGlassPhysics({
   };
 
   const handleResize = (entry: ResizeObserverEntry) => {
+    cachedRectRef.current = null;
     const { width: nextWidth, height: nextHeight } = getEntryDimensions(entry);
     const committed = engine.resize(nextWidth, nextHeight, syncDimensions);
     if (committed) {
@@ -242,6 +248,11 @@ export function useLiquidGlassPhysics({
     frame.read(() => {
       if (!currentTarget) return;
       const rect = currentTarget.getBoundingClientRect();
+      cachedRectRef.current = {
+        rect,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+      };
       const next = engine.mouseEnter({ clientX, clientY, rect });
       if (!next) return;
       syncDimensions(next.dimensions);
@@ -264,7 +275,20 @@ export function useLiquidGlassPhysics({
       const latest = pendingMouseRef.current;
       pendingMouseRef.current = null;
       if (!latest) return;
-      const rect = latest.target.getBoundingClientRect();
+      const cached = cachedRectRef.current;
+      const rect =
+        cached &&
+        cached.scrollX === window.scrollX &&
+        cached.scrollY === window.scrollY
+          ? cached.rect
+          : latest.target.getBoundingClientRect();
+      if (!cached || cached.rect !== rect) {
+        cachedRectRef.current = {
+          rect,
+          scrollX: window.scrollX,
+          scrollY: window.scrollY,
+        };
+      }
       const next = engine.mouseMove({
         clientX: latest.clientX,
         clientY: latest.clientY,
@@ -277,6 +301,7 @@ export function useLiquidGlassPhysics({
 
   const handleMouseLeave = () => {
     pendingMouseRef.current = null;
+    cachedRectRef.current = null;
     const next = engine.mouseLeave();
     if (!next) return;
     setIsHovered(false);

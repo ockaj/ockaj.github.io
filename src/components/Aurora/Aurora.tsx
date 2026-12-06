@@ -143,16 +143,6 @@ function useAuroraCanvas(
       };
     }
 
-    Object.assign(canvas.style, {
-      position: "absolute",
-      inset: "0",
-      width: "100%",
-      height: "100%",
-      backgroundColor: "transparent",
-      viewTransitionName: "none",
-    });
-    ctn.appendChild(canvas);
-
     const initialW = ctn.clientWidth || window.innerWidth || 1;
     const initialH = ctn.clientHeight || window.innerHeight || 1;
     const initialPreset = isMobileRef.current
@@ -164,6 +154,16 @@ function useAuroraCanvas(
     );
     canvas.width = Math.max(1, Math.round(initialW * initialDpr));
     canvas.height = Math.max(1, Math.round(initialH * initialDpr));
+
+    Object.assign(canvas.style, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      backgroundColor: "transparent",
+      viewTransitionName: "none",
+    });
+    ctn.appendChild(canvas);
 
     const palette = new Float32Array(MAX_STOPS * 3);
     let stopCount = 0;

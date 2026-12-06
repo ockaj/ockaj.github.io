@@ -23,6 +23,7 @@ import {
   Faq,
   PdfViewerModal,
   BpmnOverlay,
+  loadBpmnOverlay,
   TulipsOverlay,
 } from "./lazyComponents";
 
@@ -60,6 +61,12 @@ const completeLoading = () => {
 
 function DesktopBpmnOverlay() {
   const isMobile = useIsMobile();
+  const isBpmnOpen = useAppStore((state) => state.activeModal === "bpmn");
+  const [hasMounted, setHasMounted] = useState(isBpmnOpen);
+
+  if (isBpmnOpen && !hasMounted) {
+    setHasMounted(true);
+  }
 
   useEffect(() => {
     if (isMobile && useAppStore.getState().activeModal === "bpmn") {
@@ -67,7 +74,50 @@ function DesktopBpmnOverlay() {
     }
   }, [isMobile]);
 
-  if (isMobile) return null;
+  useEffect(() => {
+    if (isMobile || hasMounted) return;
+
+    let typed = "";
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement;
+      if (
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          activeEl.getAttribute("contenteditable") === "true")
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
+      if (key === "b" || key === "p" || key === "m" || key === "n") {
+        typed = (typed + key).slice(-4);
+        if (key === "b") {
+          void loadBpmnOverlay();
+          setHasMounted(true);
+        }
+        if (typed === "bpmn") {
+          useAppStore.getState().openModal("bpmn");
+        }
+      } else {
+        typed = "";
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    const tipMountTimer = setTimeout(() => {
+      void loadBpmnOverlay();
+      setHasMounted(true);
+    }, 10000);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      clearTimeout(tipMountTimer);
+    };
+  }, [isMobile, hasMounted]);
+
+  if (isMobile || !hasMounted) return null;
   return (
     <Suspense fallback={null}>
       <BpmnOverlay />

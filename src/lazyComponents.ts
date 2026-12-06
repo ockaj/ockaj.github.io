@@ -12,9 +12,9 @@ export const Faq = lazy(() => import("./components/Faq/Faq.tsx"));
 export const loadPdfViewerModal = () =>
   import("./components/PdfViewerModal/PdfViewerModal.tsx");
 export const PdfViewerModal = lazy(loadPdfViewerModal);
-export const BpmnOverlay = lazy(
-  () => import("./components/Bpmn/BpmnOverlay.tsx"),
-);
+export const loadBpmnOverlay = () =>
+  import("./components/Bpmn/BpmnOverlay.tsx");
+export const BpmnOverlay = lazy(loadBpmnOverlay);
 export const TulipsOverlay = lazy(
   () => import("./easterEgg/TulipsOverlay.tsx"),
 );

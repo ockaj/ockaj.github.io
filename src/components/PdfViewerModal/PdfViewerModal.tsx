@@ -346,7 +346,7 @@ function PdfViewerModal() {
                     animate="visible"
                     exit="hidden"
                     variants={modalVariants}
-                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/90 md:backdrop-blur-2xl"
+                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"
                     style={MODAL_CONTAINER_STYLE}
                   />
                 }

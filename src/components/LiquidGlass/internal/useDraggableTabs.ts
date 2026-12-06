@@ -9,6 +9,7 @@ import {
 import { useStore } from "zustand";
 import {
   animate,
+  frame,
   useMotionValue,
   useSpring,
   useTransform,
@@ -146,15 +147,18 @@ function handleNonEngagedRelease(
   animatePillTo: (x: number, v?: number) => void,
 ) {
   controller.releaseTab(session.val, session.pointerType);
-  if (
-    isPointerOutsideElement(
-      endEvent.clientX,
-      endEvent.clientY,
-      containerEl.getBoundingClientRect(),
-    )
-  ) {
-    controller.leaveTabs();
-  }
+  const { clientX, clientY } = endEvent;
+  frame.read(() => {
+    if (
+      isPointerOutsideElement(
+        clientX,
+        clientY,
+        containerEl.getBoundingClientRect(),
+      )
+    ) {
+      controller.leaveTabs();
+    }
+  });
   const targetRect = currentTabs.find(
     (t) => t.value === controller.getPillTargetValue(),
   );
@@ -672,15 +676,18 @@ export function useDraggableTabs({
           : 1;
 
       controller.commitDrag(targetTab, explicitDistance);
-      if (
-        isPointerOutsideElement(
-          endEvent.clientX,
-          endEvent.clientY,
-          containerEl.getBoundingClientRect(),
-        )
-      ) {
-        controller.leaveTabs();
-      }
+      const { clientX, clientY } = endEvent;
+      frame.read(() => {
+        if (
+          isPointerOutsideElement(
+            clientX,
+            clientY,
+            containerEl.getBoundingClientRect(),
+          )
+        ) {
+          controller.leaveTabs();
+        }
+      });
       onChange?.(targetTab);
     };
 
