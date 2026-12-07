@@ -32,7 +32,7 @@
     "@number-flow/react": "^0.6.2",
     "boneyard-js": "^1.10.0",
     "cn": "^0.5.2",
-    "motion": "^14.14.0",
+    "motion": "^15.0.1",
     "quicklink": "^3.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
