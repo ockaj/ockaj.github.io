@@ -1,4 +1,5 @@
 import {
+  startTransition,
   useState,
   useEffect,
   useLayoutEffect,
@@ -22,6 +23,9 @@ import {
 } from "../utils/motionVariants";
 import { getConnectionRootMargin } from "../utils/connection";
 import { resolveSectionFromHash } from "../utils/sectionResolution";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { StaticGlass } from "./LiquidGlass/StaticGlass";
+import { LiquidGlassButton } from "./LiquidGlass/Button";
 
 interface LazySectionProps {
   id: string;
@@ -40,7 +44,36 @@ const INITIAL_STYLE_MOTION = { opacity: 0, y: 20 };
 const INITIAL_STYLE_REDUCED = { opacity: 0, y: 0 };
 const REDUCED_SECTION_TRANSITION = { duration: 0.15 };
 
+const handleSectionReload = (): void => {
+  window.location.reload();
+};
+
+const SECTION_ERROR_FALLBACK = (
+  <div className="px-6 md:px-10 lg:px-16">
+    <StaticGlass
+      as="div"
+      roundedClass="rounded-2xl"
+      className="flex flex-col items-center justify-center gap-4 p-8 text-center"
+    >
+      <p className="text-sm text-muted">
+        This section could not be loaded. Check your connection and try again.
+      </p>
+      <LiquidGlassButton
+        onClick={handleSectionReload}
+        className="p-optical-compact-3"
+        ariaLabel="Reload page"
+      >
+        Reload page
+      </LiquidGlassButton>
+    </StaticGlass>
+  </div>
+);
+
 type SectionLoadPhase = "idle" | "loading" | "ready";
+
+function transitionToLoading(prev: SectionLoadPhase): SectionLoadPhase {
+  return prev === "idle" ? "loading" : prev;
+}
 
 function isInitialTarget(id: string): boolean {
   if (isBoneyardBuild()) return true;
@@ -111,6 +144,12 @@ function LazySection({
     let idleId: number | null = null;
     const rootMargin = getConnectionRootMargin();
 
+    const beginLoading = () => {
+      startTransition(() => {
+        setLoadPhase(transitionToLoading);
+      });
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -119,7 +158,7 @@ function LazySection({
           idleId = requestIdle(
             () => {
               idleId = null;
-              setLoadPhase((prev) => (prev === "idle" ? "loading" : prev));
+              beginLoading();
             },
             { timeout: 1000 },
           );
@@ -132,7 +171,7 @@ function LazySection({
 
     const unsubscribe = useAppStore.subscribe((state) => {
       if (state.activeSection === id) {
-        setLoadPhase((prev) => (prev === "idle" ? "loading" : prev));
+        beginLoading();
       }
     });
 
@@ -180,15 +219,20 @@ function LazySection({
           )}
         >
           {hasLoaded ? (
-            <BoneSuspense
-              name={bonesName}
-              select="viewport"
-              snapshotConfig={snapshotConfig}
+            <ErrorBoundary
+              fallback={SECTION_ERROR_FALLBACK}
+              onError={handleContentReady}
             >
-              <SuspenseContentBoundary onReady={handleContentReady}>
-                {children}
-              </SuspenseContentBoundary>
-            </BoneSuspense>
+              <BoneSuspense
+                name={bonesName}
+                select="viewport"
+                snapshotConfig={snapshotConfig}
+              >
+                <SuspenseContentBoundary onReady={handleContentReady}>
+                  {children}
+                </SuspenseContentBoundary>
+              </BoneSuspense>
+            </ErrorBoundary>
           ) : (
             <Skeleton
               loading={true}

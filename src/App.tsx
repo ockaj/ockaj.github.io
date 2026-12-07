@@ -1,4 +1,10 @@
-import { Suspense, useEffect, useState, type ComponentProps } from "react";
+import {
+  Suspense,
+  startTransition,
+  useEffect,
+  useState,
+  type ComponentProps,
+} from "react";
 import { AnimatePresence, LazyMotion, domMax } from "motion/react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 
@@ -10,11 +16,15 @@ import LazySection from "./components/LazySection";
 import Aurora from "./components/Aurora/Aurora";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
-import { useIsMobile } from "./hooks/useMediaQuery";
+import { isMobileViewport, useIsMobile } from "./hooks/useMediaQuery";
 import { useNavigation } from "./hooks/useAppNavigation";
 import { useDynamicFavicon } from "./hooks/useDynamicFavicon";
 import { useAppStore } from "./store/useAppStore";
+import { isConnectionConstrained } from "./utils/connection";
+import { requestIdle, cancelIdle } from "./utils/idleCallback";
+import { prefetchAsset } from "./utils/quicklink";
 import {
   CaseStudies,
   Skills,
@@ -22,6 +32,7 @@ import {
   Journal,
   Faq,
   PdfViewerModal,
+  loadPdfViewerModal,
   BpmnOverlay,
   loadBpmnOverlay,
   TulipsOverlay,
@@ -113,21 +124,60 @@ function DesktopBpmnOverlay() {
 
   if (isMobile || !hasMounted) return null;
   return (
-    <Suspense fallback={null}>
-      <BpmnOverlay />
-    </Suspense>
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <BpmnOverlay />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
 function CvModalBoundary() {
   const hasCvMounted = useAppStore((state) => state.hasCvMounted);
+  const isLoading = useAppStore((state) => state.isLoading);
+
+  useEffect(() => {
+    if (isLoading || hasCvMounted || isConnectionConstrained()) return;
+
+    let idleId: number | null = null;
+
+    const scheduleWarmup = () => {
+      idleId = requestIdle(
+        () => {
+          void loadPdfViewerModal();
+          startTransition(() => {
+            useAppStore.getState().mountCv();
+          });
+          if (!isMobileViewport()) {
+            void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+          }
+        },
+        { timeout: 2500 },
+      );
+    };
+
+    if (document.readyState === "complete") {
+      scheduleWarmup();
+    } else {
+      window.addEventListener("load", scheduleWarmup, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", scheduleWarmup);
+      if (idleId !== null) {
+        cancelIdle(idleId);
+      }
+    };
+  }, [isLoading, hasCvMounted]);
 
   if (!hasCvMounted) return null;
 
   return (
-    <Suspense fallback={null}>
-      <PdfViewerModal />
-    </Suspense>
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <PdfViewerModal />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -142,9 +192,11 @@ function EasterEggOverlay() {
   if (!hasMounted) return null;
 
   return (
-    <Suspense fallback={null}>
-      <TulipsOverlay />
-    </Suspense>
+    <ErrorBoundary fallback={null}>
+      <Suspense fallback={null}>
+        <TulipsOverlay />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

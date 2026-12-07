@@ -6,6 +6,26 @@ import "./bones/registry";
 import { configureBoneyard } from "boneyard-js/react";
 import { applyDomTranslatePatch } from "./utils/domTranslatePatch";
 
+const PRELOAD_RELOAD_KEY = "vite_preload_reload_at";
+const PRELOAD_RELOAD_COOLDOWN_MS = 10_000;
+
+if (typeof window !== "undefined") {
+  window.addEventListener("vite:preloadError", (event) => {
+    try {
+      const lastReload = Number(
+        window.localStorage.getItem(PRELOAD_RELOAD_KEY) ?? "0",
+      );
+      if (!lastReload || Date.now() - lastReload > PRELOAD_RELOAD_COOLDOWN_MS) {
+        window.localStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+        event.preventDefault();
+        window.location.reload();
+      }
+    } catch {
+      // Fall through to ErrorBoundary when storage is unavailable.
+    }
+  });
+}
+
 if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
   window.history.scrollRestoration = "manual";
 }

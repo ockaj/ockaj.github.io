@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { startTransition, useState, type MouseEvent } from "react";
 import { FileText } from "./Icons";
 import { m, useScroll, useTransform, useMotionValueEvent } from "motion/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
@@ -8,6 +8,7 @@ import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
 import { loadPdfViewerModal } from "../lazyComponents";
+import { isConnectionConstrained } from "../utils/connection";
 import { prefetchAsset } from "../utils/quicklink";
 import { SPRING } from "../utils/springConfig";
 import {
@@ -116,7 +117,10 @@ function Hero() {
     : HERO_NAME_INITIAL_MOTION;
 
   const handleCvPreload = () => {
-    useAppStore.getState().mountCv();
+    if (isConnectionConstrained()) return;
+    startTransition(() => {
+      useAppStore.getState().mountCv();
+    });
     void loadPdfViewerModal();
     if (!isMobile) {
       void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");

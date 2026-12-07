@@ -19,6 +19,7 @@ import { InteractiveCvView } from "./InteractiveCvView";
 
 const MODAL_CONTAINER_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
+  contain: "layout style paint",
   boxShadow:
     "inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 16px rgba(0, 0, 0, 0.6)",
 };
