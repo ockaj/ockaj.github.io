@@ -1,16 +1,83 @@
 import { prefetch } from "quicklink";
+import { isConnectionConstrained } from "./connection";
 
 const prefetchedSet = new Set<string>();
+const DEFAULT_BATCH_CONCURRENCY = 2;
 
 /**
- * Prefetch a static asset or URL using Quicklink's low-priority idle scheduler.
- * Automatically deduplicates and respects browser Data Saver settings.
+ * Prefetch a single static asset immediately at low priority using Quicklink
+ * (`<link rel="prefetch">` in Chrome/Firefox, `fetch(..., { priority: "low" })` in Safari).
+ * Deduplicates URLs and skips constrained connections (`saveData`, `2g`, `slow-2g`).
+ *
+ * For speculative background prefetches, schedule calls inside `requestIdle`.
  */
-export function prefetchAsset(url: string): void {
-  if (!url || prefetchedSet.has(url)) return;
-  prefetchedSet.add(url);
+export async function prefetchAsset(url: string): Promise<void> {
+  const normalizedUrl = url.trim();
+  if (
+    !normalizedUrl ||
+    prefetchedSet.has(normalizedUrl) ||
+    isConnectionConstrained()
+  ) {
+    return;
+  }
 
-  void prefetch(url).catch(() => {
-    prefetchedSet.delete(url);
-  });
+  prefetchedSet.add(normalizedUrl);
+
+  try {
+    await prefetch(normalizedUrl);
+  } catch {
+    // Non-critical optimization: swallow prefetch errors so callers never fail.
+  }
+}
+
+/**
+ * Prefetch a list of static assets with a concurrency cap so background fetches
+ * do not saturate bandwidth or compete with critical resources.
+ * Returns a cancel function that stops queued (not yet started) prefetches.
+ */
+export function prefetchAssets(
+  urls: readonly string[],
+  options?: { concurrency?: number },
+): () => void {
+  if (urls.length === 0 || isConnectionConstrained()) {
+    return () => {};
+  }
+
+  const queue = Array.from(
+    new Set(
+      urls
+        .map((url) => url.trim())
+        .filter((url) => Boolean(url) && !prefetchedSet.has(url)),
+    ),
+  );
+  if (queue.length === 0) {
+    return () => {};
+  }
+
+  const rawConcurrency = options?.concurrency;
+  const requestedConcurrency =
+    typeof rawConcurrency === "number" && Number.isFinite(rawConcurrency)
+      ? Math.floor(rawConcurrency)
+      : DEFAULT_BATCH_CONCURRENCY;
+  const concurrency = Math.max(
+    1,
+    Math.min(requestedConcurrency, queue.length),
+  );
+
+  let cancelled = false;
+  let index = 0;
+
+  const runNext = (): void => {
+    if (cancelled || index >= queue.length || isConnectionConstrained()) return;
+    const url = queue[index++];
+    void prefetchAsset(url).finally(runNext);
+  };
+
+  for (let i = 0; i < concurrency; i++) {
+    runNext();
+  }
+
+  return () => {
+    cancelled = true;
+  };
 }

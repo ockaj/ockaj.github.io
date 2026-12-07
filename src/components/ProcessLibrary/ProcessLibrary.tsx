@@ -10,7 +10,7 @@ import {
 import { useEntityModal } from "../../hooks/useEntityModal";
 import ProcessLightbox from "../ProcessLightbox/ProcessLightbox";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
-import { prefetchAsset } from "../../utils/quicklink";
+import { prefetchAssets } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
 import { isConnectionConstrained } from "../../utils/connection";
 import {
@@ -54,19 +54,22 @@ function ProcessLibrary() {
   useEffect(() => {
     if (PROCESS_ITEMS.length === 0 || isConnectionConstrained()) return;
 
+    const urlsToPrefetch = PROCESS_ITEMS.map((item) => item.image).filter(
+      (image) => !INITIAL_TOPIC_IMAGES.has(image),
+    );
+    if (urlsToPrefetch.length === 0) return;
+
+    let cancelPrefetch: (() => void) | undefined;
     const handle = requestIdle(
       () => {
-        PROCESS_ITEMS.forEach((item) => {
-          if (!INITIAL_TOPIC_IMAGES.has(item.image)) {
-            prefetchAsset(item.image);
-          }
-        });
+        cancelPrefetch = prefetchAssets(urlsToPrefetch, { concurrency: 2 });
       },
       { timeout: 2000 },
     );
 
     return () => {
       cancelIdle(handle);
+      cancelPrefetch?.();
     };
   }, []);
 

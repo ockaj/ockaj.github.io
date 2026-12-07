@@ -118,7 +118,9 @@ function Hero() {
   const handleCvPreload = () => {
     useAppStore.getState().mountCv();
     void loadPdfViewerModal();
-    prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+    if (!isMobile) {
+      void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+    }
   };
 
   const handleViewCv = () => {
