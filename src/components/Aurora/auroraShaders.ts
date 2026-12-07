@@ -236,7 +236,12 @@ export function createAuroraProgram(
   const vertex = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
   const fragment = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
   const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
+  if (!vertex || !fragment || !program) {
+    if (vertex) gl.deleteShader(vertex);
+    if (fragment) gl.deleteShader(fragment);
+    if (program) gl.deleteProgram(program);
+    return null;
+  }
 
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
@@ -283,6 +288,8 @@ export function createQuadBuffers(gl: WebGL2RenderingContext): {
   const buffer = gl.createBuffer();
   const vao = gl.createVertexArray();
   if (!buffer || !vao) {
+    if (vao) gl.deleteVertexArray(vao);
+    if (buffer) gl.deleteBuffer(buffer);
     return { vao: null, buffer: null };
   }
   gl.bindVertexArray(vao);
@@ -306,6 +313,9 @@ export function createAuroraResources(gl: WebGL2RenderingContext): {
   const program = createAuroraProgram(gl);
   const quad = createQuadBuffers(gl);
   if (!program || !quad.vao || !quad.buffer) {
+    if (quad.vao) gl.deleteVertexArray(quad.vao);
+    if (quad.buffer) gl.deleteBuffer(quad.buffer);
+    if (program) gl.deleteProgram(program.program);
     return null;
   }
   return { program, quad: { vao: quad.vao, buffer: quad.buffer } };

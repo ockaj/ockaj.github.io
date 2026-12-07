@@ -3,7 +3,7 @@ import { ErrorBoundary } from "../ErrorBoundary";
 import { clamp } from "motion/react";
 import AuroraFallback from "./AuroraFallback";
 import {
-  useIsMobile,
+  isMobileViewport,
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
@@ -46,6 +46,31 @@ interface AuroraProps {
   paused?: boolean;
 }
 
+function getAuroraPreset(isMobile: boolean) {
+  return isMobile ? AURORA_CONFIG.mobile : AURORA_CONFIG.desktop;
+}
+
+function resolveViewportDpr(isMobile: boolean): number {
+  const preset = getAuroraPreset(isMobile);
+  return Math.min(window.devicePixelRatio || 1.0, preset.maxDpr);
+}
+
+function syncCanvasSize(
+  canvas: HTMLCanvasElement,
+  width: number,
+  height: number,
+  dpr: number,
+): boolean {
+  const pixelW = Math.max(1, Math.round(width * dpr));
+  const pixelH = Math.max(1, Math.round(height * dpr));
+  if (canvas.width === pixelW && canvas.height === pixelH) {
+    return false;
+  }
+  canvas.width = pixelW;
+  canvas.height = pixelH;
+  return true;
+}
+
 function updatePointerFollow(
   dt: number,
   pointer: { x: number; y: number; inside: boolean },
@@ -69,11 +94,25 @@ function useAuroraCanvas(
   props: Readonly<AuroraProps>,
   container: RefObject<HTMLDivElement | null>,
 ) {
-  const isMobile = useIsMobile();
+  const {
+    colorStops,
+    amplitude,
+    blend,
+    speed,
+    time,
+    height,
+    scale,
+    glow,
+    brightness,
+    layers,
+    mouseInteraction,
+    intro,
+    opacity,
+    paused,
+  } = props;
   const prefersReducedMotion = usePrefersReducedMotion();
   const propsRef = useRef<AuroraProps>(props);
   const prefersReducedMotionRef = useRef(prefersReducedMotion);
-  const isMobileRef = useRef(isMobile);
   const triggerRef = useRef<(() => void) | null>(null);
   const pauseRef = useRef<(() => void) | null>(null);
   const markDirtyRef = useRef<(() => void) | null>(null);
@@ -82,14 +121,68 @@ function useAuroraCanvas(
   const resizeRef = useRef<((entry: ResizeObserverEntry) => void) | null>(null);
 
   useEffect(() => {
-    propsRef.current = props;
+    const prev = propsRef.current;
+    const prevReducedMotion = prefersReducedMotionRef.current;
+    const visualChanged =
+      prev.colorStops !== colorStops ||
+      prev.amplitude !== amplitude ||
+      prev.blend !== blend ||
+      prev.height !== height ||
+      prev.scale !== scale ||
+      prev.glow !== glow ||
+      prev.brightness !== brightness ||
+      prev.layers !== layers ||
+      prev.opacity !== opacity;
+    const timeChanged = prev.time !== time || prev.speed !== speed;
+    const lifecycleChanged =
+      prev.paused !== paused || prevReducedMotion !== prefersReducedMotion;
+
+    propsRef.current = {
+      colorStops,
+      amplitude,
+      blend,
+      speed,
+      time,
+      height,
+      scale,
+      glow,
+      brightness,
+      layers,
+      mouseInteraction,
+      intro,
+      opacity,
+      paused,
+    };
     prefersReducedMotionRef.current = prefersReducedMotion;
-    isMobileRef.current = isMobile;
-    markDirtyRef.current?.();
-    if (prefersReducedMotion && !props.paused) {
+
+    if (visualChanged) {
+      markDirtyRef.current?.();
+    }
+    if (
+      (visualChanged || timeChanged) &&
+      !lifecycleChanged &&
+      prefersReducedMotion &&
+      !paused
+    ) {
       triggerRef.current?.();
     }
-  }, [props, props.paused, prefersReducedMotion, isMobile]);
+  }, [
+    colorStops,
+    amplitude,
+    blend,
+    speed,
+    time,
+    height,
+    scale,
+    glow,
+    brightness,
+    layers,
+    mouseInteraction,
+    intro,
+    opacity,
+    paused,
+    prefersReducedMotion,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
@@ -125,10 +218,15 @@ function useAuroraCanvas(
     }
 
     const activeGl = gl;
+    const loseContextExt = activeGl.getExtension("WEBGL_lose_context");
     let programData = createAuroraProgram(activeGl);
     let quadData = createQuadBuffers(activeGl);
 
     if (!programData || !quadData.vao || !quadData.buffer) {
+      if (quadData.vao) activeGl.deleteVertexArray(quadData.vao);
+      if (quadData.buffer) activeGl.deleteBuffer(quadData.buffer);
+      if (programData) activeGl.deleteProgram(programData.program);
+      loseContextExt?.loseContext();
       console.warn(
         "WebGL shader or buffer creation failed. Applying SVG fallback.",
       );
@@ -143,17 +241,11 @@ function useAuroraCanvas(
       };
     }
 
+    let isMobile = isMobileViewport();
     const initialW = ctn.clientWidth || window.innerWidth || 1;
     const initialH = ctn.clientHeight || window.innerHeight || 1;
-    const initialPreset = isMobileRef.current
-      ? AURORA_CONFIG.mobile
-      : AURORA_CONFIG.desktop;
-    const initialDpr = Math.min(
-      window.devicePixelRatio || 1.0,
-      initialPreset.maxDpr,
-    );
-    canvas.width = Math.max(1, Math.round(initialW * initialDpr));
-    canvas.height = Math.max(1, Math.round(initialH * initialDpr));
+    const initialDpr = resolveViewportDpr(isMobile);
+    syncCanvasSize(canvas, initialW, initialH, initialDpr);
 
     Object.assign(canvas.style, {
       position: "absolute",
@@ -230,9 +322,7 @@ function useAuroraCanvas(
 
       if (configDirty) {
         configDirty = false;
-        const preset = isMobileRef.current
-          ? AURORA_CONFIG.mobile
-          : AURORA_CONFIG.desktop;
+        const preset = getAuroraPreset(isMobile);
         const resolvedLayers =
           propsRef.current.layers !== undefined
             ? clamp(1, MAX_LAYERS, Math.round(propsRef.current.layers))
@@ -313,9 +403,7 @@ function useAuroraCanvas(
         dt = clamp(0.0005, 0.1, rawDeltaSeconds);
       }
 
-      const preset = isMobileRef.current
-        ? AURORA_CONFIG.mobile
-        : AURORA_CONFIG.desktop;
+      const preset = getAuroraPreset(isMobile);
       const targetFps = preset.targetFps;
       if (targetFps > 0) {
         const targetInterval = 1.0 / targetFps;
@@ -387,32 +475,38 @@ function useAuroraCanvas(
     };
     pauseRef.current = pause;
 
-    let w = 0;
-    let h = 0;
+    let w = initialW;
+    let h = initialH;
+    let lastDpr = initialDpr;
     function resize(entry?: ResizeObserverEntry) {
       if (!ctn || !entry) return;
       const [newW, newH] = extractDimensions(entry);
-      if (newW > 0 && newH > 0 && (newW !== w || newH !== h)) {
+      if (newW <= 0 || newH <= 0) return;
+      const nextIsMobile = isMobileViewport();
+      const mobileChanged = nextIsMobile !== isMobile;
+      const currentDpr = resolveViewportDpr(nextIsMobile);
+      if (
+        newW !== w ||
+        newH !== h ||
+        mobileChanged ||
+        currentDpr !== lastDpr
+      ) {
         w = newW;
         h = newH;
+        isMobile = nextIsMobile;
+        lastDpr = currentDpr;
         view.width = w;
         view.height = h;
-        const preset = isMobileRef.current
-          ? AURORA_CONFIG.mobile
-          : AURORA_CONFIG.desktop;
-        const currentDpr = Math.min(
-          window.devicePixelRatio || 1.0,
-          preset.maxDpr,
-        );
-        const pixelW = Math.max(1, Math.round(w * currentDpr));
-        const pixelH = Math.max(1, Math.round(h * currentDpr));
-        if (canvas.width !== pixelW || canvas.height !== pixelH) {
-          canvas.width = pixelW;
-          canvas.height = pixelH;
+        const resized = syncCanvasSize(canvas, w, h, currentDpr);
+        if (resized || mobileChanged) {
           configDirty = true;
         }
         activeGl.viewport(0, 0, canvas.width, canvas.height);
-        if (!isContextLostRef.current && !activeGl.isContextLost()) {
+        if (
+          !isContextLostRef.current &&
+          !activeGl.isContextLost() &&
+          (!propsRef.current.paused || state.reveal > 0)
+        ) {
           render();
         }
         wake();
@@ -421,7 +515,14 @@ function useAuroraCanvas(
     resizeRef.current = resize;
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (
+        event.pointerType !== "mouse" ||
+        prefersReducedMotionRef.current ||
+        (propsRef.current.mouseInteraction ?? AURORA_CONFIG.mouseInteraction) ===
+          false
+      ) {
+        return;
+      }
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       const wasInside = pointer.inside;
@@ -438,8 +539,11 @@ function useAuroraCanvas(
     };
 
     const onPointerLeave = () => {
+      if (!pointer.inside) return;
       pointer.inside = false;
-      wake();
+      if (!prefersReducedMotionRef.current) {
+        wake();
+      }
     };
 
     const handleContextLost = (e: Event) => {
@@ -467,6 +571,9 @@ function useAuroraCanvas(
         }
         programData = restored.program;
         quadData = restored.quad;
+        isMobile = isMobileViewport();
+        lastDpr = resolveViewportDpr(isMobile);
+        syncCanvasSize(canvas, w, h, lastDpr);
         prevStops = null;
         configDirty = true;
         isContextLostRef.current = false;
@@ -488,8 +595,6 @@ function useAuroraCanvas(
       false,
     );
 
-    const loseContextExt = activeGl.getExtension("WEBGL_lose_context");
-
     const handleVisibilityChange = () => {
       if (document.hidden) {
         if (animateId) {
@@ -506,15 +611,10 @@ function useAuroraCanvas(
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onPointerLeave);
-    window.addEventListener("blur", onPointerLeave);
-
-    if (!propsRef.current.paused) {
-      wake();
-    }
-
-    const activeQuad = quadData;
-    const activeProgram = programData;
+    document.documentElement.addEventListener("pointerleave", onPointerLeave, {
+      passive: true,
+    });
+    window.addEventListener("blur", onPointerLeave, { passive: true });
 
     return () => {
       cancelled = true;
@@ -536,9 +636,9 @@ function useAuroraCanvas(
       if (ctn && canvas.parentNode === ctn) {
         ctn.removeChild(canvas);
       }
-      if (activeQuad.vao) activeGl.deleteVertexArray(activeQuad.vao);
-      if (activeQuad.buffer) activeGl.deleteBuffer(activeQuad.buffer);
-      if (activeProgram) activeGl.deleteProgram(activeProgram.program);
+      if (quadData.vao) activeGl.deleteVertexArray(quadData.vao);
+      if (quadData.buffer) activeGl.deleteBuffer(quadData.buffer);
+      if (programData) activeGl.deleteProgram(programData.program);
       loseContextExt?.loseContext();
     };
   }, [container]);
@@ -548,12 +648,12 @@ function useAuroraCanvas(
   });
 
   useEffect(() => {
-    if (props.paused) {
+    if (paused) {
       pauseRef.current?.();
     } else if (triggerRef.current) {
       triggerRef.current();
     }
-  }, [props.paused, prefersReducedMotion]);
+  }, [paused, prefersReducedMotion]);
 
   return { isContextLost };
 }
