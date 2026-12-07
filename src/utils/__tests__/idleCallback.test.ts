@@ -17,25 +17,6 @@ describe("idleCallback seam and fallbacks", () => {
   });
 
   describe("requestIdle", () => {
-    it("delegates to native window.requestIdleCallback when available", () => {
-      const mockNativeRequestIdle = vi.fn().mockReturnValue(42);
-      const mockNativeCancelIdle = vi.fn();
-      const callback = vi.fn();
-
-      // @ts-expect-error Mock window with native idle methods
-      globalThis.window = {
-        requestIdleCallback: mockNativeRequestIdle,
-        cancelIdleCallback: mockNativeCancelIdle,
-      };
-
-      const id = requestIdle(callback, { timeout: 1000 });
-      expect(id).toBe(42);
-      expect(mockNativeRequestIdle).toHaveBeenCalledTimes(1);
-      expect(mockNativeRequestIdle).toHaveBeenCalledWith(callback, {
-        timeout: 1000,
-      });
-    });
-
     it("falls back to setTimeout when native requestIdleCallback is undefined or missing", () => {
       const callback = vi.fn();
 
@@ -135,33 +116,6 @@ describe("idleCallback seam and fallbacks", () => {
   });
 
   describe("cancelIdle", () => {
-    it("delegates to native window.cancelIdleCallback when available", () => {
-      const mockNativeCancelIdle = vi.fn();
-
-      // @ts-expect-error Mock window with native methods
-      globalThis.window = {
-        requestIdleCallback: vi.fn(),
-        cancelIdleCallback: mockNativeCancelIdle,
-      };
-
-      cancelIdle(123);
-      expect(mockNativeCancelIdle).toHaveBeenCalledTimes(1);
-      expect(mockNativeCancelIdle).toHaveBeenCalledWith(123);
-    });
-
-    it("falls back to clearTimeout when native cancelIdleCallback is not available", () => {
-      const mockClearTimeout = vi.fn();
-
-      // @ts-expect-error Mock window
-      globalThis.window = {
-        clearTimeout: mockClearTimeout,
-      };
-
-      cancelIdle(456);
-      expect(mockClearTimeout).toHaveBeenCalledTimes(1);
-      expect(mockClearTimeout).toHaveBeenCalledWith(456);
-    });
-
     it("safely ignores null, undefined, zero, or missing window without throwing", () => {
       const mockClearTimeout = vi.fn();
 

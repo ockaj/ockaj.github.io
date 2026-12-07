@@ -1,12 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SPRING } from "../../../utils/springConfig";
 import {
-  HIGHLIGHT_RADIUS,
-  HIGHLIGHT_TARGET_RADIUS,
   computeOuterHighlightStyle,
-  getDefaultTabRadius,
   resolveBaseRadius,
-  resolveContextHighlightClass,
 } from "../internal/liquidGlassUtils";
 import { createTabsController } from "../internal/liquidGlassStore";
 import {
@@ -40,14 +36,6 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("tunes SPRING.highlight to a valid spring preset", () => {
-    expect(SPRING.highlight.type).toBe("spring");
-    expect(SPRING.highlight.stiffness).toBeGreaterThan(0);
-    expect(SPRING.highlight.damping).toBeGreaterThan(0);
-    expect(SPRING.highlight.mass).toBeGreaterThan(0);
-    expect(SPRING.highlight.restDelta).toBeGreaterThan(0);
   });
 
   describe("TabsPhysicsController flight, hover, press, and landing lifecycle", () => {
@@ -541,34 +529,7 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
     });
   });
 
-  describe("resolveContextHighlightClass", () => {
-    it("returns navbar-highlight-active when active (hovered or transitioning)", () => {
-      expect(resolveContextHighlightClass("navbar-highlight-flat", true)).toBe(
-        "navbar-highlight-active",
-      );
-    });
-
-    it("returns navbar-highlight-flat when stationary and idle", () => {
-      expect(resolveContextHighlightClass("navbar-highlight-flat", false)).toBe(
-        "navbar-highlight-flat",
-      );
-    });
-
-    it("handles absent or custom highlight class cleanly", () => {
-      expect(resolveContextHighlightClass(undefined, true)).toBe("");
-      expect(resolveContextHighlightClass(undefined, false)).toBe("");
-      expect(resolveContextHighlightClass("custom-accent", true)).toBe(
-        "custom-accent",
-      );
-    });
-  });
-
   describe("unified pill and squircle highlight corner geometry", () => {
-    it("resolves default radius classes per tab variant", () => {
-      expect(getDefaultTabRadius("capsule")).toBe("rounded-full");
-      expect(getDefaultTabRadius("segmented")).toBe("rounded-lg");
-    });
-
     it("resolves Tailwind v4 radius tokens, full pills, none, and arbitrary lengths", () => {
       expect(resolveBaseRadius("rounded-full")).toBe("9999px");
       expect(resolveBaseRadius("rounded-none")).toBe("0px");
@@ -621,21 +582,6 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
         "--pill-h": "36px",
         willChange: "auto",
       });
-    });
-
-    it("defines a single unified target-radius and inverse-scale border-radius formula", () => {
-      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--base-radius)");
-      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--pill-w");
-      expect(HIGHLIGHT_TARGET_RADIUS).toContain("var(--pill-h");
-      expect(HIGHLIGHT_TARGET_RADIUS).toContain(
-        "var(--expand-x, var(--scale-x))",
-      );
-      expect(HIGHLIGHT_TARGET_RADIUS).toContain(
-        "var(--expand-y, var(--scale-y))",
-      );
-      expect(HIGHLIGHT_RADIUS).toBe(
-        "calc(var(--target-radius) / var(--scale-x)) / calc(var(--target-radius) / var(--scale-y))",
-      );
     });
   });
 

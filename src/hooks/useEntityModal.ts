@@ -33,7 +33,7 @@ export interface EntityModalResult<T> {
 /**
  * Normalize prefix strings to enforce a trailing hyphen delimiter.
  */
-export function normalizePrefix(raw: string): string {
+function normalizePrefix(raw: string): string {
   return raw.endsWith("-") ? raw : `${raw}-`;
 }
 

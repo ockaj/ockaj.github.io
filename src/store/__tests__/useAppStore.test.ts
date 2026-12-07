@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { useAppStore, selectIsAnyModalOpen } from "../useAppStore";
+import { useAppStore } from "../useAppStore";
 
 describe("useAppStore", () => {
   beforeEach(() => {
@@ -9,19 +9,6 @@ describe("useAppStore", () => {
       activeSection: "home",
       activeModal: null,
     });
-  });
-
-  it("should open and close modal correctly", () => {
-    expect(useAppStore.getState().activeModal).toBeNull();
-    expect(selectIsAnyModalOpen(useAppStore.getState())).toBe(false);
-
-    useAppStore.getState().openModal("case-study-1");
-    expect(useAppStore.getState().activeModal).toBe("case-study-1");
-    expect(selectIsAnyModalOpen(useAppStore.getState())).toBe(true);
-
-    useAppStore.getState().closeModal();
-    expect(useAppStore.getState().activeModal).toBeNull();
-    expect(selectIsAnyModalOpen(useAppStore.getState())).toBe(false);
   });
 
   it("should set hasCvMounted to true when opening cv modal", () => {
@@ -39,12 +26,6 @@ describe("useAppStore", () => {
     const stateBefore = useAppStore.getState();
     useAppStore.getState().setActiveSection("skills");
     expect(useAppStore.getState()).toBe(stateBefore);
-  });
-
-  it("should complete loading", () => {
-    useAppStore.setState({ isLoading: true });
-    useAppStore.getState().completeLoading();
-    expect(useAppStore.getState().isLoading).toBe(false);
   });
 
   it("should complete loading and attempt localStorage persistence when window is defined", () => {

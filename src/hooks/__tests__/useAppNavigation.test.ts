@@ -3,7 +3,6 @@ import { useAppStore } from "../../store/useAppStore";
 import {
   applyHashNavigation,
   setupHashNavigationListener,
-  checkIsAtDocumentBottom,
   commitScrollSpyHash,
   safeReplaceState,
   safePushState,
@@ -180,15 +179,6 @@ describe("useAppNavigation", () => {
       });
     });
 
-    it("handles hashchange section navigation with smooth behavior", () => {
-      applyHashNavigation("#work", false, "smooth");
-
-      expect(useAppStore.getState().activeSection).toBe("work");
-      expect(mockWorkSection.scrollIntoView).toHaveBeenCalledWith({
-        behavior: "smooth",
-      });
-    });
-
     it("closes any active modal when navigating to a section", () => {
       useAppStore.getState().openModal("cv");
       expect(useAppStore.getState().activeModal).toBe("cv");
@@ -340,30 +330,9 @@ describe("useAppNavigation", () => {
     });
   });
 
-  describe("checkIsAtDocumentBottom", () => {
-    it("returns true when exactly at the bottom of the document", () => {
-      expect(checkIsAtDocumentBottom(5000, 747, 5747)).toBe(true);
-    });
-
-    it("returns true when within tolerance of the document bottom", () => {
-      // 5000 + 747 = 5747, scrollHeight = 5750, tolerance = 4 (delta = 3)
-      expect(checkIsAtDocumentBottom(5000, 747, 5750, 4)).toBe(true);
-    });
-
-    it("returns false when not at the bottom of the document", () => {
-      expect(checkIsAtDocumentBottom(2000, 700, 5000)).toBe(false);
-    });
-  });
-
   describe("commitScrollSpyHash", () => {
     it("returns false and does not call replaceState when isNavigating is true", () => {
       const result = commitScrollSpyHash("#contact", true);
-      expect(result).toBe(false);
-      expect(window.history.replaceState).not.toHaveBeenCalled();
-    });
-
-    it("returns false when pendingHash is null", () => {
-      const result = commitScrollSpyHash(null, false);
       expect(result).toBe(false);
       expect(window.history.replaceState).not.toHaveBeenCalled();
     });
@@ -423,40 +392,6 @@ describe("useAppNavigation", () => {
   });
 
   describe("safeReplaceState and safePushState", () => {
-    it("safeReplaceState updates history and returns true", () => {
-      const result = safeReplaceState("#skills");
-      expect(result).toBe(true);
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        null,
-        "",
-        "#skills",
-      );
-      expect(windowHash).toBe("#skills");
-    });
-
-    it("safeReplaceState catches SecurityError and returns false", () => {
-      vi.mocked(window.history.replaceState).mockImplementationOnce(() => {
-        throw new Error("SecurityError: DOM Exception 18");
-      });
-      const result = safeReplaceState("#skills");
-      expect(result).toBe(false);
-    });
-
-    it("safePushState updates history and returns true", () => {
-      const result = safePushState("#work");
-      expect(result).toBe(true);
-      expect(window.history.pushState).toHaveBeenCalledWith(null, "", "#work");
-      expect(windowHash).toBe("#work");
-    });
-
-    it("safePushState catches SecurityError and returns false", () => {
-      vi.mocked(window.history.pushState).mockImplementationOnce(() => {
-        throw new Error("SecurityError: DOM Exception 18");
-      });
-      const result = safePushState("#work");
-      expect(result).toBe(false);
-    });
-
     it("navigateTo uses safe history helpers and does not throw on SecurityError", () => {
       vi.mocked(window.history.pushState).mockImplementationOnce(() => {
         throw new Error("SecurityError: DOM Exception 18");

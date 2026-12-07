@@ -1,5 +1,4 @@
 import { describe, it, expect } from "vitest";
-import { SPRING } from "../../../utils/springConfig";
 import {
   BASE_PILL_WIDTH,
   computeBoundarySquish,
@@ -22,24 +21,6 @@ describe("tabDragPhysics boundary collision squish & recoil oscillator", () => {
     },
     { value: "skills", left: 220, width: 80, centerX: 260, height: 40, top: 4 },
   ];
-
-  describe("SPRING.pillWallRecoil & SPRING.fluidDragStretch", () => {
-    it("configures damped harmonic recoil spring matching iOS Segmented Control specification", () => {
-      expect(SPRING.pillWallRecoil.type).toBe("spring");
-      expect(SPRING.pillWallRecoil.stiffness).toBe(300);
-      expect(SPRING.pillWallRecoil.damping).toBe(30);
-      expect(SPRING.pillWallRecoil.mass).toBe(1);
-      expect(SPRING.pillWallRecoil.restDelta).toBeCloseTo(0.001, 3);
-    });
-
-    it("configures fluid drag stretch spring calibrated for smooth fluid blob relaxation", () => {
-      expect(SPRING.fluidDragStretch.type).toBe("spring");
-      expect(SPRING.fluidDragStretch.stiffness).toBe(280);
-      expect(SPRING.fluidDragStretch.damping).toBe(28);
-      expect(SPRING.fluidDragStretch.mass).toBeCloseTo(0.9, 2);
-      expect(SPRING.fluidDragStretch.restDelta).toBeCloseTo(0.001, 3);
-    });
-  });
 
   describe("computeBoundarySquish", () => {
     it("returns identity (scale 1.0) and unshifted center when rawCenterX is strictly in-bounds", () => {

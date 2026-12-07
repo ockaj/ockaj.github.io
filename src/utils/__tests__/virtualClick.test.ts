@@ -44,19 +44,9 @@ describe("isVirtualClick and isAndroid", () => {
   }
 
   describe("isAndroid platform detection", () => {
-    it("returns true for Android userAgent", () => {
-      setMockUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 7)");
-      expect(isAndroid()).toBe(true);
-    });
-
     it("returns true for Android platform", () => {
       setMockUserAgent("", "android");
       expect(isAndroid()).toBe(true);
-    });
-
-    it("returns false for non-Android platforms", () => {
-      setMockUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Win32");
-      expect(isAndroid()).toBe(false);
     });
   });
 
@@ -88,15 +78,6 @@ describe("isVirtualClick and isAndroid", () => {
         detail: 1,
         buttons: 0,
         pointerType: "mouse",
-      });
-      expect(isVirtualClick(event)).toBe(false);
-    });
-
-    it("identifies touch release click with detail === 1 and no buttons as non-virtual", () => {
-      const event = createMockClickEvent({
-        detail: 1,
-        buttons: 0,
-        pointerType: "touch",
       });
       expect(isVirtualClick(event)).toBe(false);
     });

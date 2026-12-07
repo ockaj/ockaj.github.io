@@ -17,4 +17,4 @@ Single-page React portfolio showcasing business analysis and process optimizatio
 - [DESIGN.md](./DESIGN.md) — Design tokens, visual hierarchy, and aesthetic guardrails.
 - [ICONS.md](./ICONS.md) — Soft Glass Duotone icon specification.
 - [eslint/feature-boundaries.json](./eslint/feature-boundaries.json) — Single source of truth for feature module public/private boundaries.
-- [`.agents/rules/`](./.agents/rules/) — Non-enforced judgment calls (architecture, LiquidGlass, Base UI, motion).
+- [`.agents/rules/`](./.agents/rules/) — Non-enforced judgment calls (architecture, LiquidGlass, Base UI, motion, testing).

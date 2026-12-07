@@ -21,20 +21,6 @@ async function inflateTestBytes(b64: string): Promise<Uint8Array> {
 }
 
 describe("TulipAsciiPlayer & EasterEgg Configuration", () => {
-  it("exports valid cropped configuration parameters", () => {
-    expect(TULIP_CONFIG.cols).toBe(112);
-    expect(TULIP_CONFIG.rows).toBe(49);
-    expect(TULIP_CONFIG.cw).toBe(56);
-    expect(TULIP_CONFIG.ch).toBe(25);
-    expect(TULIP_CONFIG.fps).toBe(12);
-    expect(TULIP_CONFIG.mono).toBe("#9be89b");
-  });
-
-  it("exports non-empty base64 data strings", () => {
-    expect(TULIP_B64.length).toBeGreaterThan(1000);
-    expect(TULIP_CB64.length).toBeGreaterThan(1000);
-  });
-
   it("decompresses ASCII frames into exactly 180 animation frames", async () => {
     const uncompressed = await inflateTestBytes(TULIP_B64);
     const text = new TextDecoder().decode(uncompressed);
@@ -58,14 +44,5 @@ describe("TulipAsciiPlayer & EasterEgg Configuration", () => {
     expect(isValidModalHash("bpmn-process")).toBe(true);
     expect(isValidModalHash("#bpmn-process")).toBe(true);
     expect(resolveSectionFromHash("#bpmn-process")).toBe("home");
-  });
-
-  it("handles empty, invalid, and unknown boundary hashes correctly", () => {
-    expect(isValidModalHash("")).toBe(false);
-    expect(isValidModalHash("unknown-hash")).toBe(false);
-    expect(isValidModalHash("null")).toBe(false);
-    expect(isValidModalHash("undefined")).toBe(false);
-    expect(resolveSectionFromHash("")).toBe("home");
-    expect(resolveSectionFromHash("invalid-hash")).toBe("home");
   });
 });

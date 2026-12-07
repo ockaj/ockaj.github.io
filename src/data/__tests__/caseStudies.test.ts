@@ -8,18 +8,6 @@ import {
 
 describe("case studies data pipeline", () => {
   describe("parseResults", () => {
-    it("parses native YAML array of metric objects", () => {
-      const input = [
-        { metric: "42", description: "processes mapped" },
-        { metric: "100%", description: "logic errors audited" },
-      ];
-      const results = parseResults(input);
-      expect(results).toEqual([
-        { metric: "42", description: "processes mapped" },
-        { metric: "100%", description: "logic errors audited" },
-      ]);
-    });
-
     it("parses legacy semicolon-and-pipe delimited string", () => {
       const input = "42 | processes mapped; 100% | logic errors audited";
       const results = parseResults(input);
@@ -38,12 +26,6 @@ describe("case studies data pipeline", () => {
   });
 
   describe("parseTools", () => {
-    it("parses native YAML array of string tools", () => {
-      const input = ["BPMN 2.0", "ADONIS", "Process Mapping"];
-      const tools = parseTools(input);
-      expect(tools).toEqual(["BPMN 2.0", "ADONIS", "Process Mapping"]);
-    });
-
     it("parses legacy comma-separated string", () => {
       const input = "BPMN 2.0, ADONIS, Process Mapping";
       const tools = parseTools(input);

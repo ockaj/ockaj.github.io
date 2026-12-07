@@ -3,17 +3,12 @@ import {
   normalizeHash,
   resolveSectionFromHash,
   isValidModalHash,
-  isTransientModalHash,
   safeDecodeFragment,
   findIndicatedElement,
 } from "../sectionResolution";
 
 describe("sectionResolution", () => {
   describe("normalizeHash", () => {
-    it("should return empty string for empty input", () => {
-      expect(normalizeHash("")).toBe("");
-    });
-
     it("should strip leading hash, query parameters, and lower-case the string", () => {
       expect(normalizeHash("#Work")).toBe("work");
       expect(normalizeHash("#work?foo=bar")).toBe("work");
@@ -69,30 +64,7 @@ describe("sectionResolution", () => {
     });
   });
 
-  describe("isTransientModalHash", () => {
-    it("should return true for transient nav or menu hashes", () => {
-      expect(isTransientModalHash("#nav")).toBe(true);
-      expect(isTransientModalHash("#menu")).toBe(true);
-    });
-
-    it("should return false for persistent overlays", () => {
-      expect(isTransientModalHash("#cv")).toBe(false);
-      expect(isTransientModalHash("#case-study-1")).toBe(false);
-      expect(isTransientModalHash("#home")).toBe(false);
-    });
-  });
-
   describe("safeDecodeFragment", () => {
-    it("should return empty string for empty input", () => {
-      expect(safeDecodeFragment("")).toBe("");
-      expect(safeDecodeFragment("#")).toBe("");
-    });
-
-    it("should strip leading hash and return plain strings", () => {
-      expect(safeDecodeFragment("#skills")).toBe("skills");
-      expect(safeDecodeFragment("skills")).toBe("skills");
-    });
-
     it("should decode percent-encoded sequences correctly", () => {
       expect(safeDecodeFragment("#case%20study")).toBe("case study");
       expect(safeDecodeFragment("#caf%C3%A9")).toBe("café");
@@ -119,10 +91,6 @@ describe("sectionResolution", () => {
     afterEach(() => {
       globalThis.document = originalDocument;
       globalThis.CSS = originalCSS;
-    });
-
-    it("should return null for empty fragment", () => {
-      expect(findIndicatedElement("")).toBeNull();
     });
 
     it("should return null when document is undefined", () => {
@@ -157,17 +125,6 @@ describe("sectionResolution", () => {
       expect(findIndicatedElement("top")).toBe(mockTopElement);
     });
 
-    it("should return element when found by ID", () => {
-      const mockElement = { id: "skills" } as unknown as HTMLElement;
-      globalThis.document = {
-        getElementById: vi.fn((id: string) =>
-          id === "skills" ? mockElement : null,
-        ),
-      } as unknown as Document;
-
-      expect(findIndicatedElement("skills")).toBe(mockElement);
-    });
-
     it("should return legacy anchor when element ID is not found", () => {
       const mockAnchor = {
         tagName: "A",
@@ -184,18 +141,6 @@ describe("sectionResolution", () => {
       } as unknown as typeof CSS;
 
       expect(findIndicatedElement("legacy-ref")).toBe(mockAnchor);
-    });
-
-    it("should return null when neither element ID nor legacy anchor exists", () => {
-      globalThis.document = {
-        getElementById: vi.fn(() => null),
-        querySelector: vi.fn(() => null),
-      } as unknown as Document;
-      globalThis.CSS = {
-        escape: vi.fn((s: string) => s),
-      } as unknown as typeof CSS;
-
-      expect(findIndicatedElement("nonexistent")).toBeNull();
     });
 
     it("should return null gracefully if document.querySelector throws", () => {

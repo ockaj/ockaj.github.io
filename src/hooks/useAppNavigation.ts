@@ -306,7 +306,7 @@ export function applyHashNavigation(
   safeReplaceState("#home");
 }
 
-export function checkIsAtDocumentBottom(
+function checkIsAtDocumentBottom(
   scrollY: number,
   innerHeight: number,
   scrollHeight: number,

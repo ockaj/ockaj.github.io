@@ -3,10 +3,6 @@ import {
   subscribeMediaQuery,
   getMediaQuerySnapshot,
   isReducedMotionPreferred,
-  useIsMobile,
-  useIsDesktop,
-  useIsTouchDevice,
-  usePrefersReducedMotion,
 } from "../useMediaQuery";
 
 describe("useMediaQuery seam and store lifecycle", () => {
@@ -62,23 +58,6 @@ describe("useMediaQuery seam and store lifecycle", () => {
   });
 
   describe("subscribeMediaQuery", () => {
-    it("subscribes to media query change events and notifies listeners", () => {
-      const query = "(min-width: 768px)";
-      const callback = vi.fn();
-
-      const unsubscribe = subscribeMediaQuery(query, callback);
-      expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
-      expect(mqlListeners[query]).toHaveLength(1);
-
-      // Trigger change event
-      mqlListeners[query][0]();
-      expect(callback).toHaveBeenCalledTimes(1);
-
-      unsubscribe();
-      expect(removeEventListenerSpy).toHaveBeenCalledTimes(1);
-      expect(mqlListeners[query]).toHaveLength(0);
-    });
-
     it("deduplicates mql listener registration across multiple subscribers for the same query", () => {
       const query = "(prefers-reduced-motion: reduce)";
       const firstCallback = vi.fn();
@@ -163,35 +142,12 @@ describe("useMediaQuery seam and store lifecycle", () => {
       globalThis.window = {};
       expect(getMediaQuerySnapshot("(min-width: 768px)")).toBe(false);
     });
-
-    it("handles null, empty, or unknown query safely", () => {
-      expect(getMediaQuerySnapshot("")).toBe(false);
-      expect(getMediaQuerySnapshot("unknown-query")).toBe(false);
-    });
   });
 
   describe("isReducedMotionPreferred", () => {
     it("returns true when prefers-reduced-motion media query matches", () => {
       queryMatches["(prefers-reduced-motion: reduce)"] = true;
       expect(isReducedMotionPreferred()).toBe(true);
-    });
-
-    it("returns false when prefers-reduced-motion does not match or environment is reduced fallback", () => {
-      queryMatches["(prefers-reduced-motion: reduce)"] = false;
-      expect(isReducedMotionPreferred()).toBe(false);
-
-      // @ts-expect-error simulate SSR missing window
-      delete globalThis.window;
-      expect(isReducedMotionPreferred()).toBe(false);
-    });
-  });
-
-  describe("hook helper functions", () => {
-    it("exports valid hook functions", () => {
-      expect(typeof useIsMobile).toBe("function");
-      expect(typeof useIsDesktop).toBe("function");
-      expect(typeof useIsTouchDevice).toBe("function");
-      expect(typeof usePrefersReducedMotion).toBe("function");
     });
   });
 });

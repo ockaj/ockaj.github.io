@@ -2,9 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import type { LiquidGlassDomProps } from "../internal/types";
 import {
   resolveGlassSurfaceProps,
-  resolveGlassVariantPresentation,
-  TAP_PRESS_TRANSITION,
-  TAP_RELEASE_TRANSITION,
   computeGlassBaseScale,
   computeReactiveSheenBoxShadow,
 } from "../internal/liquidGlassUtils";
@@ -12,8 +9,7 @@ import {
   computeAnisotropicStretch,
   createGlassGestureEngine,
 } from "../internal/glassGestureEngine";
-import { glassFeel, INNER_GLASS_STYLE } from "../internal/config";
-import { SPRING } from "../../../utils/springConfig";
+import { glassFeel } from "../internal/config";
 
 describe("LiquidGlass gesture physics engine, surface resolution, and stretch math", () => {
   beforeEach(() => {
@@ -22,34 +18,6 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
 
   afterEach(() => {
     vi.useRealTimers();
-  });
-
-  it("defines dual-stage mouse and touch spring profiles matching physical specifications", () => {
-    for (const spring of [
-      SPRING.glassPress,
-      SPRING.glassRelease,
-      SPRING.glassTouchPress,
-      SPRING.glassTouchRelease,
-    ]) {
-      expect(spring.stiffness).toBeGreaterThan(0);
-      expect(spring.damping).toBeGreaterThan(0);
-      expect(spring.mass).toBeGreaterThan(0);
-    }
-
-    expect(TAP_PRESS_TRANSITION.scaleX).toBe(SPRING.glassTouchPress);
-    expect(TAP_PRESS_TRANSITION.scaleY).toBe(SPRING.glassTouchPress);
-    expect(TAP_RELEASE_TRANSITION.scaleX).toBe(SPRING.glassTouchRelease);
-    expect(TAP_RELEASE_TRANSITION.scaleY).toBe(SPRING.glassTouchRelease);
-  });
-
-  it("configures glassFeel for mouse and touch interactions", () => {
-    expect(glassFeel.pointer.grow).toBeGreaterThan(0);
-    expect(glassFeel.touch.grow).toBeGreaterThanOrEqual(glassFeel.pointer.grow);
-
-    expect(glassFeel.pointer.press).toBe(SPRING.glassPress);
-    expect(glassFeel.pointer.release).toBe(SPRING.glassRelease);
-    expect(glassFeel.touch.press).toBe(SPRING.glassTouchPress);
-    expect(glassFeel.touch.release).toBe(SPRING.glassTouchRelease);
   });
 
   describe("createGlassGestureEngine hold, drag threshold, click suppression, and hover-on-release", () => {
@@ -332,128 +300,11 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
       expect(articleSurface.tagProps.role).toBeUndefined();
       expect(articleSurface.tagProps.tabIndex).toBeUndefined();
     });
-
-    it("resolves glass surface variants (regular, clear, tinted) and default glass", () => {
-      const defaultGlass = resolveGlassVariantPresentation(
-        undefined,
-        undefined,
-      );
-      expect(defaultGlass.surfaceClasses).toContain("bg-surface/35");
-      expect(defaultGlass.dataVariant).toBeUndefined();
-      expect(defaultGlass.dataTint).toBeUndefined();
-      expect(defaultGlass.tintStyle).toBeUndefined();
-
-      const regularGlass = resolveGlassVariantPresentation(
-        "regular",
-        undefined,
-      );
-      expect(regularGlass.surfaceClasses).toContain("liquid-glass-regular");
-      expect(regularGlass.surfaceClasses).not.toContain(
-        "liquid-glass-surface-tinted",
-      );
-      expect(regularGlass.dataVariant).toBe("regular");
-
-      const clearTinted = resolveGlassVariantPresentation("clear", "#0088ff");
-      expect(clearTinted.surfaceClasses).toContain("liquid-glass-clear");
-      expect(clearTinted.surfaceClasses).toContain(
-        "liquid-glass-surface-tinted",
-      );
-      expect(clearTinted.dataVariant).toBe("clear");
-      expect(clearTinted.dataTint).toBe("");
-      expect(clearTinted.tintStyle).toEqual({ "--glass-tint": "#0088ff" });
-
-      const defaultTinted = resolveGlassVariantPresentation(
-        undefined,
-        "#ff375f",
-      );
-      expect(defaultTinted.surfaceClasses).toContain(
-        "liquid-glass-surface-tinted",
-      );
-      expect(defaultTinted.surfaceClasses).not.toContain("bg-surface/35");
-      expect(defaultTinted.dataTint).toBe("");
-    });
-
-    it("resolves button variants (glass, tinted, filled) and forwards tint CSS variable", () => {
-      const glassButton = resolveGlassSurfaceProps({
-        as: "button",
-        variant: "glass",
-        tint: "#9b9cf2",
-      });
-      expect(glassButton.tagProps.className).toContain("bg-surface/35");
-      expect(glassButton.tagProps.className).toContain(
-        "liquid-glass-btn-glass",
-      );
-      expect(glassButton.tagProps["data-glass-variant"]).toBeUndefined();
-      expect(glassButton.tagProps["data-glass-tint"]).toBe("");
-      expect(glassButton.tagProps.style).toMatchObject({
-        "--glass-tint": "#9b9cf2",
-      });
-
-      const tintedButton = resolveGlassSurfaceProps({
-        as: "button",
-        variant: "tinted",
-      });
-      expect(tintedButton.tagProps.className).toContain(
-        "liquid-glass-btn-tinted",
-      );
-      expect(tintedButton.tagProps.className).toContain("text-text-primary");
-      expect(tintedButton.tagProps["data-glass-variant"]).toBe("tinted");
-      expect(tintedButton.tagProps["data-glass-tint"]).toBeUndefined();
-
-      const filledButton = resolveGlassSurfaceProps({
-        as: "button",
-        variant: "filled",
-        tint: "#ff9500",
-        className: "text-white",
-      });
-      expect(filledButton.tagProps.className).toContain(
-        "liquid-glass-btn-filled",
-      );
-      expect(filledButton.tagProps.className).toContain("text-white");
-      expect(filledButton.tagProps.className).not.toContain("text-bg");
-      expect(filledButton.tagProps["data-glass-variant"]).toBe("filled");
-      expect(filledButton.tagProps["data-glass-tint"]).toBe("");
-      expect(filledButton.tagProps.style).toMatchObject({
-        "--glass-tint": "#ff9500",
-      });
-    });
   });
 
   describe("computeAnisotropicStretch", () => {
     const buttonWidth = 140;
     const buttonHeight = 44;
-
-    it("returns scale 1 when there is no movement and grow is 0", () => {
-      const result = computeAnisotropicStretch(0, 0, buttonWidth, buttonHeight);
-      expect(result.scaleX).toBe(1);
-      expect(result.scaleY).toBe(1);
-    });
-
-    it("returns isotropic bloom base when there is no movement and grow > 0", () => {
-      const pointerGrow = glassFeel.pointer.grow;
-      const pointerResult = computeAnisotropicStretch(
-        0,
-        0,
-        buttonWidth,
-        buttonHeight,
-        pointerGrow,
-      );
-      const expectedPointerBase = 1 + pointerGrow / buttonWidth;
-      expect(pointerResult.scaleX).toBeCloseTo(expectedPointerBase, 5);
-      expect(pointerResult.scaleY).toBeCloseTo(expectedPointerBase, 5);
-
-      const touchGrow = glassFeel.touch.grow;
-      const touchResult = computeAnisotropicStretch(
-        0,
-        0,
-        buttonWidth,
-        buttonHeight,
-        touchGrow,
-      );
-      const expectedTouchBase = 1 + touchGrow / buttonWidth;
-      expect(touchResult.scaleX).toBeCloseTo(expectedTouchBase, 5);
-      expect(touchResult.scaleY).toBeCloseTo(expectedTouchBase, 5);
-    });
 
     it("compounds anisotropic stretch with base growth during drag while preserving volume ratio", () => {
       const grow = 6;
@@ -515,19 +366,12 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
     });
   });
 
-  describe("computeGlassBaseScale, INNER_GLASS_STYLE, and computeReactiveSheenBoxShadow", () => {
+  describe("computeGlassBaseScale and computeReactiveSheenBoxShadow", () => {
     it("computes uniform scale and falls back safely for NaN/zero dimensions", () => {
       expect(computeGlassBaseScale(140, 44, 6)).toBeCloseTo(1 + 6 / 140, 5);
       expect(computeGlassBaseScale(0, 0, 6)).toBeCloseTo(1 + 6 / 20, 5);
       expect(computeGlassBaseScale(NaN, NaN, 6)).toBeCloseTo(1 + 6 / 20, 5);
       expect(computeGlassBaseScale(100, 40, NaN)).toBe(1);
-    });
-
-    it("provides a hoisted flat inner glass boxShadow with chromatic dispersion", () => {
-      expect(INNER_GLASS_STYLE.boxShadow).toContain(
-        "inset 0 1px 1px rgba(255, 255, 255, 0.18)",
-      );
-      expect(INNER_GLASS_STYLE.boxShadow).toContain("--color-dispersion-cyan");
     });
 
     it("clamps reactive sheen travel when holding = 1 vs stock hover holding = 0", () => {

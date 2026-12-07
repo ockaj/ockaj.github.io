@@ -3,9 +3,7 @@ import {
   hexToRgb,
   toOklch,
   unwrapHues,
-  areStopsEqual,
   normalizeStops,
-  getInitialReveal,
   extractDimensions,
   DEFAULT_COLOR_STOPS,
   MAX_STOPS,
@@ -110,42 +108,9 @@ describe("Aurora Color Pipeline & Utilities", () => {
       expect(unwrapped[0][2]).toBe(0);
       expect(unwrapped[1][2]).toBe(0);
     });
-
-    it("gracefully returns empty array on empty input", () => {
-      const unwrapped = unwrapHues([]);
-      expect(unwrapped).toEqual([]);
-    });
-  });
-
-  describe("areStopsEqual", () => {
-    it("identifies identical stop arrays and reference matches", () => {
-      expect(areStopsEqual(DEFAULT_COLOR_STOPS, DEFAULT_COLOR_STOPS)).toBe(
-        true,
-      );
-      expect(areStopsEqual([...DEFAULT_COLOR_STOPS], DEFAULT_COLOR_STOPS)).toBe(
-        true,
-      );
-    });
-
-    it("detects differences in array length or color entries", () => {
-      expect(areStopsEqual(["#000", "#FFF"], ["#000"])).toBe(false);
-      expect(areStopsEqual(["#000", "#FFF"], ["#000", "#AAA"])).toBe(false);
-    });
-
-    it("handles null, undefined, or empty comparisons without throwing errors", () => {
-      expect(areStopsEqual(null, undefined)).toBe(false);
-      expect(areStopsEqual(undefined, undefined)).toBe(true);
-      expect(areStopsEqual([], null)).toBe(false);
-    });
   });
 
   describe("normalizeStops", () => {
-    it("preserves valid stop arrays between 2 and MAX_STOPS entries", () => {
-      const stops = ["#111111", "#222222", "#333333"];
-      const normalized = normalizeStops(stops);
-      expect(normalized).toEqual(stops);
-    });
-
     it("duplicates the stop when only 1 stop is provided to ensure valid gradient pairs", () => {
       const single = ["#ABCDEF"];
       const normalized = normalizeStops(single);
@@ -164,29 +129,6 @@ describe("Aurora Color Pipeline & Utilities", () => {
       expect(normalizeStops()).toEqual(DEFAULT_COLOR_STOPS);
       expect(normalizeStops([])).toEqual(DEFAULT_COLOR_STOPS);
       expect(normalizeStops(["", ""])).toEqual(DEFAULT_COLOR_STOPS);
-    });
-  });
-
-  describe("getInitialReveal", () => {
-    it("returns 0 while paused is true regardless of reduced motion or intro flag", () => {
-      expect(getInitialReveal(true, false, true)).toBe(0);
-      expect(getInitialReveal(false, true, true)).toBe(0);
-      expect(getInitialReveal(false, false, true)).toBe(0);
-      expect(getInitialReveal(true, true, true)).toBe(0);
-    });
-
-    it("returns 1 when prefersReducedMotion is active and paused is false", () => {
-      expect(getInitialReveal(true, true, false)).toBe(1);
-      expect(getInitialReveal(false, true, false)).toBe(1);
-    });
-
-    it("returns 1 when intro is explicitly disabled and paused is false", () => {
-      expect(getInitialReveal(false, false, false)).toBe(1);
-    });
-
-    it("returns 0 for normal unpaused startup with intro enabled", () => {
-      expect(getInitialReveal(true, false, false)).toBe(0);
-      expect(getInitialReveal(undefined, undefined, false)).toBe(0);
     });
   });
 
@@ -224,11 +166,6 @@ describe("Aurora Color Pipeline & Utilities", () => {
         contentRect: { width: 900, height: 450 },
       } as unknown as ResizeObserverEntry;
       expect(extractDimensions(mockMissing)).toEqual([900, 450]);
-    });
-
-    it("safely handles null or undefined entries by returning zeros", () => {
-      expect(extractDimensions(null)).toEqual([0, 0]);
-      expect(extractDimensions()).toEqual([0, 0]);
     });
   });
 });

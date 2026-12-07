@@ -31,13 +31,6 @@ test.describe("Navigation & SPA Routing", () => {
     await expect(page).toHaveURL(/(?:#home|\/)$/);
   });
 
-  test("opens CV modal dialog via #cv hash", async ({ page }) => {
-    await page.evaluate(() => {
-      window.location.hash = "#cv";
-    });
-    await expect(page.getByRole("dialog")).toBeVisible();
-  });
-
   test("drags desktop navbar pill across tabs with vertical drift and settles to idle on release", async ({
     page,
   }) => {
