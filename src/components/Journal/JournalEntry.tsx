@@ -46,13 +46,13 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
           {article.excerpt}
         </p>
 
-        <div className="flex items-center justify-between pt-2">
-          <div className="flex items-center gap-4 text-sm text-muted tabular-nums transition-colors duration-200 group-hover:text-text-primary/70">
-            <span className="flex items-center gap-1.5">
-              <Clock size={14} />
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 pt-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted tabular-nums transition-colors duration-200 group-hover:text-text-primary/70 xs:gap-x-4">
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              <Clock size={14} className="shrink-0" />
               {article.readTime}
             </span>
-            <span>{article.date}</span>
+            <span className="whitespace-nowrap">{article.date}</span>
           </div>
           <button
             type="button"
@@ -61,7 +61,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
               onOpen(article);
             }}
             aria-label={`Read article: ${article.title}`}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:underline focus-visible:outline-none"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:underline focus-visible:outline-none"
           >
             <span>Read</span>
             <ArrowUpRight

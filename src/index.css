@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme {
+  --breakpoint-xs: 22.5rem;
+
   --font-body: "Outfit", sans-serif;
   --font-display: "Libre Caslon Condensed", serif;
 

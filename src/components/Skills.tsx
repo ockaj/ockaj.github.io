@@ -226,8 +226,8 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
     >
-      <div className="flex size-full flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8">
-        <div className="flex flex-col justify-between gap-4 md:col-span-5 md:border-r md:border-white/8 md:pr-6">
+      <div className="flex size-full flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-8">
+        <div className="flex flex-col justify-between gap-4 lg:col-span-5 lg:border-r lg:border-white/8 lg:pr-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <Icon
@@ -244,7 +244,7 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           </div>
         </div>
 
-        <div className="divide-y divide-white/8 md:col-span-7 md:grid md:grid-cols-2 md:content-center md:gap-x-6 md:divide-y-0">
+        <div className="divide-y divide-white/8 md:grid md:grid-cols-2 md:content-center md:gap-x-6 md:divide-y-0 lg:col-span-7">
           {category.skills.map((skill, idx) => (
             <SkillItem
               key={skill}

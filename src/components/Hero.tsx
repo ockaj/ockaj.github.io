@@ -3,7 +3,11 @@ import { FileText } from "./Icons";
 import { m, useScroll, useTransform, useMotionValueEvent } from "motion/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
-import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
+import {
+  useIsMobile,
+  useIsTouchDevice,
+  usePrefersReducedMotion,
+} from "../hooks/useMediaQuery";
 import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
@@ -49,7 +53,7 @@ function HeroScrollIndicatorDesktop({
     <m.a
       href="#work"
       aria-label="Scroll process flow"
-      className="group hidden cursor-pointer flex-col items-center gap-2.5 rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:absolute md:bottom-8 md:left-1/2 md:z-20 md:flex md:-translate-x-1/2"
+      className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
       style={{ opacity: scrollOpacity, y: scrollYOffset }}
       variants={heroScrollIndicatorVariants}
       initial="initial"
@@ -111,6 +115,7 @@ function HeroScrollIndicatorDesktop({
 function Hero() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const isMobile = useIsMobile();
+  const isTouchDevice = useIsTouchDevice();
   const isLoading = useAppStore((state) => state.isLoading);
   const heroNameInitial = prefersReducedMotion
     ? HERO_NAME_INITIAL_REDUCED
@@ -138,13 +143,13 @@ function Hero() {
   };
 
   return (
-    <section className="relative flex min-h-svh w-full items-center justify-center overflow-hidden pt-20 pb-12 md:py-0">
+    <section className="relative flex min-h-svh w-full flex-col justify-center overflow-hidden pt-24 pb-12 md:pt-28 md:pb-8">
       <m.div
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
         initial="hidden"
         animate={isLoading ? "hidden" : "visible"}
-        className="relative z-10 mx-auto flex w-full max-w-350 flex-col items-center px-6 text-center md:items-start md:px-16 md:text-left lg:px-24"
+        className="relative z-10 m-auto flex w-full max-w-350 flex-col items-center px-6 text-center md:items-start md:px-16 md:text-left lg:px-24"
       >
         {/* Eyebrow */}
         <m.p
@@ -215,7 +220,7 @@ function Hero() {
         </m.div>
       </m.div>
 
-      {!isMobile ? (
+      {!isMobile && !isTouchDevice ? (
         <HeroScrollIndicatorDesktop
           prefersReducedMotion={prefersReducedMotion}
         />

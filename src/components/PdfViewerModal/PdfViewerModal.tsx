@@ -30,7 +30,7 @@ const MODAL_SHEEN_OVERLAY = (
 
 function PdfModalTitle() {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center gap-2.5 xs:gap-3">
       <div className="size-8 shrink-0 overflow-hidden rounded-full border border-white/10 bg-bg">
         <img
           src="https://avatars.githubusercontent.com/u/36997301?v=4&s=32"
@@ -40,15 +40,15 @@ function PdfModalTitle() {
           className="size-full object-cover outline-1 -outline-offset-1 outline-white/8"
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <Dialog.Title
           id="modal-title"
-          className="text-sm leading-tight font-semibold text-balance text-text-primary"
+          className="truncate text-sm leading-tight font-semibold text-text-primary"
         >
           Ondrej Michal Očkaj
         </Dialog.Title>
-        <p className="flex items-center gap-1 text-sm text-pretty text-muted">
-          <FileText size={14} className="text-accent" />
+        <p className="flex items-center gap-1 text-sm whitespace-nowrap text-muted">
+          <FileText size={14} className="shrink-0 text-accent" />
           Curriculum Vitae
         </p>
       </div>
@@ -83,7 +83,7 @@ function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
 
 function PdfModalMobileActions() {
   return (
-    <div className="flex items-center gap-2.5 md:hidden">
+    <div className="flex shrink-0 items-center gap-2 xs:gap-2.5 md:hidden">
       <PdfModalDownloadButton size={16} />
       <PdfModalCloseButton />
     </div>
@@ -359,7 +359,7 @@ function PdfViewerModal() {
                   {/* Header */}
                   <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/8 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">
                     {/* Title, Avatar & Mobile Action Buttons */}
-                    <div className="flex w-full items-center justify-between gap-4 md:w-auto md:justify-self-start">
+                    <div className="flex w-full items-center justify-between gap-2 xs:gap-4 md:w-auto md:justify-self-start">
                       <PdfModalTitle />
                       <PdfModalMobileActions />
                     </div>

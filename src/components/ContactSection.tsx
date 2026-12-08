@@ -67,13 +67,12 @@ function ContactSection() {
                 <LiquidGlassButton
                   variant="tinted"
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm pill-icon-end sm:w-auto sm:p-optical-pill-4 sm:text-base sm:whitespace-nowrap"
+                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end sm:w-auto sm:p-optical-pill-4 sm:text-base"
                   ariaLabel={`Send email to ${CONTACT_EMAIL}`}
                 >
                   <span className="flex w-full items-center justify-center gap-2">
-                    <span className="break-all sm:break-normal">
-                      {CONTACT_EMAIL}
-                    </span>
+                    <span className="xs:hidden">Email me</span>
+                    <span className="hidden xs:inline">{CONTACT_EMAIL}</span>
                     <ArrowUpRight
                       aria-hidden="true"
                       size={16}

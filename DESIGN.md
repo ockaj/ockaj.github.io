@@ -162,6 +162,7 @@ Don't:
 Do:
 - Do build all buttons, cards, containers, and tabs with LiquidGlass primitives.
 - Do use `InteractiveGlass` for clickable cards and `StaticGlass` for non-interactive containers.
+- Do use the `xs:` (`--breakpoint-xs: 22.5rem` / `360px` in `src/index.css`) theme breakpoint for narrow `320–359px` reflow adjustments instead of arbitrary `min-[...]` queries.
 - (+5 more)
 Map: .agents/rules/liquid-glass.md
 Map: src/utils/springConfig.ts
