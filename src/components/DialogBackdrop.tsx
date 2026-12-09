@@ -24,8 +24,8 @@ export default function DialogBackdrop({
       render={
         <m.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1, transition }}
-          exit={{ opacity: 0, transition }}
+          animate={{ opacity: 1, pointerEvents: "auto", transition }}
+          exit={{ opacity: 0, pointerEvents: "none", transition }}
           className={className}
         />
       }

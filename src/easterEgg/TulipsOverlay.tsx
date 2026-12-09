@@ -38,10 +38,12 @@ export default function TulipsOverlay() {
                     initial={{ opacity: 0 }}
                     animate={{
                       opacity: 1,
+                      pointerEvents: "auto",
                       transition: getBackdropTransition(prefersReducedMotion),
                     }}
                     exit={{
                       opacity: 0,
+                      pointerEvents: "none",
                       transition: getBackdropTransition(prefersReducedMotion),
                     }}
                     className="relative flex size-full touch-manipulation flex-col justify-between overflow-hidden overscroll-none bg-black text-text-primary select-none focus:outline-none"

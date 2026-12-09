@@ -87,11 +87,13 @@ const drawerVariants: Variants = {
   hidden: (custom: DrawerCustom) => ({
     x: custom.prefersReducedMotion ? 0 : "100%",
     opacity: 0,
+    pointerEvents: "none",
     transition: getHiddenTransition(custom),
   }),
   visible: (custom: DrawerCustom) => ({
     x: 0,
     opacity: 1,
+    pointerEvents: "auto",
     transition: getVisibleTransition(custom),
   }),
 };

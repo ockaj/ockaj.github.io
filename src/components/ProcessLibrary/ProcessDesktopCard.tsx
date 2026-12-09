@@ -26,6 +26,7 @@ const TAB_CONTENT_VARIANTS: Variants = {
   exit: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     scale: prefersReducedMotion ? 1 : 0.99,
+    pointerEvents: "none",
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
   }),
 };
@@ -45,8 +46,8 @@ function ProcessDesktopCard({
   const activeViewMode = useProcessStore(selectActiveViewMode);
   const prefersReducedMotion = usePrefersReducedMotion();
   return (
-    <div className="flex w-full min-w-0 flex-col justify-center lg:col-span-7">
-      <AnimatePresence mode="wait" initial={false} custom={prefersReducedMotion}>
+    <div className="relative flex w-full min-w-0 flex-col justify-center lg:col-span-7">
+      <AnimatePresence mode="popLayout" initial={false} custom={prefersReducedMotion}>
         <m.div
           key={activeTopic.id}
           id={`tabpanel-${activeTopic.id}`}

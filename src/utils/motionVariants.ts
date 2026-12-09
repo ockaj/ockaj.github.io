@@ -71,6 +71,7 @@ export const modalVariants: Variants = {
       opacity: 0,
       scale,
       y: 0,
+      pointerEvents: "none",
       transition: custom.prefersReducedMotion
         ? REDUCED_MOTION_TRANSITION
         : SPRING.exit,
@@ -80,6 +81,7 @@ export const modalVariants: Variants = {
     opacity: 1,
     scale: 1,
     y: 0,
+    pointerEvents: "auto",
     transition: custom.prefersReducedMotion
       ? REDUCED_MOTION_TRANSITION
       : SPRING.modal,
@@ -126,16 +128,18 @@ export const mobileMenuBackdropVariants: Variants = {
 export const mobileMenuPanelVariants: Variants = {
   hidden: (prefersReducedMotion: boolean | null) =>
     prefersReducedMotion
-      ? { opacity: 0 }
+      ? { opacity: 0, pointerEvents: "none" }
       : {
           y: -6,
           scale: 0.98,
           opacity: 0,
+          pointerEvents: "none",
         },
   visible: (prefersReducedMotion: boolean | null) => ({
     y: 0,
     scale: 1,
     opacity: 1,
+    pointerEvents: "auto",
     transition: prefersReducedMotion
       ? REDUCED_MOTION_TRANSITION
       : {
@@ -146,11 +150,16 @@ export const mobileMenuPanelVariants: Variants = {
   }),
   exit: (prefersReducedMotion: boolean | null) =>
     prefersReducedMotion
-      ? { opacity: 0, transition: REDUCED_MOTION_TRANSITION }
+      ? {
+          opacity: 0,
+          pointerEvents: "none",
+          transition: REDUCED_MOTION_TRANSITION,
+        }
       : {
           y: -6,
           scale: 0.98,
           opacity: 0,
+          pointerEvents: "none",
           transition: SPRING.exit,
         },
 };
