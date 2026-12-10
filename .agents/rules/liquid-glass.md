@@ -19,3 +19,6 @@ Import primitives directly from `src/components/LiquidGlass/{Glass,Button,Static
   - Place outer elevation shadows (`shadow-glass`) on the root glass element so `overflow-hidden` keeps shadows intact.
   - Apply `--mask-vertical-rim` exclusively to rim-only layers (`::after` or `InnerBorderOverlay`) rather than elements painting a `background` fill.
   - Skip `backdrop-blur-*` on nested controls over high-opacity surfaces (`bg-surface/85`+) inside an already blurred glass parent.
+- **Surface states & accessibility fallbacks:**
+  - Always attach `.liquid-glass-btn-glass` to `variant="glass"` buttons (tint label color is scoped via `[data-glass-tint]`), and keep its `300ms ease-out` rest/hover/active/disabled tint transitions synced with `InnerBorderOverlay` so states remain visible when `prefers-reduced-motion` disables spring scale.
+  - Preserve `prefers-reduced-transparency` and `prefers-contrast: more` solid/stroke fallbacks across all glass variants, and clear `.liquid-glass-clear` `text-shadow` under reduced transparency.

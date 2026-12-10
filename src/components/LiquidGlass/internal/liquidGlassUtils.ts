@@ -125,10 +125,8 @@ export function resolveGlassVariantPresentation(
       };
     case "glass":
       return {
-        surfaceClasses: cn(
-          "bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
-          hasTint && "liquid-glass-btn-glass",
-        ),
+        surfaceClasses:
+          "liquid-glass-btn-glass backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
         tintStyle,
         dataVariant: undefined,
         dataTint,
