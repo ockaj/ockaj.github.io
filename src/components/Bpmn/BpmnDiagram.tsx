@@ -195,7 +195,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         className="font-body"
       >
         <tspan x="110" dy="0">
-          Session
+          Visit
         </tspan>
         <tspan x="110" dy="16">
           started
@@ -217,7 +217,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         iconY={267.75}
         textX={240}
         textY={300}
-        label="View Hero"
+        label="Read Intro"
         sectionId="home"
         ariaLabel="Navigate to Home section"
         onTaskClick={onTaskClick}
@@ -297,7 +297,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         iconY={157.75}
         textX={577.5}
         textY={190}
-        label="Scan Competencies"
+        label="Review Skills"
         sectionId="skills"
         ariaLabel="Navigate to Skills section"
         onTaskClick={onTaskClick}
@@ -311,7 +311,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         iconY={267.75}
         textX={577.5}
         textY={300}
-        label="Inspect Process Library"
+        label="View Process Models"
         sectionId="processes"
         ariaLabel="Navigate to Process Models section"
         onTaskClick={onTaskClick}
@@ -341,7 +341,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         iconY={487.75}
         textX={577.5}
         textY={520}
-        label="Review FAQ"
+        label="Read FAQ"
         sectionId="faq"
         ariaLabel="Navigate to FAQ section"
         onTaskClick={onTaskClick}
@@ -409,10 +409,10 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         className="font-body"
       >
         <tspan x="879" dy="0">
-          Initiate
+          Reach
         </tspan>
         <tspan x="879" dy="16">
-          Contact?
+          out?
         </tspan>
       </text>
 
@@ -442,7 +442,7 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         iconY={267.75}
         textX={1101.5}
         textY={300}
-        label="Get In Touch"
+        label="Get in Touch"
         sectionId="contact"
         ariaLabel="Navigate to Contact section"
         onTaskClick={onTaskClick}
@@ -494,10 +494,10 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         className="font-body"
       >
         <tspan x="1324" dy="0">
-          Session
+          Visit
         </tspan>
         <tspan x="1324" dy="16">
-          Ended
+          ended
         </tspan>
       </text>
     </svg>
