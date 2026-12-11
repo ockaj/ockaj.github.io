@@ -45,27 +45,27 @@ function Footer() {
               onPointerEnter={handleBpmnPreload}
               onPointerDown={handleBpmnPreload}
               onFocus={handleBpmnPreload}
-              className="p-optical-compact-3 text-sm pill-icon-end"
+              className="p-optical-compact-3 text-sm pill-icon-start"
               ariaLabel="Open portfolio BPMN process map"
             >
               <span className="flex items-center gap-1.5">
-                Process Map
                 <Activity size={14} />
+                Process Map
               </span>
             </LiquidGlassButton>
           </div>
 
           <LiquidGlassButton
             onClick={scrollToTop}
-            className="group/top-btn p-optical-compact-3 text-sm pill-icon-end"
+            className="group/top-btn p-optical-compact-3 text-sm pill-icon-start"
             ariaLabel="Scroll back to top"
           >
             <span className="flex items-center gap-1.5">
-              Back to Top
               <ArrowUp
                 size={14}
                 className="transition-transform duration-300 group-hover/top-btn:-translate-y-0.5"
               />
+              Back to Top
             </span>
           </LiquidGlassButton>
         </div>

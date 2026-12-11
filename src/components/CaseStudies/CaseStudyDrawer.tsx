@@ -1,4 +1,4 @@
-import { Activity, ArrowUpRight, FileText } from "../Icons";
+import { Activity, Check, FileText, Mail, X } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -117,14 +117,12 @@ function CaseStudyDrawer({
                     {study.asIsFlow.map((step) => (
                       <li
                         key={step}
-                        className="flex gap-2 text-sm leading-relaxed text-muted"
+                        className="flex items-start gap-2 text-sm leading-relaxed text-muted"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-red-400/80"
-                        >
-                          ✕
-                        </span>
+                        <X
+                          size={14}
+                          className="mt-1 shrink-0 text-red-400/80"
+                        />
                         <span className="text-pretty">{step}</span>
                       </li>
                     ))}
@@ -146,14 +144,12 @@ function CaseStudyDrawer({
                     {study.toBeFlow.map((step) => (
                       <li
                         key={step}
-                        className="flex gap-2 text-sm leading-relaxed text-text-primary/95"
+                        className="flex items-start gap-2 text-sm leading-relaxed text-text-primary/95"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-emerald-400"
-                        >
-                          ✓
-                        </span>
+                        <Check
+                          size={14}
+                          className="mt-1 shrink-0 text-emerald-400"
+                        />
                         <span className="text-pretty">{step}</span>
                       </li>
                     ))}
@@ -220,14 +216,10 @@ function CaseStudyDrawer({
           <LiquidGlassButton
             variant="tinted"
             href={`mailto:${CONTACT_EMAIL}`}
-            className="p-optical-pill-3.5 pill-icon-end text-sm"
+            className="p-optical-pill-3.5 text-sm pill-icon-start"
           >
+            <Mail size={16} aria-hidden="true" />
             <span>Request project details</span>
-            <ArrowUpRight
-              size={16}
-              aria-hidden="true"
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
           </LiquidGlassButton>
         </div>
       </div>

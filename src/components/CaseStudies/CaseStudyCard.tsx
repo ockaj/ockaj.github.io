@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "../Icons";
+import { ChevronRight } from "../Icons";
 import type { CaseStudyDetail } from "../../data/caseStudies";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import MetricCountUp from "./MetricCountUp";
@@ -102,9 +102,9 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
               className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:underline focus-visible:outline-none"
             >
               <span>View project</span>
-              <ArrowUpRight
+              <ChevronRight
                 size={16}
-                className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="transition-transform duration-300 group-hover:translate-x-0.5"
               />
             </button>
           </div>

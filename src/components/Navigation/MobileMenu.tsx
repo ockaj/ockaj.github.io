@@ -1,5 +1,14 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffect, useEffectEvent, type ComponentType } from "react";
 import { AnimatePresence, m } from "motion/react";
+import {
+  Activity,
+  BookOpen,
+  Briefcase,
+  HelpCircle,
+  Home,
+  Mail,
+  Sparkles,
+} from "../Icons";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import {
   mobileMenuBackdropVariants,
@@ -7,6 +16,20 @@ import {
   mobileMenuItemVariants,
 } from "../../utils/motionVariants";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+
+interface NavIconMap {
+  readonly [key: string]: ComponentType<{ size?: number; className?: string }>;
+}
+
+const NAV_ICONS: NavIconMap = {
+  home: Home,
+  work: Briefcase,
+  skills: Sparkles,
+  processes: Activity,
+  journal: BookOpen,
+  faq: HelpCircle,
+  contact: Mail,
+};
 
 interface NavLinkItem {
   id: string;
@@ -108,19 +131,25 @@ function MobileMenu({
                 role={null}
                 className="flex flex-col gap-1.5"
               >
-                {allLinks.map((link) => (
-                  <Tab
-                    key={link.id}
-                    value={link.id}
-                    variants={mobileMenuItemVariants}
-                    custom={isMotionReduced}
-                    tabIndex={0}
-                    className="relative z-10 flex w-full items-center justify-center rounded-full px-4 py-3.5 text-center text-sm font-semibold tracking-subtle text-muted transition-colors duration-300 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
-                    activeClassName="text-text-primary"
-                  >
-                    <span>{link.label}</span>
-                  </Tab>
-                ))}
+                {allLinks.map((link) => {
+                  const NavIcon = NAV_ICONS[link.id];
+                  return (
+                    <Tab
+                      key={link.id}
+                      value={link.id}
+                      variants={mobileMenuItemVariants}
+                      custom={isMotionReduced}
+                      tabIndex={0}
+                      className="relative z-10 flex w-full items-center justify-start gap-3 rounded-full px-4 py-3.5 text-left text-sm font-semibold tracking-subtle text-muted transition-colors duration-300 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+                      activeClassName="text-text-primary"
+                    >
+                      {NavIcon ? (
+                        <NavIcon size={16} className="shrink-0" />
+                      ) : null}
+                      <span>{link.label}</span>
+                    </Tab>
+                  );
+                })}
               </Tabs>
             </div>
           </m.div>

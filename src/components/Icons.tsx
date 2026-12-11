@@ -30,6 +30,20 @@ function IconBase({
   );
 }
 
+export function Check(props: Readonly<IconProps>) {
+  return (
+    <IconBase {...props}>
+      <path
+        d="M4.5 10.25L8.25 14L15.5 6.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </IconBase>
+  );
+}
+
 export function X(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
@@ -103,7 +117,7 @@ export function ChevronLeft(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M12.5 5L7.5 10L12.5 15"
+        d="M12 5L7 10L12 15"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -117,7 +131,7 @@ export function ChevronRight(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M7.5 5L12.5 10L7.5 15"
+        d="M8 5L13 10L8 15"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -171,19 +185,19 @@ export function Download(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M2.75 12.75V15.5A1.75 1.75 0 0 0 4.5 17.25H15.5A1.75 1.75 0 0 0 17.25 15.5V12.75Z"
+        d="M2.75 12.25V15A1.75 1.75 0 0 0 4.5 16.75H15.5A1.75 1.75 0 0 0 17.25 15V12.25Z"
         fill="currentColor"
         fillOpacity="0.18"
       />
       <path
-        d="M10 2.5V12.25M6.5 9L10 12.5L13.5 9"
+        d="M10 2V11.75M6.5 8.5L10 12L13.5 8.5"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M2.75 12.75V15.5A1.75 1.75 0 0 0 4.5 17.25H15.5A1.75 1.75 0 0 0 17.25 15.5V12.75"
+        d="M2.75 12.25V15A1.75 1.75 0 0 0 4.5 16.75H15.5A1.75 1.75 0 0 0 17.25 15V12.25"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -256,7 +270,7 @@ export function BookOpen(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M2.75 5.25A1.5 1.5 0 0 1 4.25 3.75H7.25A2.75 2.75 0 0 1 10 6.5A2.75 2.75 0 0 1 12.75 3.75H15.75A1.5 1.5 0 0 1 17.25 5.25V14.25A1.25 1.25 0 0 1 16 15.5H12.5A2.5 2.5 0 0 0 10 17A2.5 2.5 0 0 0 7.5 15.5H4A1.25 1.25 0 0 1 2.75 14.25V5.25Z"
+        d="M2.75 4.75A1.5 1.5 0 0 1 4.25 3.25H7.25A2.75 2.75 0 0 1 10 6A2.75 2.75 0 0 1 12.75 3.25H15.75A1.5 1.5 0 0 1 17.25 4.75V13.75A1.25 1.25 0 0 1 16 15H12.5A2.5 2.5 0 0 0 10 16.5A2.5 2.5 0 0 0 7.5 15H4A1.25 1.25 0 0 1 2.75 13.75V4.75Z"
         fill="currentColor"
         fillOpacity="0.18"
         stroke="currentColor"
@@ -265,7 +279,7 @@ export function BookOpen(props: Readonly<IconProps>) {
         strokeLinejoin="round"
       />
       <path
-        d="M10 6.5V16.75"
+        d="M10 6V16.25"
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
@@ -440,7 +454,7 @@ export function Palette(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M10 3A7 7 0 1 0 12.5 16.5A1.35 1.35 0 0 0 12.25 14A1.5 1.5 0 0 1 13.35 11.5H15A2 2 0 0 0 17 9.5A6.5 6.5 0 0 0 10 3Z"
+        d="M10 2.25A7.75 7.75 0 1 0 12.75 17.25A1.5 1.5 0 0 0 12.5 14.5A1.5 1.5 0 0 1 13.75 11.75H15.5A2.25 2.25 0 0 0 17.75 9.5A7.25 7.25 0 0 0 10 2.25Z"
         fill="currentColor"
         fillOpacity="0.18"
         stroke="currentColor"
@@ -448,9 +462,9 @@ export function Palette(props: Readonly<IconProps>) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="7.25" cy="7.5" r="1" fill="currentColor" />
-      <circle cx="10.75" cy="6.25" r="1" fill="currentColor" />
-      <circle cx="6.25" cy="11.25" r="1" fill="currentColor" />
+      <circle cx="6.75" cy="7.25" r="1" fill="currentColor" />
+      <circle cx="10.75" cy="5.75" r="1" fill="currentColor" />
+      <circle cx="5.75" cy="11.25" r="1" fill="currentColor" />
     </IconBase>
   );
 }
@@ -484,7 +498,7 @@ export function Phone(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>
       <path
-        d="M4.5 3.5H7.25L8.75 7L7 8.5A9.5 9.5 0 0 0 11.5 13L13 11.25L16.5 12.75V15.5A1.5 1.5 0 0 1 15 17C8.65 17 3 11.35 3 5A1.5 1.5 0 0 1 4.5 3.5Z"
+        d="M4.75 3.25H7.5L9 6.75L7.25 8.25A9.5 9.5 0 0 0 11.75 12.75L13.25 11L16.75 12.5V15.25A1.5 1.5 0 0 1 15.25 16.75C8.9 16.75 3.25 11.1 3.25 4.75A1.5 1.5 0 0 1 4.75 3.25Z"
         fill="currentColor"
         fillOpacity="0.18"
         stroke="currentColor"
@@ -543,6 +557,73 @@ export function Languages(props: Readonly<IconProps>) {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
+      />
+    </IconBase>
+  );
+}
+
+export function Home(props: Readonly<IconProps>) {
+  return (
+    <IconBase {...props}>
+      <path
+        d="M2.75 8.75L10 2.5L17.25 8.75V15.5A1.75 1.75 0 0 1 15.5 17.25H4.5A1.75 1.75 0 0 1 2.75 15.5V8.75Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M7.75 17.25V12.5A1.25 1.25 0 0 1 9 11.25H11A1.25 1.25 0 0 1 12.25 12.5V17.25"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </IconBase>
+  );
+}
+
+export function HelpCircle(props: Readonly<IconProps>) {
+  return (
+    <IconBase {...props}>
+      <circle
+        cx="10"
+        cy="10"
+        r="7.75"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M7.75 7.75A2.25 2.25 0 0 1 12.25 7.75C12.25 9.25 10 9.5 10 10.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="14" r="1" fill="currentColor" />
+    </IconBase>
+  );
+}
+
+export function Sparkles(props: Readonly<IconProps>) {
+  return (
+    <IconBase {...props}>
+      <path
+        d="M9 1.75C9.7 6.8 11.7 8.8 16.75 9.5C11.7 10.2 9.7 12.2 9 17.25C8.3 12.2 6.3 10.2 1.25 9.5C6.3 8.8 8.3 6.8 9 1.75Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M15.75 13C16 14.55 16.7 15.25 18.25 15.5C16.7 15.75 16 16.45 15.75 18C15.5 16.45 14.8 15.75 13.25 15.5C14.8 15.25 15.5 14.55 15.75 13Z"
+        fill="currentColor"
       />
     </IconBase>
   );

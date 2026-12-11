@@ -1,5 +1,5 @@
 import { Avatar } from "@base-ui/react/avatar";
-import { Clock, ArrowUpRight, FileText } from "../Icons";
+import { Clock, ChevronRight, FileText } from "../Icons";
 import type { Article } from "../../data/articles";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 
@@ -64,9 +64,9 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
             className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:underline focus-visible:outline-none"
           >
             <span>Read</span>
-            <ArrowUpRight
+            <ChevronRight
               size={16}
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="transition-transform duration-300 group-hover:translate-x-0.5"
             />
           </button>
         </div>

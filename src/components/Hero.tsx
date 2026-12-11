@@ -202,11 +202,11 @@ function Hero() {
               onPointerEnter={handleCvPreload}
               onPointerDown={handleCvPreload}
               onFocus={handleCvPreload}
-              className="w-full p-optical-pill-3.5 pill-icon-end sm:w-auto sm:p-optical-pill-4"
+              className="w-full p-optical-pill-3.5 pill-icon-start sm:w-auto sm:p-optical-pill-4"
               ariaLabel="View CV"
             >
-              View CV
               {CV_BUTTON_ICON}
+              View CV
             </LiquidGlassButton>
           </span>
           <LiquidGlassButton

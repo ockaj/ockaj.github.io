@@ -58,10 +58,10 @@ function JournalDrawer({
           <LiquidGlassButton
             variant="tinted"
             href={`mailto:${CONTACT_EMAIL}?subject=Regarding Article: ${encodeURIComponent(article.title)}`}
-            className="p-optical-pill-3.5 text-sm pill-icon-end"
+            className="p-optical-pill-3.5 text-sm pill-icon-start"
           >
-            Discuss this thought piece
             <MessageSquare size={16} />
+            Discuss this thought piece
           </LiquidGlassButton>
         </div>
       </div>

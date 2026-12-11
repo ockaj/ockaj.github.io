@@ -249,8 +249,9 @@ function PdfDocumentPanel({
             <a
               href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
               download
-              className="hover:bg-accent-hover rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors duration-200"
+              className="hover:bg-accent-hover inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors duration-200"
             >
+              <Download size={16} />
               Download CV PDF
             </a>
           </div>

@@ -1,4 +1,10 @@
-import { ChevronRight, ArrowUpRight } from "../Icons";
+import {
+  Activity,
+  Briefcase,
+  ChevronRight,
+  FileText,
+  Mail,
+} from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -7,11 +13,22 @@ import { navigateTo } from "../../hooks/useAppNavigation";
 import { cn } from "cn";
 import type { FaqItem as FaqItemType } from "../../data/faqData";
 
+const ACTION_ICONS = {
+  cv: FileText,
+  work: Briefcase,
+  processes: Activity,
+  contact: Mail,
+} as const;
+
 interface FaqItemProps {
   item: FaqItemType;
 }
 
 export function FaqItem({ item }: Readonly<FaqItemProps>) {
+  const ActionIcon = item.actionLink
+    ? ACTION_ICONS[item.actionLink.action]
+    : null;
+
   const handleAction = (action?: string) => {
     if (!action) return;
     if (action === "cv") {
@@ -59,22 +76,22 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                 {item.answer}
               </p>
 
-              {item.actionLink ? (
+              {item.actionLink && ActionIcon ? (
                 <div className="mt-4 flex items-center py-1">
                   <LiquidGlassButton
                     type="button"
                     onClick={() => handleAction(item.actionLink?.action)}
                     roundedClass="rounded-full"
-                    className="group/action-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary shadow-sm transition-colors pill-icon-end"
+                    className="group/action-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary shadow-sm transition-colors pill-icon-start"
                     ariaLabel={item.actionLink.label}
                   >
                     <span className="flex items-center gap-2">
-                      <span>{item.actionLink.label}</span>
-                      <ArrowUpRight
+                      <ActionIcon
                         size={16}
                         aria-hidden="true"
-                        className="transition-transform duration-300 group-hover/action-btn:translate-x-0.5 group-hover/action-btn:-translate-y-0.5"
+                        className="shrink-0"
                       />
+                      <span>{item.actionLink.label}</span>
                     </span>
                   </LiquidGlassButton>
                 </div>

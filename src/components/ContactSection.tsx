@@ -1,5 +1,5 @@
 import { m } from "motion/react";
-import { ArrowUpRight } from "./Icons";
+import { ArrowUpRight, Mail } from "./Icons";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { CONTACT_EMAIL } from "../constants/contact";
@@ -67,10 +67,11 @@ function ContactSection() {
                 <LiquidGlassButton
                   variant="tinted"
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end sm:w-auto sm:p-optical-pill-4 sm:text-base"
+                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end pill-icon-start sm:w-auto sm:p-optical-pill-4 sm:text-base"
                   ariaLabel={`Send email to ${CONTACT_EMAIL}`}
                 >
                   <span className="flex w-full items-center justify-center gap-2">
+                    <Mail aria-hidden="true" size={16} className="shrink-0" />
                     <span className="xs:hidden">Email me</span>
                     <span className="hidden xs:inline">{CONTACT_EMAIL}</span>
                     <ArrowUpRight
