@@ -355,11 +355,11 @@ export function createTabsController({
 
     selectTab: (val) => {
       if (destroyed) return;
-      updateState((state) =>
-        state.hoveredValue === val
-          ? (computeHoverPatch(state, val, 0) ?? state)
-          : state,
-      );
+      updateState((state) => {
+        if (state.hoveredValue !== val) return state;
+        const targetHover = state.activeValue === val ? null : val;
+        return computeHoverPatch(state, targetHover, 0) ?? state;
+      });
     },
 
     pressTab: (val, pointerType) => {

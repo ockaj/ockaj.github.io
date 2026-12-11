@@ -237,6 +237,25 @@ function computePressScales(
   };
 }
 
+function computeActiveFlightScales(
+  orientation: TabOrientation,
+  isMobileNav: boolean,
+  dimensions: { width: number; height: number },
+  travel: { targetScaleX: number; targetScaleY: number },
+) {
+  const press = computePressScales(isMobileNav, dimensions);
+  if (orientation === "vertical") {
+    return {
+      targetScaleX: press.targetScaleX,
+      targetScaleY: press.targetScaleY + (travel.targetScaleY - 1) * 0.25,
+    };
+  }
+  return {
+    targetScaleX: press.targetScaleX + (travel.targetScaleX - 1) * 0.25,
+    targetScaleY: press.targetScaleY,
+  };
+}
+
 function computeFlightScales(
   orientation: TabOrientation,
   isMobileNav: boolean,
@@ -246,6 +265,7 @@ function computeFlightScales(
   isHoverActive: boolean,
   velocity?: number,
   prefersReducedMotion = false,
+  isActiveFlight = false,
 ) {
   if (velocity !== undefined && Math.abs(velocity) >= 5) {
     const baseScales: BaseScales = isHoverActive
@@ -266,6 +286,9 @@ function computeFlightScales(
   }
 
   const travel = computeTravelScales(tabDistance, tabCount, orientation);
+  if (isActiveFlight) {
+    return computeActiveFlightScales(orientation, isMobileNav, dimensions, travel);
+  }
   if (isHoverActive) {
     const hover = computeHoverScales(isMobileNav, dimensions);
     return computeHoverTravelScales(hover, travel, orientation);
@@ -277,6 +300,7 @@ interface ScaleResolutionParams {
   isPressed: boolean;
   isHoverActive: boolean;
   isTraveling: boolean;
+  isActiveFlight: boolean;
   orientation: TabOrientation;
   isMobileNav: boolean;
   dimensions: { width: number; height: number };
@@ -290,6 +314,7 @@ function resolveTargetScales({
   isPressed,
   isHoverActive,
   isTraveling,
+  isActiveFlight,
   orientation,
   isMobileNav,
   dimensions,
@@ -317,6 +342,7 @@ function resolveTargetScales({
       isHoverActive,
       velocity,
       prefersReducedMotion,
+      isActiveFlight,
     );
   }
 
@@ -497,12 +523,14 @@ export function computeTabSnapshotFromSlice(
     slice.isPillAnimating;
 
   const isTraveling = slice.effectiveDistance > 0;
+  const isActiveFlight = isTransitioning && !isMovingHover;
   const currentVelocity = isMovingHover ? slice.hoverVelocity : undefined;
 
   const { targetScaleX, targetScaleY } = resolveTargetScales({
     isPressed,
     isHoverActive,
     isTraveling,
+    isActiveFlight,
     orientation: config.orientation,
     isMobileNav: config.isMobileNav,
     dimensions,
@@ -515,7 +543,7 @@ export function computeTabSnapshotFromSlice(
   const useScaleWobble =
     !isTraveling &&
     (slice.isDragging ||
-      ((isHovered || isLanding) && !isPressed && !slice.isPillAnimating));
+      (isHovered && !isPressed && !slice.isPillAnimating));
 
   const scaleSpring =
     isLanding || (targetScaleX === 1 && targetScaleY === 1)
