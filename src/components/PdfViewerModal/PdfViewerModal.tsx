@@ -12,7 +12,10 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import { modalVariants } from "../../utils/motionVariants";
+import {
+  REDUCED_MOTION_TRANSITION,
+  modalVariants,
+} from "../../utils/motionVariants";
 import { EASE } from "../../utils/springConfig";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
@@ -101,7 +104,7 @@ function PdfModalDesktopActions({
 
   return (
     <div className="relative hidden items-center gap-2 md:flex md:justify-self-end">
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence mode="popLayout" initial={false} anchorX="right">
         {activeTab === "pdf" ? (
           <m.div
             key="pdf-actions"
@@ -113,14 +116,14 @@ function PdfModalDesktopActions({
               opacity: 1,
               scale: 1,
               transition: prefersReducedMotion
-                ? { duration: 0.15 }
+                ? REDUCED_MOTION_TRANSITION
                 : { duration: 0.2, ease: EASE.out },
             }}
             exit={{
               opacity: 0,
               scale: prefersReducedMotion ? 1 : 0.92,
               transition: prefersReducedMotion
-                ? { duration: 0.15 }
+                ? REDUCED_MOTION_TRANSITION
                 : { duration: 0.14, ease: EASE.exit },
             }}
             className="flex items-center gap-2"
@@ -158,7 +161,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
         onChange={onTabChange}
         layoutId="active-viewer-tab"
         aria-label="CV view format"
-        className="isolate flex transform-gpu items-center gap-0.5 rounded-full bg-white/3 p-1.5 shadow-inset-border"
+        className="isolate flex items-center gap-0.5 rounded-full bg-white/3 p-1.5 shadow-inset-border"
       >
         <DraggableTab
           id="tab-pdf"
@@ -330,9 +333,9 @@ function PdfViewerModal() {
       disablePointerDismissal
       onOpenChange={handleOpenChange}
     >
-      <AnimatePresence>
+      <AnimatePresence custom={{ prefersReducedMotion, isMobile }}>
         {isOpen ? (
-          <Dialog.Portal keepMounted>
+          <Dialog.Portal key="cv-modal-portal" keepMounted>
             {/* Backdrop */}
             <DialogBackdrop onClick={close} />
 

@@ -1,5 +1,7 @@
 import {
+  useState,
   type CSSProperties,
+  type ElementType,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -27,23 +29,6 @@ import {
   DesktopEffectsOverlay,
 } from "./LiquidGlassOverlays";
 
-interface MotionFlagOptions {
-  magnetic: boolean;
-  springScale: boolean;
-}
-
-function getEffectiveMotionFlags(
-  prefersReducedMotion: boolean | null,
-  options: MotionFlagOptions,
-) {
-  const isReduced = Boolean(prefersReducedMotion);
-  return {
-    isMotionReduced: isReduced,
-    effectiveMagnetic: options.magnetic && !isReduced,
-    effectiveSpringScale: options.springScale && !isReduced,
-  };
-}
-
 function computeTagStyle(
   style: MotionStyle | CSSProperties | undefined,
   effectiveMagnetic: boolean,
@@ -58,8 +43,6 @@ function computeTagStyle(
   const activeWillChange = isActive ? "transform" : "auto";
   const resolvedWillChange = hasTransform ? activeWillChange : undefined;
   return {
-    WebkitBackfaceVisibility: hasTransform ? "hidden" : undefined,
-    backfaceVisibility: hasTransform ? "hidden" : undefined,
     willChange: style?.willChange ?? resolvedWillChange,
     x: effectiveMagnetic ? springPullX : undefined,
     y: effectiveMagnetic ? springPullY : undefined,
@@ -69,7 +52,77 @@ function computeTagStyle(
   };
 }
 
-export default function LiquidGlassDesktop({
+function LiquidGlassDesktopReduced({
+  children,
+  as = "div",
+  href,
+  download,
+  target,
+  rel,
+  ariaLabel,
+  onClick,
+  className = "",
+  innerClassName = "",
+  style = DEFAULT_STYLE,
+  roundedClass = "rounded-full",
+  variant,
+  tint,
+  ref,
+  springScale: _springScale,
+  magnetic: _magnetic,
+  magneticStrength: _magneticStrength,
+  ...domProps
+}: Readonly<InternalInteractiveGlassPropsWithRef>) {
+  const [isHovered, setIsHovered] = useState(false);
+  const handleKeyDown = createKeyboardClickHandler(onClick);
+
+  const {
+    isInline,
+    tagProps,
+    contentClasses,
+    borderActiveClasses,
+    innerGlassStyle,
+  } = resolveGlassSurfaceProps({
+    as,
+    href,
+    download,
+    target,
+    rel,
+    ariaLabel,
+    onClick,
+    onKeyDown: handleKeyDown,
+    className,
+    innerClassName,
+    roundedClass,
+    variant,
+    tint,
+    isHovered,
+    tagStyle: style,
+    animationProps: {
+      onMouseEnter: () => setIsHovered(true),
+      onMouseLeave: () => setIsHovered(false),
+    },
+    domProps,
+  });
+
+  const ContentTag = isInline ? "span" : "div";
+  const Tag = (href ? "a" : as) as ElementType;
+
+  return (
+    <Tag ref={ref} {...tagProps}>
+      {variant !== "filled" ? (
+        <InnerBorderOverlay
+          borderActiveClasses={borderActiveClasses}
+          roundedClass={roundedClass}
+          style={innerGlassStyle}
+        />
+      ) : null}
+      <ContentTag className={contentClasses}>{children}</ContentTag>
+    </Tag>
+  );
+}
+
+function LiquidGlassDesktopInteractive({
   children,
   as = "div",
   href,
@@ -90,18 +143,14 @@ export default function LiquidGlassDesktop({
   ref,
   ...domProps
 }: Readonly<InternalInteractiveGlassPropsWithRef>) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const { isMotionReduced, effectiveMagnetic, effectiveSpringScale } =
-    getEffectiveMotionFlags(prefersReducedMotion, {
-      magnetic,
-      springScale,
-    });
+  const effectiveMagnetic = magnetic;
+  const effectiveSpringScale = springScale;
 
   const physics = useLiquidGlassPhysics({
     effectiveMagnetic,
     effectiveSpringScale,
     magneticStrength,
-    enableSheen: !isMotionReduced,
+    enableSheen: true,
   });
 
   const {
@@ -197,21 +246,18 @@ export default function LiquidGlassDesktop({
 
   const ContentTag = isInline ? "span" : "div";
   const Tag = href ? m.a : (TAG_MAP[as] ?? m.div);
-  const rendersFullEffects = !isMotionReduced;
 
   return (
     <Tag ref={handleRef} onClickCapture={handleClickCapture} {...tagProps}>
-      {rendersFullEffects ? (
-        <DesktopEffectsOverlay
-          roundedClass={roundedClass}
-          springX={physics.springX}
-          springY={physics.springY}
-          springHolding={physics.springHolding}
-          width={physics.width}
-          height={physics.height}
-          opacity={physics.sheenOpacity}
-        />
-      ) : null}
+      <DesktopEffectsOverlay
+        roundedClass={roundedClass}
+        springX={physics.springX}
+        springY={physics.springY}
+        springHolding={physics.springHolding}
+        width={physics.width}
+        height={physics.height}
+        opacity={physics.sheenOpacity}
+      />
       {variant !== "filled" ? (
         <InnerBorderOverlay
           borderActiveClasses={borderActiveClasses}
@@ -230,6 +276,16 @@ export default function LiquidGlassDesktop({
       <ContentTag className={contentClasses}>{children}</ContentTag>
     </Tag>
   );
+}
+
+export default function LiquidGlassDesktop(
+  props: Readonly<InternalInteractiveGlassPropsWithRef>,
+) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  if (prefersReducedMotion) {
+    return <LiquidGlassDesktopReduced {...props} />;
+  }
+  return <LiquidGlassDesktopInteractive {...props} />;
 }
 
 LiquidGlassDesktop.displayName = "LiquidGlassDesktop";

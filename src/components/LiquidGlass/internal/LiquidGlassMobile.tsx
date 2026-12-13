@@ -4,7 +4,6 @@ import {
   m,
   useComposedRefs,
   useMotionValue,
-  type AnimationPlaybackControlsWithThen,
   type MotionStyle,
   type MotionValue,
 } from "motion/react";
@@ -41,10 +40,6 @@ function useMobileTapScale(
 ) {
   const dimensionsRef = useRef({ width: 120, height: 36 });
   const isTappingRef = useRef(false);
-  const animationsRef = useRef<{
-    x: AnimationPlaybackControlsWithThen | null;
-    y: AnimationPlaybackControlsWithThen | null;
-  }>({ x: null, y: null });
 
   const scaleX = useMotionValue(1);
   const scaleY = useMotionValue(1);
@@ -59,10 +54,8 @@ function useMobileTapScale(
   });
 
   const stopScaleAnimations = () => {
-    animationsRef.current.x?.stop();
-    animationsRef.current.y?.stop();
-    animationsRef.current.x = null;
-    animationsRef.current.y = null;
+    scaleX.stop();
+    scaleY.stop();
   };
 
   const onStopScaleAnimations = useEffectEvent(stopScaleAnimations);
@@ -83,28 +76,18 @@ function useMobileTapScale(
   const handleTapStart = () => {
     isTappingRef.current = true;
     tapWillChange.set("transform");
-    stopScaleAnimations();
     const tapScale = computeGlassBaseScale(
       dimensionsRef.current.width,
       dimensionsRef.current.height,
       glassFeel.touch.grow,
     );
-    animationsRef.current.x = animate(
-      scaleX,
-      tapScale,
-      TAP_PRESS_TRANSITION.scaleX,
-    );
-    animationsRef.current.y = animate(
-      scaleY,
-      tapScale,
-      TAP_PRESS_TRANSITION.scaleY,
-    );
+    animate(scaleX, tapScale, TAP_PRESS_TRANSITION.scaleX);
+    animate(scaleY, tapScale, TAP_PRESS_TRANSITION.scaleY);
   };
 
   const handleTapEnd = () => {
     isTappingRef.current = false;
-    stopScaleAnimations();
-    animationsRef.current.x = animate(scaleX, 1, {
+    animate(scaleX, 1, {
       ...TAP_RELEASE_TRANSITION.scaleX,
       onComplete: () => {
         if (!isTappingRef.current) {
@@ -112,7 +95,7 @@ function useMobileTapScale(
         }
       },
     });
-    animationsRef.current.y = animate(scaleY, 1, TAP_RELEASE_TRANSITION.scaleY);
+    animate(scaleY, 1, TAP_RELEASE_TRANSITION.scaleY);
   };
 
   return {
@@ -132,8 +115,6 @@ function computeMobileTagStyle(
   tapWillChange: MotionValue<"auto" | "transform">,
 ): MotionStyle {
   return {
-    WebkitBackfaceVisibility: enableTapGestures ? "hidden" : undefined,
-    backfaceVisibility: enableTapGestures ? "hidden" : undefined,
     willChange:
       style?.willChange ?? (enableTapGestures ? tapWillChange : undefined),
     scaleX: enableTapGestures ? scaleX : undefined,

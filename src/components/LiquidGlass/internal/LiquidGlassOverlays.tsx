@@ -62,7 +62,7 @@ export function DesktopEffectsOverlay({
   return (
     <m.span
       className={cn(
-        "liquid-glass-vertical-rim liquid-glass-specular-bevel pointer-events-none absolute inset-0 z-0",
+        "liquid-glass-vertical-rim liquid-glass-specular-bevel pointer-events-none absolute inset-0 z-0 contain-paint",
         roundedClass,
       )}
       style={{

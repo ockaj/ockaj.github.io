@@ -36,13 +36,13 @@ export function createDirectionalFadeVariants(
   };
 }
 
-export const containerStaggerVariants = (staggerDelay = 0.045) => ({
+export const containerStaggerVariants = (staggerDelay = 0.045): Variants => ({
   hidden: {},
-  visible: {
+  visible: (prefersReducedMotion: boolean | null) => ({
     transition: {
-      staggerChildren: staggerDelay,
+      staggerChildren: prefersReducedMotion ? 0 : staggerDelay,
     },
-  },
+  }),
 });
 
 export const cardStaggerVariants = {
@@ -182,19 +182,20 @@ export const mobileMenuItemVariants: Variants = {
 
 export const heroContainerVariants: Variants = {
   hidden: { opacity: 1 },
-  visible: {
+  visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
+      staggerChildren: prefersReducedMotion ? 0 : 0.06,
       delayChildren: 0,
     },
-  },
+  }),
 };
 
 export const heroNameVariants: Variants = {
   hidden: (prefersReducedMotion: boolean | null) => ({
-    opacity: 0,
-    y: prefersReducedMotion ? 0 : 28,
+    opacity: 1,
+    y: prefersReducedMotion ? 0 : 24,
+    scale: prefersReducedMotion ? 1 : 0.98,
   }),
   visible: (prefersReducedMotion: boolean | null) => ({
     opacity: 1,
@@ -222,11 +223,13 @@ export const heroItemVariants: Variants = {
 
 export const heroScrollIndicatorVariants: Variants = {
   initial: { opacity: 1 },
+  idle: {},
   hover: {},
 };
 
 export const heroScrollCircleVariants: Variants = {
   initial: { opacity: 0.25, scale: 1 },
+  idle: { opacity: 0.75, scale: 1, transition: REDUCED_MOTION_TRANSITION },
   animate: {
     opacity: [0.25, 0.95, 0.25],
     scale: 1,
@@ -249,6 +252,11 @@ export const heroScrollCircleVariants: Variants = {
 
 export const heroScrollLineVariants: Variants = {
   initial: { opacity: 0.25, strokeDashoffset: 0 },
+  idle: {
+    opacity: 0.75,
+    strokeDashoffset: 0,
+    transition: REDUCED_MOTION_TRANSITION,
+  },
   animate: {
     opacity: [0.25, 0.95, 0.25],
     strokeDashoffset: 0,
@@ -277,6 +285,7 @@ export const heroScrollLineVariants: Variants = {
 
 export const heroScrollArrowVariants: Variants = {
   initial: { opacity: 0.25, y: 0 },
+  idle: { opacity: 0.75, y: 0, transition: REDUCED_MOTION_TRANSITION },
   animate: {
     opacity: [0.25, 0.95, 0.25],
     y: 0,

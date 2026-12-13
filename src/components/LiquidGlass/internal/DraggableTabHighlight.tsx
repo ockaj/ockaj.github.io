@@ -207,25 +207,26 @@ function DraggableTabHighlight({
     return centerX - BASE_PILL_WIDTH / 2;
   });
 
-  const pillY = useTransform(() => {
+  const pillHeight = useTransform(() => {
     layoutVersionMv.get();
     const tabs = getTabGeometries();
-    const x = pillCenterX.get();
-    const top = interpolateTabField(x, tabs, "top", 0);
-    const height = interpolateTabField(x, tabs, "height", BASE_PILL_HEIGHT);
-    return top + height / 2 - BASE_PILL_HEIGHT / 2;
-  });
-
-  const totalScaleY = useTransform(() => {
-    layoutVersionMv.get();
-    const tabs = getTabGeometries();
-    const height = interpolateTabField(
+    return interpolateTabField(
       pillCenterX.get(),
       tabs,
       "height",
       BASE_PILL_HEIGHT,
     );
-    const morphY = height / BASE_PILL_HEIGHT;
+  });
+
+  const pillY = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    const top = interpolateTabField(pillCenterX.get(), tabs, "top", 0);
+    return top + pillHeight.get() / 2 - BASE_PILL_HEIGHT / 2;
+  });
+
+  const totalScaleY = useTransform(() => {
+    const morphY = pillHeight.get() / BASE_PILL_HEIGHT;
     const liveStretchY = velStretchY.get();
     const stretchY = isMotionReduced ? 1 : liveStretchY;
     const squishY = squishScaleY ? squishScaleY.get() : 1;

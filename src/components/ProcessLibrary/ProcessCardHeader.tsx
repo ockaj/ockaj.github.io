@@ -68,7 +68,7 @@ function ProcessCardHeader({
           variant="segmented"
           aria-label="Diagram view mode"
           className={cn(
-            "isolate inline-flex transform-gpu items-center rounded-xl p-1 shadow-inset-border select-none",
+            "isolate inline-flex items-center rounded-xl p-1 shadow-inset-border select-none",
             isMobile ? "bg-surface/85" : "bg-surface/90",
           )}
         >

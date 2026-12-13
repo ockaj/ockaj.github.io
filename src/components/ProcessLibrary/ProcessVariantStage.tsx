@@ -4,6 +4,7 @@ import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
+import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { cn } from "cn";
 import {
   PROCESS_VIEW_MODES,
@@ -44,6 +45,10 @@ function DiagramCanvasItem({
 }: Readonly<DiagramCanvasItemProps>) {
   const offsetDirection = mode === "optimized" ? 1 : -1;
   const xOffset = prefersReducedMotion ? 0 : 14 * offsetDirection;
+  const activeStageSpring = isSelected ? SPRING.stage : SPRING.stageExit;
+  const stageTransition = prefersReducedMotion
+    ? REDUCED_MOTION_TRANSITION
+    : activeStageSpring;
 
   return (
     <m.div
@@ -51,7 +56,7 @@ function DiagramCanvasItem({
       inert={!isSelected}
       initial={false}
       animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
-      transition={isSelected ? SPRING.stage : SPRING.stageExit}
+      transition={stageTransition}
       className={cn(
         "col-start-1 row-start-1 flex size-full items-center justify-center",
         isSelected ? "pointer-events-auto" : "pointer-events-none",
@@ -162,6 +167,12 @@ function FooterDetailsItem({
 }: Readonly<FooterDetailsItemProps>) {
   const offsetDirection = mode === "optimized" ? 1 : -1;
   const xOffset = prefersReducedMotion ? 0 : 10 * offsetDirection;
+  const activeDetailsSpring = isSelected
+    ? SPRING.stageDelayed
+    : SPRING.stageExit;
+  const detailsTransition = prefersReducedMotion
+    ? REDUCED_MOTION_TRANSITION
+    : activeDetailsSpring;
 
   return (
     <m.div
@@ -169,7 +180,7 @@ function FooterDetailsItem({
       inert={!isSelected}
       initial={false}
       animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
-      transition={isSelected ? SPRING.stageDelayed : SPRING.stageExit}
+      transition={detailsTransition}
       className={cn(
         "col-start-1 row-start-1 flex flex-col gap-1.5",
         isSelected ? "pointer-events-auto" : "pointer-events-none",
@@ -207,7 +218,7 @@ function ProcessVariantStage({
   return (
     <div className="flex w-full flex-1 flex-col justify-start">
       {/* Permanent Solid Blueprint Stage Canvas (Zero Ghosting & Zero Frame Pop) */}
-      <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 transform-gpu items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">
+      <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">
         <div className="relative grid size-full grid-cols-1 grid-rows-1">
           {PROCESS_VIEW_MODES.map(({ value: mode }) => (
             <DiagramCanvasItem

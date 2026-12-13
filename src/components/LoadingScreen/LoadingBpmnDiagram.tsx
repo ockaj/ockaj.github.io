@@ -176,10 +176,8 @@ export default function LoadingBpmnDiagram({
 
   const path1 = useTransform(count, [10, 25], [0, 1]);
   const path2 = useTransform(count, [35, 50], [0, 1]);
-  const path3a = useTransform(count, [60, 75], [0, 1]);
-  const path3b = useTransform(count, [60, 75], [0, 1]);
-  const path4a = useTransform(count, [80, 90], [0, 1]);
-  const path4b = useTransform(count, [80, 90], [0, 1]);
+  const path3 = useTransform(count, [60, 75], [0, 1]);
+  const path4 = useTransform(count, [80, 90], [0, 1]);
   const path5 = useTransform(count, [90, 95], [0, 1]);
 
   const path1Visible = useTransform(() => (count.get() >= 10 ? 1 : 0));
@@ -201,7 +199,6 @@ export default function LoadingBpmnDiagram({
 
         {/* Active Drawing Connections */}
         <m.path
-          initial={{ opacity: 0 }}
           d="M 98 120 L 170 120"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
@@ -212,7 +209,6 @@ export default function LoadingBpmnDiagram({
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 290 120 L 367 120"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
@@ -223,55 +219,50 @@ export default function LoadingBpmnDiagram({
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 423 120 L 440 120 L 440 65 L 480 65"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
           style={{
-            pathLength: path3a,
+            pathLength: path3,
             opacity: path3Visible,
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 423 120 L 440 120 L 440 175 L 480 175"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
           style={{
-            pathLength: path3b,
+            pathLength: path3,
             opacity: path3Visible,
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 600 65 L 650 65 L 650 92"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
           style={{
-            pathLength: path4a,
+            pathLength: path4,
             opacity: path4Visible,
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 600 175 L 650 175 L 650 148"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           strokeLinecap="round"
           fill="none"
           style={{
-            pathLength: path4b,
+            pathLength: path4,
             opacity: path4Visible,
           }}
         />
         <m.path
-          initial={{ opacity: 0 }}
           d="M 678 120 L 692 120"
           stroke="hsl(var(--accent))"
           strokeWidth="2"

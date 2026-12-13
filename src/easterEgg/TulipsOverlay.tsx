@@ -26,7 +26,7 @@ export default function TulipsOverlay() {
     >
       <AnimatePresence>
         {isOpen ? (
-          <Dialog.Portal keepMounted>
+          <Dialog.Portal key="tulips-overlay-portal" keepMounted>
             <DialogBackdrop className="fixed inset-0 z-90 overscroll-none bg-black" />
 
             <Dialog.Viewport className="fixed inset-0 z-100 flex h-dvh flex-col overflow-hidden">

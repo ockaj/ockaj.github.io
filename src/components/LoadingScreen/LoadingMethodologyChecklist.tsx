@@ -2,7 +2,10 @@ import { m } from "motion/react";
 import { cn } from "cn";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { EASE } from "../../utils/springConfig";
+import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { BPMN_STEPS } from "./loadingData";
+
+const INSTANT_TRANSITION = { duration: 0 } as const;
 
 function getStepColorClass(isActive: boolean, isCompleted: boolean) {
   if (isActive) return "text-text-primary font-semibold";
@@ -35,8 +38,11 @@ export default function LoadingMethodologyChecklist({
   const prefersReducedMotion = usePrefersReducedMotion();
   const collapsedScale = prefersReducedMotion ? 1 : 0.85;
   const indicatorTransition = prefersReducedMotion
-    ? { duration: 0.15 }
+    ? REDUCED_MOTION_TRANSITION
     : { ease: EASE.out, duration: 0.2 };
+  const mobileTickerTransition = prefersReducedMotion
+    ? INSTANT_TRANSITION
+    : indicatorTransition;
   const mobileDisplayIdx = getMobileDisplayIdx(
     activeStepIdx,
     completedSteps[BPMN_STEPS.length - 1],
@@ -114,7 +120,7 @@ export default function LoadingMethodologyChecklist({
             <div className="relative h-checklist-slot min-w-0 flex-1 overflow-hidden">
               <m.div
                 animate={{ y: -mobileDisplayIdx * 50 }}
-                transition={indicatorTransition}
+                transition={mobileTickerTransition}
                 className="flex w-full flex-col"
               >
                 {BPMN_STEPS.map((step, idx) => (

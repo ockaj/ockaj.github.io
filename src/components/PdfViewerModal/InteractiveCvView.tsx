@@ -5,6 +5,7 @@ import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
+import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { cn } from "cn";
 import { CV_DATA, type CvDataLanguageSection } from "../../data/cvData";
 
@@ -327,7 +328,6 @@ const CONTACT_PILL_CLASS =
   "inline-flex h-8 items-center px-3.5 text-sm font-normal text-muted";
 
 const CV_LANGS = ["en", "sk"] as const;
-const REDUCED_MOTION_TRANSITION = { duration: 0.15 } as const;
 
 interface CvPhoneContactProps {
   phone: string;
@@ -526,7 +526,7 @@ export function InteractiveCvView({
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
-                className="isolate inline-flex transform-gpu items-center rounded-xl bg-surface/85 p-1 shadow-inset-border select-none"
+                className="isolate inline-flex items-center rounded-xl bg-surface/85 p-1 shadow-inset-border select-none"
               >
                 <Tab
                   value="en"

@@ -1,4 +1,4 @@
-import { m } from "motion/react";
+import { m, type Variants } from "motion/react";
 import { ArrowUpRight, Mail } from "./Icons";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
@@ -6,10 +6,24 @@ import { CONTACT_EMAIL } from "../constants/contact";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 import {
-  SECTION_ANIMATE,
-  SECTION_VIEWPORT,
+  REDUCED_MOTION_TRANSITION,
   SECTION_TRANSITION,
+  getSectionRevealProps,
 } from "../utils/motionVariants";
+
+const contactRevealVariants: Variants = {
+  hidden: (prefersReducedMotion: boolean | null) => ({
+    opacity: 0,
+    y: prefersReducedMotion ? 0 : 30,
+  }),
+  visible: (prefersReducedMotion: boolean | null) => ({
+    opacity: 1,
+    y: 0,
+    transition: prefersReducedMotion
+      ? REDUCED_MOTION_TRANSITION
+      : SECTION_TRANSITION,
+  }),
+};
 
 const SOCIALS = [
   {
@@ -26,7 +40,7 @@ const SOCIALS = [
 
 function ContactSection() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const initialStyle = { opacity: 0, y: prefersReducedMotion ? 0 : 30 };
+  const revealProps = getSectionRevealProps();
 
   return (
     <section
@@ -35,10 +49,9 @@ function ContactSection() {
     >
       <div className="relative z-10 w-full">
         <m.div
-          initial={initialStyle}
-          whileInView={SECTION_ANIMATE}
-          viewport={SECTION_VIEWPORT}
-          transition={SECTION_TRANSITION}
+          custom={prefersReducedMotion}
+          variants={contactRevealVariants}
+          {...revealProps}
           className="mx-auto max-w-300 px-6 pb-2 text-center md:px-10 lg:px-16"
         >
           <p className="mb-5 flex items-center justify-center gap-2 text-base font-medium text-pretty text-muted/95">
@@ -55,10 +68,9 @@ function ContactSection() {
           </p>
         </m.div>
         <m.div
-          initial={initialStyle}
-          whileInView={SECTION_ANIMATE}
-          viewport={SECTION_VIEWPORT}
-          transition={SECTION_TRANSITION}
+          custom={prefersReducedMotion}
+          variants={contactRevealVariants}
+          {...revealProps}
         >
           <div className="mx-auto max-w-300 px-6 text-center md:px-10 lg:px-16">
             <div className="mx-auto flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap sm:gap-6">

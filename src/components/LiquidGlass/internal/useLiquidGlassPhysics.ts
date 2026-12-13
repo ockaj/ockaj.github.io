@@ -61,17 +61,20 @@ export function useLiquidGlassPhysics({
     scrollY: number;
   } | null>(null);
   const pendingMouseRef = useRef<{
-    target: HTMLElement;
+    target: HTMLElement | null;
     clientX: number;
     clientY: number;
-  } | null>(null);
+    dirty: boolean;
+  }>({ target: null, clientX: 0, clientY: 0, dirty: false });
   const mouseFrameScheduledRef = useRef(false);
 
   useEffect(() => {
+    const pendingMouse = pendingMouseRef.current;
     return () => {
       holdListenersCleanupRef.current?.();
       holdListenersCleanupRef.current = null;
-      pendingMouseRef.current = null;
+      pendingMouse.target = null;
+      pendingMouse.dirty = false;
       mouseFrameScheduledRef.current = false;
       engine.destroy();
     };
@@ -158,27 +161,21 @@ export function useLiquidGlassPhysics({
 
     detachHoldListeners();
 
-    let pendingMove: { clientX: number; clientY: number } | null = null;
+    const pendingMove = { pointerId, clientX: 0, clientY: 0, dirty: false };
     let moveFrameScheduled = false;
 
     const onWindowPointerMove = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== pointerId) return;
-      pendingMove = {
-        clientX: moveEvent.clientX,
-        clientY: moveEvent.clientY,
-      };
+      pendingMove.clientX = moveEvent.clientX;
+      pendingMove.clientY = moveEvent.clientY;
+      pendingMove.dirty = true;
       if (moveFrameScheduled) return;
       moveFrameScheduled = true;
       frame.read(() => {
         moveFrameScheduled = false;
-        const latest = pendingMove;
-        pendingMove = null;
-        if (!latest) return;
-        const next = engine.pointerMove({
-          pointerId,
-          clientX: latest.clientX,
-          clientY: latest.clientY,
-        });
+        if (!pendingMove.dirty) return;
+        pendingMove.dirty = false;
+        const next = engine.pointerMove(pendingMove);
         if (!next) return;
         syncMotionTargets(next);
       });
@@ -190,7 +187,7 @@ export function useLiquidGlassPhysics({
           ? (endEvent as PointerEvent)
           : undefined;
       if (pointerEvent && pointerEvent.pointerId !== pointerId) return;
-      pendingMove = null;
+      pendingMove.dirty = false;
       detachHoldListeners();
       frame.read(() => {
         const liveRect = elementRef.current?.getBoundingClientRect() ?? null;
@@ -215,7 +212,7 @@ export function useLiquidGlassPhysics({
     window.addEventListener("blur", onEndHold);
 
     holdListenersCleanupRef.current = () => {
-      pendingMove = null;
+      pendingMove.dirty = false;
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerup", onEndHold);
       window.removeEventListener("pointercancel", onEndHold);
@@ -262,19 +259,19 @@ export function useLiquidGlassPhysics({
 
   const handleMouseMove = (e: ReactMouseEvent<HTMLElement>) => {
     if (isHolding || !enableSheen) return;
-    pendingMouseRef.current = {
-      target: e.currentTarget,
-      clientX: e.clientX,
-      clientY: e.clientY,
-    };
+    const pending = pendingMouseRef.current;
+    pending.target = e.currentTarget;
+    pending.clientX = e.clientX;
+    pending.clientY = e.clientY;
+    pending.dirty = true;
     if (mouseFrameScheduledRef.current) return;
     mouseFrameScheduledRef.current = true;
 
     frame.read(() => {
       mouseFrameScheduledRef.current = false;
       const latest = pendingMouseRef.current;
-      pendingMouseRef.current = null;
-      if (!latest) return;
+      if (!latest.dirty || !latest.target) return;
+      latest.dirty = false;
       const cached = cachedRectRef.current;
       const rect =
         cached &&
@@ -300,7 +297,8 @@ export function useLiquidGlassPhysics({
   };
 
   const handleMouseLeave = () => {
-    pendingMouseRef.current = null;
+    pendingMouseRef.current.target = null;
+    pendingMouseRef.current.dirty = false;
     cachedRectRef.current = null;
     const next = engine.mouseLeave();
     if (!next) return;

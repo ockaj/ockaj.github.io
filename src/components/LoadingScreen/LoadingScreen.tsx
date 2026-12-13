@@ -8,10 +8,22 @@ import { LiquidGlassButton } from "../LiquidGlass/Button";
 import LoadingBpmnDiagram, { type LoadingNodeId } from "./LoadingBpmnDiagram";
 import LoadingMethodologyChecklist from "./LoadingMethodologyChecklist";
 import { BPMN_STEPS } from "./loadingData";
-import { SECTION_ANIMATE } from "../../utils/motionVariants";
+import {
+  REDUCED_MOTION_TRANSITION,
+  SECTION_ANIMATE,
+} from "../../utils/motionVariants";
 
-const HEADER_INITIAL = { opacity: 0, y: -10 };
+const HEADER_INITIAL_MOTION = { opacity: 0, y: -10 };
+const HEADER_INITIAL_REDUCED = { opacity: 0, y: 0 };
 const HEADER_TRANSITION = { duration: 0.6 };
+const LOADING_EXIT_MOTION = {
+  opacity: 0,
+  transition: { duration: 0.25, ease: "easeOut" as const },
+};
+const LOADING_EXIT_REDUCED = {
+  opacity: 0,
+  transition: REDUCED_MOTION_TRANSITION,
+};
 
 interface LoadingScreenProps {
   onComplete: () => void;
@@ -95,7 +107,6 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   const isMobile = useIsMobile();
   const initialVal = prefersReducedMotion ? 100 : 0;
   const count = useMotionValue(initialVal);
-  const controlsRef = useRef<ReturnType<typeof animate> | null>(null);
   const doneRef = useRef(false);
 
   // Threshold-triggered React states (only re-render when crossed, not every frame)
@@ -111,8 +122,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   const handleSkip = () => {
     const wasDone = doneRef.current;
     doneRef.current = true;
-    controlsRef.current?.stop();
-    controlsRef.current = null;
+    count.stop();
     count.set(100);
     if (!wasDone) {
       setLoadingState({
@@ -145,7 +155,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
     }
 
     count.set(0);
-    const controls = animate(count, 100, {
+    animate(count, 100, {
       duration: 1.8,
       ease: "linear",
       onUpdate: (latest) => {
@@ -191,13 +201,9 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
         }
       },
     });
-    controlsRef.current = controls;
 
     return () => {
-      controls.stop();
-      if (controlsRef.current === controls) {
-        controlsRef.current = null;
-      }
+      count.stop();
       if (timeoutId) clearTimeout(timeoutId);
     };
   }, [onComplete, prefersReducedMotion, count]);
@@ -205,6 +211,13 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   const displayText = useTransform(() =>
     String(Math.floor(count.get())).padStart(3, "0"),
   );
+  const progressScaleX = useTransform(count, [0, 100], [0, 1]);
+  const headerInitial = prefersReducedMotion
+    ? HEADER_INITIAL_REDUCED
+    : HEADER_INITIAL_MOTION;
+  const headerTransition = prefersReducedMotion
+    ? REDUCED_MOTION_TRANSITION
+    : HEADER_TRANSITION;
 
   return (
     <m.output
@@ -213,7 +226,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       aria-label="Loading portfolio system models"
       className="fixed inset-0 z-9999 flex flex-col justify-between overflow-hidden bg-bg p-6 contain-strict select-none md:p-12"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.25, ease: "easeOut" } }}
+      exit={prefersReducedMotion ? LOADING_EXIT_REDUCED : LOADING_EXIT_MOTION}
     >
       {/* Background aesthetics */}
       <StaticLoadingBackground />
@@ -222,17 +235,17 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       <div className="relative z-10 flex w-full items-center justify-between">
         <m.div
           className="font-sans text-sm font-semibold text-muted"
-          initial={HEADER_INITIAL}
+          initial={headerInitial}
           animate={SECTION_ANIMATE}
-          transition={HEADER_TRANSITION}
+          transition={headerTransition}
         >
           Ondrej Michal Očkaj
         </m.div>
         <m.div
           className="pointer-events-auto z-20"
-          initial={HEADER_INITIAL}
+          initial={headerInitial}
           animate={SECTION_ANIMATE}
-          transition={HEADER_TRANSITION}
+          transition={headerTransition}
         >
           <LiquidGlassButton
             onClick={handleSkip}
@@ -275,7 +288,10 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
 
           {/* Micro progress line */}
           <div className="relative h-0.5 w-full max-w-xs overflow-hidden rounded-full bg-stroke/60">
-            <div className="loading-progress-line absolute top-0 left-0 size-full bg-linear-to-r from-accent/70 to-accent" />
+            <m.div
+              className="absolute top-0 left-0 size-full origin-left bg-linear-to-r from-accent/70 to-accent"
+              style={{ scaleX: progressScaleX }}
+            />
           </div>
         </div>
       </div>

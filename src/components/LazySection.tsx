@@ -17,6 +17,7 @@ import { isBoneyardBuild } from "../utils/boneyard";
 import { requestIdle, cancelIdle } from "../utils/idleCallback";
 import { useAppStore } from "../store/useAppStore";
 import {
+  REDUCED_MOTION_TRANSITION,
   SECTION_ANIMATE,
   SECTION_VIEWPORT,
   SECTION_TRANSITION,
@@ -42,7 +43,6 @@ const DEFAULT_SNAPSHOT_CONFIG: SnapshotConfig = {
 
 const INITIAL_STYLE_MOTION = { opacity: 0, y: 20 };
 const INITIAL_STYLE_REDUCED = { opacity: 0, y: 0 };
-const REDUCED_SECTION_TRANSITION = { duration: 0.15 };
 
 const handleSectionReload = (): void => {
   window.location.reload();
@@ -121,7 +121,7 @@ function LazySection({
     ? INITIAL_STYLE_REDUCED
     : INITIAL_STYLE_MOTION;
   const sectionTransition = prefersReducedMotion
-    ? REDUCED_SECTION_TRANSITION
+    ? REDUCED_MOTION_TRANSITION
     : SECTION_TRANSITION;
 
   const [loadPhase, setLoadPhase] = useState<SectionLoadPhase>(() =>

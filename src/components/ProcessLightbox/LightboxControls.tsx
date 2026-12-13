@@ -39,7 +39,7 @@ export function LightboxModeSwitch({
         layoutId="lightbox-view-mode-pill"
         variant="capsule"
         aria-label="Diagram view mode"
-        className="isolate inline-flex transform-gpu items-center gap-0.5 rounded-full select-none"
+        className="isolate inline-flex items-center gap-0.5 rounded-full select-none"
       >
         {PROCESS_VIEW_MODES.map(({ value, label }) => (
           <Tab

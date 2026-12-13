@@ -12,6 +12,7 @@ import {
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { EASE } from "../../utils/springConfig";
+import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 
 const PAGE_SIZE = 10;
 
@@ -121,13 +122,13 @@ function ProcessDesktopControls() {
           <AnimatePresence>
             {hasMore ? (
               <m.div
-                layout
+                layout={!prefersReducedMotion}
                 key="show-more-button"
                 exit={{
                   opacity: 0,
                   scale: prefersReducedMotion ? 1 : 0.96,
                   transition: prefersReducedMotion
-                    ? { duration: 0.15 }
+                    ? REDUCED_MOTION_TRANSITION
                     : { duration: 0.16, ease: EASE.exit },
                 }}
                 className="flex justify-center pt-3"

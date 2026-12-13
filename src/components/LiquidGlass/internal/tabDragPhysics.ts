@@ -69,10 +69,26 @@ function resolveSquishWidth(tabWidth: number, fallbackWidth: number): number {
   return BASE_PILL_WIDTH;
 }
 
+function writeSquishResult(
+  out: BoundarySquishResult | undefined,
+  centerX: number,
+  squishScaleX: number,
+  squishScaleY: number,
+): BoundarySquishResult {
+  if (out) {
+    out.centerX = centerX;
+    out.squishScaleX = squishScaleX;
+    out.squishScaleY = squishScaleY;
+    return out;
+  }
+  return { centerX, squishScaleX, squishScaleY };
+}
+
 function computeLeftWallSquish(
   overshoot: number,
   first: TabGeometry,
   baseWidth: number,
+  out?: BoundarySquishResult,
 ): BoundarySquishResult {
   const safeWidth = resolveSquishWidth(first.width, baseWidth);
   const maxSquishPx = safeWidth * MAX_BOUNDARY_SQUISH_SCALE_X;
@@ -85,13 +101,14 @@ function computeLeftWallSquish(
   const effectiveWidth = safeWidth * squishScaleX;
   const centerX = first.left + effectiveWidth / 2;
 
-  return { centerX, squishScaleX, squishScaleY: 1 };
+  return writeSquishResult(out, centerX, squishScaleX, 1);
 }
 
 function computeRightWallSquish(
   overshoot: number,
   last: TabGeometry,
   baseWidth: number,
+  out?: BoundarySquishResult,
 ): BoundarySquishResult {
   const safeWidth = resolveSquishWidth(last.width, baseWidth);
   const maxSquishPx = safeWidth * MAX_BOUNDARY_SQUISH_SCALE_X;
@@ -104,7 +121,7 @@ function computeRightWallSquish(
   const effectiveWidth = safeWidth * squishScaleX;
   const centerX = last.left + last.width - effectiveWidth / 2;
 
-  return { centerX, squishScaleX, squishScaleY: 1 };
+  return writeSquishResult(out, centerX, squishScaleX, 1);
 }
 
 /**
@@ -116,30 +133,38 @@ export function computeBoundarySquish(
   rawCenterX: number,
   baseWidth: number,
   tabs: readonly TabGeometry[],
+  out?: BoundarySquishResult,
 ): BoundarySquishResult {
   if (tabs.length === 0 || !Number.isFinite(rawCenterX)) {
-    return {
-      centerX: Number.isFinite(rawCenterX) ? rawCenterX : 0,
-      squishScaleX: 1,
-      squishScaleY: 1,
-    };
+    return writeSquishResult(
+      out,
+      Number.isFinite(rawCenterX) ? rawCenterX : 0,
+      1,
+      1,
+    );
   }
 
   const first = tabs[0];
   if (rawCenterX < first.centerX) {
-    return computeLeftWallSquish(rawCenterX - first.centerX, first, baseWidth);
+    return computeLeftWallSquish(
+      rawCenterX - first.centerX,
+      first,
+      baseWidth,
+      out,
+    );
   }
 
   const last = tabs[tabs.length - 1];
   if (rawCenterX > last.centerX) {
-    return computeRightWallSquish(rawCenterX - last.centerX, last, baseWidth);
+    return computeRightWallSquish(
+      rawCenterX - last.centerX,
+      last,
+      baseWidth,
+      out,
+    );
   }
 
-  return {
-    centerX: rawCenterX,
-    squishScaleX: 1,
-    squishScaleY: 1,
-  };
+  return writeSquishResult(out, rawCenterX, 1, 1);
 }
 
 /**

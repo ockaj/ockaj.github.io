@@ -10,6 +10,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import {
   m,
   AnimatePresence,
+  frame,
   useDragControls,
   useMotionValue,
   useTransform,
@@ -100,7 +101,6 @@ const drawerVariants: Variants = {
 
 const DRAG_CONSTRAINTS = { left: 0, right: 0 } as const;
 const DRAG_ELASTIC = { left: 0.05, right: 1 } as const;
-const DRAG_TOUCH_STYLE = { touchAction: "pan-y" } as const;
 const SWIPE_HYSTERESIS_PX = 10;
 const SWIPE_HYSTERESIS_SQ = SWIPE_HYSTERESIS_PX * SWIPE_HYSTERESIS_PX;
 const HORIZONTAL_LOCK_RATIO = 1.25;
@@ -381,18 +381,32 @@ function BaseDrawer({
   const popupRef = useRef<HTMLDivElement>(null);
   const scrollTopMV = useMotionValue(0);
   const progressMV = useMotionValue(0);
+  const dragWillChange = useMotionValue<"auto" | "transform">("auto");
+  const pendingScrollTargetRef = useRef<HTMLElement | null>(null);
+  const scrollFrameScheduledRef = useRef(false);
 
   useEffect(() => {
     scrollTopMV.set(0);
     progressMV.set(0);
-  }, [open, title, scrollTopMV, progressMV]);
+    dragWillChange.set("auto");
+    pendingScrollTargetRef.current = null;
+    scrollFrameScheduledRef.current = false;
+  }, [open, title, scrollTopMV, progressMV, dragWillChange]);
 
   const handleScrollCapture = (e: React.UIEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    const maxScroll = target.scrollHeight - target.clientHeight;
-    if (maxScroll <= 0) return;
-    scrollTopMV.set(target.scrollTop);
-    progressMV.set(Math.min(1, Math.max(0, target.scrollTop / maxScroll)));
+    pendingScrollTargetRef.current = e.target as HTMLElement;
+    if (scrollFrameScheduledRef.current) return;
+    scrollFrameScheduledRef.current = true;
+    frame.read(() => {
+      scrollFrameScheduledRef.current = false;
+      const target = pendingScrollTargetRef.current;
+      pendingScrollTargetRef.current = null;
+      if (!target) return;
+      const maxScroll = target.scrollHeight - target.clientHeight;
+      if (maxScroll <= 0) return;
+      scrollTopMV.set(target.scrollTop);
+      progressMV.set(Math.min(1, Math.max(0, target.scrollTop / maxScroll)));
+    });
   };
 
   useOverlay(open, onClose, hashId);
@@ -402,7 +416,25 @@ function BaseDrawer({
     dragControls,
   };
 
+  const drawerCustom: DrawerCustom = {
+    prefersReducedMotion: !!prefersReducedMotion,
+    exitVelocityX,
+  };
+
+  const handleDragStart = () => {
+    dragWillChange.set("transform");
+  };
+
+  const handleDrawerDragEnd = (
+    e: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo,
+  ) => {
+    dragWillChange.set("auto");
+    handleDragEnd(e, info);
+  };
+
   const handleExitComplete = () => {
+    dragWillChange.set("auto");
     resetExitVelocity();
     onExitComplete?.();
   };
@@ -420,9 +452,12 @@ function BaseDrawer({
         }
       }}
     >
-      <AnimatePresence onExitComplete={handleExitComplete}>
+      <AnimatePresence
+        custom={drawerCustom}
+        onExitComplete={handleExitComplete}
+      >
         {open ? (
-          <Dialog.Portal keepMounted>
+          <Dialog.Portal key="drawer-portal" keepMounted>
             <DrawerContext value={drawerContextValue}>
               <DialogBackdrop onClick={onClose} />
 
@@ -431,10 +466,7 @@ function BaseDrawer({
                 initialFocus={popupRef}
                 render={
                   <m.div
-                    custom={{
-                      prefersReducedMotion: !!prefersReducedMotion,
-                      exitVelocityX,
-                    }}
+                    custom={drawerCustom}
                     initial="hidden"
                     animate="visible"
                     exit="hidden"
@@ -445,12 +477,16 @@ function BaseDrawer({
                     dragDirectionLock
                     dragConstraints={DRAG_CONSTRAINTS}
                     dragElastic={DRAG_ELASTIC}
-                    onDragEnd={handleDragEnd}
-                    style={canDrag ? DRAG_TOUCH_STYLE : undefined}
+                    onDragStart={canDrag ? handleDragStart : undefined}
+                    onDragEnd={canDrag ? handleDrawerDragEnd : undefined}
+                    style={
+                      canDrag
+                        ? { touchAction: "pan-y", willChange: dragWillChange }
+                        : undefined
+                    }
                     className={cn(
                       "fixed top-0 right-0 z-100 flex h-dvh w-full flex-col overflow-hidden overscroll-contain border-l border-white/10 bg-surface shadow-drawer focus:outline-none md:bg-surface/95",
                       maxWidthClass,
-                      canDrag && "will-change-transform",
                     )}
                   />
                 }

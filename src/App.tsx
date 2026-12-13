@@ -215,7 +215,7 @@ function App() {
 
   return (
     <LazyMotion features={domMax} strict>
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {isLoading ? (
           <LoadingScreen key="loading-screen" onComplete={completeLoading} />
         ) : null}

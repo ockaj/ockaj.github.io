@@ -9,6 +9,7 @@ import {
 import { useStore } from "zustand";
 import {
   animate,
+  cancelFrame,
   frame,
   useMotionValue,
   useSpring,
@@ -36,6 +37,7 @@ import {
   resolveContainerTransformScale,
   resolveNearestTab,
   resolveReleaseRecoilVelocity,
+  type BoundarySquishResult,
 } from "./tabDragPhysics";
 
 const LIVE_PILL_HIT_SLOP = 8;
@@ -106,35 +108,51 @@ function resolveWallPinSide(
   return 0;
 }
 
-function computeDragStepPillState(
-  rawCenter: number,
-  currentTabs: readonly TabGeometry[],
-  isMotionReduced: boolean,
-): {
+interface DragStepPillState {
   center: number;
   scaleX: number;
   scaleY: number;
   wallPinSide: number;
-} {
-  if (isMotionReduced) {
-    return {
-      center: clampPillCenterForEdgePull(rawCenter, currentTabs),
-      scaleX: 1,
-      scaleY: 1,
-      wallPinSide: 0,
-    };
+}
+
+function findTabGeometry(
+  tabs: readonly TabGeometry[],
+  val: TabValue,
+): TabGeometry | undefined {
+  for (let i = 0; i < tabs.length; i++) {
+    if (tabs[i].value === val) return tabs[i];
   }
-  const squish = computeBoundarySquish(rawCenter, BASE_PILL_WIDTH, currentTabs);
-  const scaleY =
+  return undefined;
+}
+
+function computeDragStepPillState(
+  rawCenter: number,
+  currentTabs: readonly TabGeometry[],
+  isMotionReduced: boolean,
+  squishOut: BoundarySquishResult,
+  out: DragStepPillState,
+): DragStepPillState {
+  if (isMotionReduced) {
+    out.center = clampPillCenterForEdgePull(rawCenter, currentTabs);
+    out.scaleX = 1;
+    out.scaleY = 1;
+    out.wallPinSide = 0;
+    return out;
+  }
+  const squish = computeBoundarySquish(
+    rawCenter,
+    BASE_PILL_WIDTH,
+    currentTabs,
+    squishOut,
+  );
+  out.center = squish.centerX;
+  out.scaleX = squish.squishScaleX;
+  out.scaleY =
     squish.squishScaleX < 1
       ? 1 + (1 - squish.squishScaleX) * 0.35
       : squish.squishScaleY;
-  return {
-    center: squish.centerX,
-    scaleX: squish.squishScaleX,
-    scaleY,
-    wallPinSide: resolveWallPinSide(rawCenter, currentTabs),
-  };
+  out.wallPinSide = resolveWallPinSide(rawCenter, currentTabs);
+  return out;
 }
 
 function handleNonEngagedRelease(
@@ -235,7 +253,6 @@ export function useDraggableTabs({
   const pendingSpringRef = useRef<
     typeof SPRING.highlight | typeof SPRING.pillWallRecoil | null
   >(null);
-  const animControlsRef = useRef<ReturnType<typeof animate> | null>(null);
   const animGenRef = useRef(0);
   const isMeasuredRef = useRef(false);
   const hasActiveGrabRef = useRef(false);
@@ -275,10 +292,6 @@ export function useDraggableTabs({
 
   const stopPillAnimation = () => {
     animGenRef.current += 1;
-    if (animControlsRef.current) {
-      animControlsRef.current.stop();
-      animControlsRef.current = null;
-    }
     pillCenterX.stop();
     controller.setPillAnimating(false);
   };
@@ -331,7 +344,6 @@ export function useDraggableTabs({
         }
       },
     });
-    animControlsRef.current = controls;
 
     if (hasSquish) {
       animateSquishToRest(isMotionReduced);
@@ -339,7 +351,6 @@ export function useDraggableTabs({
 
     const finish = () => {
       if (animGenRef.current === gen) {
-        animControlsRef.current = null;
         controller.setPillAnimating(false);
       }
     };
@@ -398,7 +409,7 @@ export function useDraggableTabs({
 
     const storeState = controller.store.getState();
     if (!storeState.isDragging && !hasActiveGrabRef.current) {
-      if (storeState.isPillAnimating || animControlsRef.current !== null) {
+      if (storeState.isPillAnimating || pillCenterX.isAnimating()) {
         animatePillTo(targetRect.centerX);
         setPillWidth(targetRect.width);
       } else {
@@ -542,7 +553,57 @@ export function useDraggableTabs({
       engaged: false,
     };
 
+    const squishBuf: BoundarySquishResult = {
+      centerX: 0,
+      squishScaleX: 1,
+      squishScaleY: 1,
+    };
+    const stepBuf: DragStepPillState = {
+      center: 0,
+      scaleX: 1,
+      scaleY: 1,
+      wallPinSide: 0,
+    };
+    let latestMoveClientX = e.clientX;
+    let moveFramePending = false;
+
+    const flushDragMove = () => {
+      moveFramePending = false;
+      const currentTabs = controller.getTabGeometries();
+      const rawCenter =
+        latestMoveClientX - session.containerLeft - session.grabOffset;
+
+      const step = computeDragStepPillState(
+        rawCenter,
+        currentTabs,
+        isMotionReduced,
+        squishBuf,
+        stepBuf,
+      );
+      pillCenterX.set(step.center);
+      if (isMotionReduced) {
+        resetSquishImmediate();
+      } else {
+        wallPinSide.set(step.wallPinSide);
+        targetSquishX.set(step.scaleX);
+        targetSquishY.set(step.scaleY);
+      }
+
+      const nearest = resolveNearestTab(step.center, currentTabs);
+      if (nearest !== null) {
+        controller.setDragPreview(nearest);
+        const nearestRect = findTabGeometry(currentTabs, nearest);
+        if (nearestRect) {
+          setPillWidth(nearestRect.width);
+        }
+      }
+    };
+
     const cleanupSession = () => {
+      if (moveFramePending) {
+        cancelFrame(flushDragMove);
+        moveFramePending = false;
+      }
       hasActiveGrabRef.current = false;
       isDraggingMv.set(0);
       window.removeEventListener("pointermove", onWindowPointerMove);
@@ -560,7 +621,6 @@ export function useDraggableTabs({
 
     const onWindowPointerMove = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== session.pointerId) return;
-      const currentTabs = controller.getTabGeometries();
       const dx = moveEvent.clientX - session.startClientX;
 
       if (!session.engaged) {
@@ -572,6 +632,7 @@ export function useDraggableTabs({
         } catch {
           // Ignore in synthetic environments without active pointerId
         }
+        const currentTabs = controller.getTabGeometries();
         const rawInitialCenter =
           moveEvent.clientX - session.containerLeft - session.grabOffset;
         const initialCenter = isMotionReduced
@@ -580,38 +641,19 @@ export function useDraggableTabs({
               rawInitialCenter,
               BASE_PILL_WIDTH,
               currentTabs,
+              squishBuf,
             ).centerX;
         const initialPreview =
           resolveNearestTab(initialCenter, currentTabs) ?? session.val;
         controller.startDrag(initialPreview);
       }
 
-      const now = performance.now();
-      velocitySampler.push(moveEvent.clientX, now);
-      const rawCenter =
-        moveEvent.clientX - session.containerLeft - session.grabOffset;
+      latestMoveClientX = moveEvent.clientX;
+      velocitySampler.push(moveEvent.clientX, performance.now());
 
-      const step = computeDragStepPillState(
-        rawCenter,
-        currentTabs,
-        isMotionReduced,
-      );
-      pillCenterX.set(step.center);
-      if (isMotionReduced) {
-        resetSquishImmediate();
-      } else {
-        wallPinSide.set(step.wallPinSide);
-        targetSquishX.set(step.scaleX);
-        targetSquishY.set(step.scaleY);
-      }
-
-      const nearest = resolveNearestTab(step.center, currentTabs);
-      if (nearest !== null) {
-        controller.setDragPreview(nearest);
-        const nearestRect = currentTabs.find((t) => t.value === nearest);
-        if (nearestRect) {
-          setPillWidth(nearestRect.width);
-        }
+      if (!moveFramePending) {
+        moveFramePending = true;
+        frame.update(flushDragMove);
       }
     };
 

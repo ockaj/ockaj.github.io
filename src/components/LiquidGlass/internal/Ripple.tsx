@@ -19,24 +19,20 @@ function Ripple({
 }: Readonly<RippleProps>) {
   return (
     <m.span
-      className="pointer-events-none absolute z-10 size-24 rounded-full bg-white mix-blend-screen blur-subtle"
+      className="pointer-events-none absolute top-0 left-0 z-10 -mt-12 -ml-12 size-24 rounded-full bg-white mix-blend-screen blur-subtle"
       style={
         rippleScaleX && rippleScaleY
           ? {
-              left: rippleX,
-              top: rippleY,
+              x: rippleX,
+              y: rippleY,
               scaleX: rippleScaleX,
               scaleY: rippleScaleY,
-              x: "-50%",
-              y: "-50%",
               opacity: rippleOpacity,
             }
           : {
-              left: rippleX,
-              top: rippleY,
+              x: rippleX,
+              y: rippleY,
               scale: rippleScale,
-              x: "-50%",
-              y: "-50%",
               opacity: rippleOpacity,
             }
       }

@@ -55,6 +55,32 @@ function ProcessMobileSlide({
       : "opacity-65 [transform:scale(0.96)]";
   }
 
+  const slideCard = (
+    <StaticGlass
+      as="div"
+      roundedClass="rounded-2xl"
+      className="size-full flex-col items-stretch justify-start p-5 text-left sm:p-7 md:p-8"
+      innerClassName="flex flex-col flex-1 min-h-0"
+    >
+      <ProcessCardHeader
+        topicId={topic.id}
+        title={topic.title}
+        viewMode={cardViewMode}
+        onViewModeChange={handleSlideViewModeChange}
+        isMobile
+      />
+
+      {/* Zero-Unmount Layer Staged Content */}
+      <ProcessVariantStage
+        topic={topic}
+        activeViewMode={cardViewMode}
+        setLightboxItem={setLightboxItem}
+        isPriority={idx === 0}
+        badges={false}
+      />
+    </StaticGlass>
+  );
+
   return (
     <div
       ref={slideRef}
@@ -68,34 +94,13 @@ function ProcessMobileSlide({
         motionClass,
       )}
     >
-      <m.div
-        style={nudgeX ? { x: nudgeX } : undefined}
-        className="flex size-full flex-col"
-      >
-        <StaticGlass
-          as="div"
-          roundedClass="rounded-2xl"
-          className="size-full flex-col items-stretch justify-start p-5 text-left sm:p-7 md:p-8"
-          innerClassName="flex flex-col flex-1 min-h-0"
-        >
-          <ProcessCardHeader
-            topicId={topic.id}
-            title={topic.title}
-            viewMode={cardViewMode}
-            onViewModeChange={handleSlideViewModeChange}
-            isMobile
-          />
-
-          {/* Zero-Unmount Layer Staged Content */}
-          <ProcessVariantStage
-            topic={topic}
-            activeViewMode={cardViewMode}
-            setLightboxItem={setLightboxItem}
-            isPriority={idx === 0}
-            badges={false}
-          />
-        </StaticGlass>
-      </m.div>
+      {nudgeX ? (
+        <m.div style={{ x: nudgeX }} className="flex size-full flex-col">
+          {slideCard}
+        </m.div>
+      ) : (
+        <div className="flex size-full flex-col">{slideCard}</div>
+      )}
     </div>
   );
 }

@@ -367,20 +367,6 @@ p {
   }
 }
 
-@keyframes loadingProgressFill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.loading-progress-line {
-  transform-origin: left;
-  animation: loadingProgressFill 1.8s linear forwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -504,10 +490,6 @@ p {
   -webkit-mask-image: var(--badge-mask-gradient);
   animation: scroll-fade-inline linear both;
   animation-timeline: scroll(self inline);
-}
-
-@utility transform-gpu {
-  transform: translateZ(0);
 }
 
 @utility transition-surface {

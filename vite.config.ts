@@ -49,7 +49,7 @@ export default defineConfig(({ mode }) => ({
           groups: [
             {
               name: "vendor-motion",
-              test: /node_modules[\\/]motion/,
+              test: /node_modules[\\/](motion|framer-motion)/,
             },
             {
               name: "vendor-base-ui",

@@ -291,14 +291,6 @@ for (const [file, content] of allSourceCorpus.entries()) {
       );
     }
 
-    if (/<Dialog\.Portal(?:\s+(?!keepMounted\b)[^>]*)?>/.test(line)) {
-      fail(
-        "Dialog Portal KeepMounted",
-        loc,
-        "Add keepMounted to <Dialog.Portal keepMounted> to preserve exit transitions.",
-      );
-    }
-
     // React 19 & Data Immutability
     if (/\b(?:forwardRef|useContext)\s*\(/.test(line)) {
       fail(
@@ -422,8 +414,28 @@ for (const [file, content] of allSourceCorpus.entries()) {
     );
   }
 
-  // Nested Interactive HTML in TSX
+  // Nested Interactive HTML & Base UI KeepMounted in TSX (multi-line safe)
   if (file.endsWith(".tsx")) {
+    const hasAnimatePresence = /<AnimatePresence\b/.test(content);
+    const keepMountedRegex = hasAnimatePresence
+      ? /<([A-Z]\w*\.(?:Portal|Panel))\b([^>]*)>/g
+      : /<((?:Alert)?Dialog\.Portal)\b([^>]*)>/g;
+
+    for (const match of content.matchAll(keepMountedRegex)) {
+      const [, tagName, attrs] = match;
+      const hasKeepMounted =
+        /\bkeepMounted\b/.test(attrs) &&
+        !/\bkeepMounted\s*=\s*\{\s*false\s*\}/.test(attrs);
+      if (!hasKeepMounted) {
+        const lineNum = content.slice(0, match.index).split(/\r?\n/).length;
+        fail(
+          "Base UI KeepMounted",
+          `${file}:${lineNum}`,
+          `Add keepMounted to <${tagName} keepMounted> to preserve exit transitions.`,
+        );
+      }
+    }
+
     if (
       /<(?:Tab|DraggableTab)\b[\s\S]*?<button\b[\s\S]*?<\/(?:Tab|DraggableTab)>/.test(
         content,

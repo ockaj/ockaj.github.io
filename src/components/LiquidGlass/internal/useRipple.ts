@@ -1,4 +1,4 @@
-import { type PointerEvent } from "react";
+import { useEffect, type PointerEvent } from "react";
 import { useMotionValue, animate, frame } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
 import { ripple as rippleCfg } from "./config";
@@ -8,6 +8,13 @@ export function useRipple(enabled: boolean) {
   const rippleY = useMotionValue(0);
   const rippleScale = useMotionValue(0);
   const rippleOpacity = useMotionValue(0);
+
+  useEffect(() => {
+    return () => {
+      rippleScale.stop();
+      rippleOpacity.stop();
+    };
+  }, [rippleScale, rippleOpacity]);
 
   const triggerAt = (x: number, y: number, width: number, height: number) => {
     if (!enabled) return;

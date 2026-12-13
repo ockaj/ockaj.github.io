@@ -65,9 +65,9 @@ export default function BpmnOverlay() {
         }
       }}
     >
-      <AnimatePresence>
+      <AnimatePresence custom={{ prefersReducedMotion, isMobile: false }}>
         {isOpen ? (
-          <Dialog.Portal keepMounted>
+          <Dialog.Portal key="bpmn-overlay-portal" keepMounted>
             {/* Backdrop */}
             <DialogBackdrop onClick={close} />
 

@@ -117,37 +117,44 @@ export const SPRING = {
   },
   /** LiquidGlass dual-stage hold & recoil physics */
   glassPress: {
+    type: "spring" as const,
     stiffness: 417.6,
     damping: 29.2,
     mass: 0.6,
   },
   glassRelease: {
+    type: "spring" as const,
     stiffness: 230,
     damping: 14.5,
     mass: 0.6,
   },
   glassReleaseY: {
+    type: "spring" as const,
     stiffness: 150,
     damping: 10.5,
     mass: 0.6,
   },
   glassTouchPress: {
+    type: "spring" as const,
     stiffness: 515,
     damping: 27.3,
     mass: 0.6,
   },
   glassTouchRelease: {
+    type: "spring" as const,
     stiffness: 250,
     damping: 11.8,
     mass: 0.6,
   },
-  /** LiquidGlass mouse tracking physics for useSpring hooks */
+  /** LiquidGlass mouse tracking physics */
   glassMouse: {
+    type: "spring" as const,
     damping: 28,
     stiffness: 180,
     mass: 0.6,
   },
   glassOpacity: {
+    type: "spring" as const,
     damping: 20,
     stiffness: 120,
   },

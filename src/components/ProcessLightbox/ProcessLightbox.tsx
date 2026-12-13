@@ -111,26 +111,25 @@ function LightboxFooter({
       >
         {title}
       </Dialog.Title>
-      <div className="relative overflow-hidden">
+      <Dialog.Description className="relative overflow-hidden text-sm text-pretty text-white/80">
         <AnimatePresence
           mode="popLayout"
           initial={false}
           custom={transitionContext}
         >
-          <m.div
+          <m.span
             key={itemId}
             custom={transitionContext}
             variants={FOOTER_DESCRIPTION_VARIANTS}
             initial="enter"
             animate="center"
             exit="exit"
+            className="block"
           >
-            <Dialog.Description className="text-sm text-pretty text-white/80">
-              {description}
-            </Dialog.Description>
-          </m.div>
+            {description}
+          </m.span>
         </AnimatePresence>
-      </div>
+      </Dialog.Description>
     </div>
   );
 }
@@ -164,9 +163,12 @@ function ProcessLightbox({
         }
       }}
     >
-      <AnimatePresence onExitComplete={onExitComplete}>
+      <AnimatePresence
+        custom={{ prefersReducedMotion, isMobile }}
+        onExitComplete={onExitComplete}
+      >
         {open ? (
-          <Dialog.Portal keepMounted>
+          <Dialog.Portal key="lightbox-portal" keepMounted>
             {/* Backdrop */}
             <DialogBackdrop onClick={onClose} />
 

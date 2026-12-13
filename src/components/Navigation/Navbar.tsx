@@ -13,6 +13,7 @@ import { useAppStore } from "../../store/useAppStore";
 import { cn } from "cn";
 import { PRIMARY_NAV_LINKS } from "../../constants/sections";
 import { SPRING } from "../../utils/springConfig";
+import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import MobileMenu from "./MobileMenu";
 
 function getCloseIconAnim(isOpen: boolean, isMotionReduced: boolean) {
@@ -118,7 +119,7 @@ export default function Navbar() {
         aria-label="Main Navigation"
         className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4 pt-safe-4 md:pt-6"
       >
-        <m.div
+        <div
           ref={capsuleRef}
           className={cn(
             "navbar-capsule pointer-events-auto relative isolate z-50 flex w-full max-w-85vw items-center justify-between gap-1 overflow-hidden rounded-full bg-surface/40 p-1.75 backdrop-blur-md backdrop-saturate-150 md:w-auto md:max-w-95vw md:justify-start md:gap-1.5 md:overflow-visible md:p-1.5",
@@ -204,7 +205,9 @@ export default function Navbar() {
                   initial={false}
                   animate={getCloseIconAnim(isOpen, isMotionReduced)}
                   transition={
-                    isMotionReduced ? { duration: 0.15 } : SPRING.snappyMenu
+                    isMotionReduced
+                      ? REDUCED_MOTION_TRANSITION
+                      : SPRING.snappyMenu
                   }
                 >
                   <X size={16} />
@@ -214,7 +217,9 @@ export default function Navbar() {
                   initial={false}
                   animate={getMenuIconAnim(isOpen, isMotionReduced)}
                   transition={
-                    isMotionReduced ? { duration: 0.15 } : SPRING.snappyMenu
+                    isMotionReduced
+                      ? REDUCED_MOTION_TRANSITION
+                      : SPRING.snappyMenu
                   }
                 >
                   <Menu size={16} />
@@ -222,7 +227,7 @@ export default function Navbar() {
               </span>
             </LiquidGlassButton>
           </div>
-        </m.div>
+        </div>
 
         {/* Mobile Menu Dropdown Panel (Mobile Only) */}
         {isMobile ? (

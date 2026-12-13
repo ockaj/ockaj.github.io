@@ -25,9 +25,6 @@ import {
   heroScrollArrowVariants,
 } from "../utils/motionVariants";
 
-const HERO_NAME_INITIAL_MOTION = { opacity: 1, y: 24, scale: 0.98 };
-const HERO_NAME_INITIAL_REDUCED = { opacity: 1, y: 0, scale: 1 };
-
 const CV_BUTTON_ICON = <FileText size={16} />;
 
 const EYEBROW_BADGE = <BpmnNodeBadge type="start-event-none" />;
@@ -54,10 +51,14 @@ function HeroScrollIndicatorDesktop({
       href="#work"
       aria-label="Scroll process flow"
       className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
-      style={{ opacity: scrollOpacity, y: scrollYOffset }}
+      style={
+        prefersReducedMotion
+          ? { opacity: scrollOpacity }
+          : { opacity: scrollOpacity, y: scrollYOffset }
+      }
       variants={heroScrollIndicatorVariants}
-      initial="initial"
-      animate={shouldAnimate ? "animate" : undefined}
+      initial={prefersReducedMotion ? "idle" : "initial"}
+      animate={shouldAnimate ? "animate" : "idle"}
       whileHover={prefersReducedMotion ? undefined : "hover"}
       transition={SPRING.hero}
       onClick={(e) => {
@@ -117,9 +118,6 @@ function Hero() {
   const isMobile = useIsMobile();
   const isTouchDevice = useIsTouchDevice();
   const isLoading = useAppStore((state) => state.isLoading);
-  const heroNameInitial = prefersReducedMotion
-    ? HERO_NAME_INITIAL_REDUCED
-    : HERO_NAME_INITIAL_MOTION;
 
   const handleCvPreload = () => {
     if (isConnectionConstrained()) return;
@@ -162,9 +160,10 @@ function Hero() {
 
         {/* Name */}
         <m.h1
+          custom={prefersReducedMotion}
           variants={heroNameVariants}
-          initial={heroNameInitial}
-          animate={isLoading ? heroNameInitial : "visible"}
+          initial="hidden"
+          animate={isLoading ? "hidden" : "visible"}
           className="leading-1.1 mb-5 pb-1 font-display text-headline-hero tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
         >
           Ondrej Michal Očkaj
