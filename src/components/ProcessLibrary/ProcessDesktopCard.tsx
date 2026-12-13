@@ -1,4 +1,3 @@
-import { startTransition } from "react";
 import { m, AnimatePresence, type Variants } from "motion/react";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import ProcessCardHeader from "./ProcessCardHeader";
@@ -37,9 +36,7 @@ interface ProcessDesktopCardProps {
 }
 
 const handleViewModeChange = (topicId: number, mode: ProcessViewMode) => {
-  startTransition(() => {
-    useProcessStore.getState().setViewMode(topicId, mode);
-  });
+  useProcessStore.getState().setViewMode(topicId, mode);
 };
 
 function ProcessDesktopCard({

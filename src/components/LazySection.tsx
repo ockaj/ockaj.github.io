@@ -14,7 +14,6 @@ import { cn } from "cn";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { getSkeletonStyle } from "../utils/bonesHelper";
 import { isBoneyardBuild } from "../utils/boneyard";
-import { requestIdle, cancelIdle } from "../utils/idleCallback";
 import { useAppStore } from "../store/useAppStore";
 import {
   REDUCED_MOTION_TRANSITION,
@@ -117,9 +116,12 @@ function LazySection({
   snapshotConfig = DEFAULT_SNAPSHOT_CONFIG,
 }: Readonly<LazySectionProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const initialStyle = prefersReducedMotion
-    ? INITIAL_STYLE_REDUCED
-    : INITIAL_STYLE_MOTION;
+  let initialStyle = INITIAL_STYLE_MOTION;
+  if (isBoneyardBuild()) {
+    initialStyle = SECTION_ANIMATE;
+  } else if (prefersReducedMotion) {
+    initialStyle = INITIAL_STYLE_REDUCED;
+  }
   const sectionTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
     : SECTION_TRANSITION;
@@ -142,7 +144,6 @@ function LazySection({
     const el = sectionRef.current;
     if (!el) return;
 
-    let idleId: number | null = null;
     const rootMargin = getConnectionRootMargin();
 
     const beginLoading = () => {
@@ -156,13 +157,7 @@ function LazySection({
         const entry = entries[0];
         if (entry?.isIntersecting) {
           observer.disconnect();
-          idleId = requestIdle(
-            () => {
-              idleId = null;
-              beginLoading();
-            },
-            { timeout: 1000 },
-          );
+          beginLoading();
         }
       },
       { rootMargin },
@@ -179,9 +174,6 @@ function LazySection({
     return () => {
       observer.disconnect();
       unsubscribe();
-      if (idleId !== null) {
-        cancelIdle(idleId);
-      }
     };
   }, [id, hasLoaded, isLoading]);
 
@@ -226,7 +218,6 @@ function LazySection({
             >
               <BoneSuspense
                 name={bonesName}
-                select="viewport"
                 snapshotConfig={snapshotConfig}
               >
                 <SuspenseContentBoundary onReady={handleContentReady}>

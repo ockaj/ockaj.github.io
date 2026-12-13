@@ -154,7 +154,10 @@ function Skills() {
             roundedClass="rounded-2xl"
             className="w-full px-6 py-5 text-left md:px-8 md:py-6"
           >
-            <div className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8">
+            <div
+              data-no-skeleton=""
+              className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8"
+            >
               <div className="flex items-center gap-3 md:col-span-4 md:border-r md:border-white/8 md:pr-6">
                 <Languages
                   size={20}
@@ -226,7 +229,10 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
     >
-      <div className="flex size-full flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-8">
+      <div
+        data-no-skeleton=""
+        className="flex size-full flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-8"
+      >
         <div className="flex flex-col justify-between gap-4 lg:col-span-5 lg:border-r lg:border-white/8 lg:pr-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
@@ -271,7 +277,10 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
       roundedClass="rounded-2xl"
       className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
     >
-      <div className="flex size-full flex-col justify-between gap-5">
+      <div
+        data-no-skeleton=""
+        className="flex size-full flex-col justify-between gap-5"
+      >
         <div className="space-y-2">
           <div className="flex items-center gap-3">
             <Icon

@@ -40,8 +40,6 @@ configureBoneyard({
   darkShimmerColor: "rgba(255, 255, 255, 0.08)",
   speed: "2s",
   shimmerAngle: 110,
-  stagger: 80,
-  transition: 300,
   select: "viewport",
 });
 

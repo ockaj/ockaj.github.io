@@ -23,9 +23,7 @@ import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 const PAGE_SIZE = 10;
 
 const handleSelectTopic = (id: number) => {
-  startTransition(() => {
-    useProcessStore.getState().selectTopic(id);
-  });
+  useProcessStore.getState().selectTopic(id);
 };
 
 function ProcessDesktopControls() {

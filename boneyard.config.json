@@ -1,14 +1,5 @@
 {
   "breakpoints": [375, 768, 1024, 1280],
   "out": "./src/bones",
-  "wait": 2800,
-  "color": "rgba(255, 255, 255, 0.015)",
-  "darkColor": "rgba(255, 255, 255, 0.015)",
-  "animate": "shimmer",
-  "shimmerColor": "rgba(255, 255, 255, 0.08)",
-  "darkShimmerColor": "rgba(255, 255, 255, 0.08)",
-  "speed": "2s",
-  "shimmerAngle": 110,
-  "stagger": 80,
-  "transition": 300
+  "wait": 2800
 }

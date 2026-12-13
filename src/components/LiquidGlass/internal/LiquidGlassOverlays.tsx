@@ -22,6 +22,7 @@ export function InnerBorderOverlay({
         )}
       />
       <span
+        data-no-skeleton=""
         className={cn(
           "liquid-glass-vertical-rim pointer-events-none absolute inset-0 z-0 transition-surface duration-300 ease-out",
           roundedClass,
@@ -61,6 +62,7 @@ export function DesktopEffectsOverlay({
 
   return (
     <m.span
+      data-no-skeleton=""
       className={cn(
         "liquid-glass-vertical-rim liquid-glass-specular-bevel pointer-events-none absolute inset-0 z-0 contain-paint",
         roundedClass,

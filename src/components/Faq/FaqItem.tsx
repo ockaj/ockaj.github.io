@@ -1,4 +1,3 @@
-import { startTransition } from "react";
 import {
   Activity,
   Briefcase,
@@ -33,9 +32,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
   const handleAction = (action?: string) => {
     if (!action) return;
     if (action === "cv") {
-      startTransition(() => {
-        useAppStore.getState().openModal("cv");
-      });
+      useAppStore.getState().openModal("cv");
     } else if (
       action === "work" ||
       action === "processes" ||
@@ -52,13 +49,10 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
         roundedClass="rounded-xl"
         className="w-full text-left"
       >
-        <div className="px-5 py-4 md:px-6 md:py-5">
+        <div data-no-skeleton="" className="px-5 py-4 md:px-6 md:py-5">
           <Accordion.Header className="m-0 flex w-full p-0 font-normal">
             <Accordion.Trigger className="group/trigger flex min-h-11 w-full cursor-pointer items-center gap-3 text-left font-display text-lg font-normal text-balance wrap-anywhere text-text-primary transition-colors duration-200 select-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none md:text-xl">
-              <span
-                data-no-skeleton=""
-                className="flex shrink-0 items-center justify-center text-muted/65 transition-transform duration-300 ease-out group-data-panel-open/trigger:rotate-90 group-data-panel-open/trigger:text-accent motion-reduce:transition-none"
-              >
+              <span className="flex shrink-0 items-center justify-center text-muted/65 transition-transform duration-300 ease-out group-data-panel-open/trigger:rotate-90 group-data-panel-open/trigger:text-accent motion-reduce:transition-none">
                 <ChevronRight size={16} aria-hidden="true" />
               </span>
               <span className="flex-1">{item.question}</span>
@@ -68,7 +62,6 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
           <Accordion.Panel
             keepMounted
             hiddenUntilFound
-            data-no-skeleton=""
             className={cn(
               "h-(--accordion-panel-height) overflow-hidden accordion-panel-transition duration-350 ease-expo-out",
               "data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none",

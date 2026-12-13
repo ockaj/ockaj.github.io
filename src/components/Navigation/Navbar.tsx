@@ -12,6 +12,7 @@ import { useModal, navigateTo } from "../../hooks/useAppNavigation";
 import { useAppStore } from "../../store/useAppStore";
 import { cn } from "cn";
 import { PRIMARY_NAV_LINKS } from "../../constants/sections";
+import { preloadSectionChunk } from "../../lazyComponents";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import MobileMenu from "./MobileMenu";
@@ -185,6 +186,8 @@ export default function Navbar() {
                   key={link.id}
                   value={link.id}
                   tabIndex={0}
+                  onPointerEnter={() => preloadSectionChunk(link.id)}
+                  onFocus={() => preloadSectionChunk(link.id)}
                   className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
                   activeClassName="text-text-primary"
                 >

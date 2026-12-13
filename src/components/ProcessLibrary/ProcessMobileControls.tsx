@@ -30,6 +30,7 @@ function ProcessMobileControls() {
         innerClassName="flex items-center gap-3.5"
       >
         <LiquidGlassButton
+          data-no-skeleton=""
           onClick={handleSelectPreviousTopic}
           disabled={prevDisabled}
           roundedClass="rounded-full"
@@ -39,7 +40,10 @@ function ProcessMobileControls() {
           <ChevronLeft size={20} />
         </LiquidGlassButton>
 
-        <span className="flex items-center gap-1 px-1.5 font-body text-sm leading-none tabular-nums select-none">
+        <span
+          data-no-skeleton=""
+          className="flex items-center gap-1 px-1.5 font-body text-sm leading-none tabular-nums select-none"
+        >
           <span className="font-bold text-accent">
             {String(activePosition).padStart(2, "0")}
           </span>
@@ -50,6 +54,7 @@ function ProcessMobileControls() {
         </span>
 
         <LiquidGlassButton
+          data-no-skeleton=""
           onClick={handleSelectNextTopic}
           disabled={nextDisabled}
           roundedClass="rounded-full"

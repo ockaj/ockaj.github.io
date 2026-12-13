@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import {
   m,
   useMotionValue,
@@ -34,9 +34,7 @@ interface ProcessMobileSlideProps {
 }
 
 const handleSlideViewModeChange = (topicId: number, mode: ProcessViewMode) => {
-  startTransition(() => {
-    useProcessStore.getState().setViewMode(topicId, mode);
-  });
+  useProcessStore.getState().setViewMode(topicId, mode);
 };
 
 function ProcessMobileSlide({
@@ -211,9 +209,7 @@ function useMobileCarouselScrollTracking({
         closestTopicId !== -1 &&
         useProcessStore.getState().activeTopicId !== closestTopicId
       ) {
-        startTransition(() => {
-          useProcessStore.getState().selectTopic(closestTopicId);
-        });
+        useProcessStore.getState().selectTopic(closestTopicId);
       }
     };
 

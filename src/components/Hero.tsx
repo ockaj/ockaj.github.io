@@ -155,9 +155,7 @@ function Hero() {
 
   const handleViewCv = () => {
     void loadPdfViewerModal();
-    startTransition(() => {
-      useAppStore.getState().openModal("cv");
-    });
+    useAppStore.getState().openModal("cv");
   };
 
   const handleViewWork = (e: MouseEvent<HTMLElement>) => {

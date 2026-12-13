@@ -33,6 +33,7 @@ function ProcessCardHeader({
 
   return (
     <div
+      data-no-skeleton=""
       className={cn(
         "relative z-10 flex w-full",
         isMobile

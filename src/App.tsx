@@ -18,12 +18,13 @@ import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
-import { useIsMobile } from "./hooks/useMediaQuery";
+import { isMobileViewport, useIsMobile } from "./hooks/useMediaQuery";
 import { useNavigation } from "./hooks/useAppNavigation";
 import { useDynamicFavicon } from "./hooks/useDynamicFavicon";
 import { useAppStore } from "./store/useAppStore";
 import { isConnectionConstrained } from "./utils/connection";
 import { requestIdle, cancelIdle } from "./utils/idleCallback";
+import { prefetchAsset } from "./utils/quicklink";
 import {
   CaseStudies,
   Skills,
@@ -108,9 +109,7 @@ function DesktopBpmnOverlay() {
         }
         if (typed === "bpmn") {
           typed = "";
-          startTransition(() => {
-            useAppStore.getState().openModal("bpmn");
-          });
+          useAppStore.getState().openModal("bpmn");
         }
       } else {
         typed = "";
@@ -150,6 +149,9 @@ function CvModalBoundary() {
           startTransition(() => {
             useAppStore.getState().mountCv();
           });
+          if (!isMobileViewport()) {
+            void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+          }
         },
         { timeout: 2500 },
       );

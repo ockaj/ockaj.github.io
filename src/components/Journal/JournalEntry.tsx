@@ -16,7 +16,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
       roundedClass="rounded-[28px]"
       className="w-full"
     >
-      <div className="space-y-4 p-5 md:p-6">
+      <div data-no-skeleton="" className="space-y-4 p-5 md:p-6">
         {/* Thumbnail + title */}
         <div className="flex items-center gap-4">
           <Avatar.Root className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/5 transition-colors duration-300 group-hover:border-accent/30">
