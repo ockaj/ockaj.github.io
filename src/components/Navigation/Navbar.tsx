@@ -41,8 +41,10 @@ export default function Navbar() {
   const isMotionReduced = usePrefersReducedMotion();
   const localSentinelRef = useRef<HTMLDivElement>(null);
   const capsuleRef = useRef<HTMLDivElement>(null);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
 
   const active = useAppStore((state) => state.activeSection);
+  const isLoading = useAppStore((state) => state.isLoading);
   const {
     isOpen: isNavModalOpen,
     open: openNavModal,
@@ -192,6 +194,7 @@ export default function Navbar() {
           {/* Hamburger Menu Toggle (Mobile Only) */}
           <div className="flex md:hidden">
             <LiquidGlassButton
+              ref={toggleButtonRef}
               type="button"
               onClick={handleToggle}
               aria-label={isOpen ? "Close menu" : "Open menu"}
@@ -229,14 +232,15 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Mobile Menu Dropdown Panel (Mobile Only) */}
-        {isMobile ? (
+        {/* Mobile Menu Dropdown Panel (Mobile Only, mounted once after load) */}
+        {isMobile && (!isLoading || isOpen) ? (
           <MobileMenu
             isOpen={isOpen}
             active={active}
             navLinks={PRIMARY_NAV_LINKS}
             onClose={closeNavModal}
             onChange={handleNav}
+            returnFocusRef={toggleButtonRef}
           />
         ) : null}
       </nav>

@@ -541,6 +541,8 @@ export interface ModalController {
   close: () => void;
 }
 
+const URGENT_MODAL_IDS = new Set(["nav"]);
+
 /**
  * Universal hook to control any modal or overlay in the application.
  * Selects derived boolean open state from useAppStore and synchronizes
@@ -548,17 +550,26 @@ export interface ModalController {
  */
 export function useModal(id: string): ModalController {
   const isOpen = useAppStore((state) => state.activeModal === id);
+  const urgent = URGENT_MODAL_IDS.has(id);
 
   const open = () => {
-    startTransition(() => {
+    if (urgent) {
       useAppStore.getState().openModal(id);
-    });
+    } else {
+      startTransition(() => {
+        useAppStore.getState().openModal(id);
+      });
+    }
   };
 
   const close = () => {
-    startTransition(() => {
+    if (urgent) {
       useAppStore.getState().closeModal();
-    });
+    } else {
+      startTransition(() => {
+        useAppStore.getState().closeModal();
+      });
+    }
   };
 
   useOverlay(isOpen, close, id);
