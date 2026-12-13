@@ -8,6 +8,14 @@ const loadProcessLibrary = () =>
 const loadJournal = () => import("./components/Journal/Journal.tsx");
 const loadFaq = () => import("./components/Faq/Faq.tsx");
 
+export const LAZY_SECTION_IDS = [
+  "work",
+  "skills",
+  "processes",
+  "journal",
+  "faq",
+] as const;
+
 const SECTION_LOADERS: {
   readonly [sectionId: string]: (() => Promise<unknown>) | undefined;
 } = {
@@ -20,12 +28,18 @@ const SECTION_LOADERS: {
 
 const preloadedSections = new Set<string>();
 
-export function preloadSectionChunk(sectionId: string): void {
-  if (preloadedSections.has(sectionId) || isConnectionConstrained()) return;
+export function preloadSectionChunk(
+  sectionId: string,
+): Promise<unknown> | null {
+  if (preloadedSections.has(sectionId) || isConnectionConstrained()) {
+    return null;
+  }
   const loader = SECTION_LOADERS[sectionId];
-  if (!loader) return;
+  if (!loader) return null;
   preloadedSections.add(sectionId);
-  void loader();
+  return loader().catch(() => {
+    preloadedSections.delete(sectionId);
+  });
 }
 
 export const CaseStudies = lazy(loadCaseStudies);

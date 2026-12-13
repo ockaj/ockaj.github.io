@@ -31,6 +31,8 @@ import {
   ProcessLibrary,
   Journal,
   Faq,
+  LAZY_SECTION_IDS,
+  preloadSectionChunk,
   PdfViewerModal,
   loadPdfViewerModal,
   BpmnOverlay,
@@ -208,11 +210,61 @@ function AuroraLayer() {
   return <Aurora paused={paused} />;
 }
 
+function useSectionChunkWarmup(isLoading: boolean) {
+  useEffect(() => {
+    if (isLoading || isConnectionConstrained()) return;
+
+    let cancelled = false;
+    let idleId: number | null = null;
+
+    const scheduleNext = (startIndex: number) => {
+      if (cancelled || startIndex >= LAZY_SECTION_IDS.length) return;
+      idleId = requestIdle(
+        () => {
+          idleId = null;
+          if (cancelled) return;
+
+          for (let i = startIndex; i < LAZY_SECTION_IDS.length; i += 1) {
+            const pending = preloadSectionChunk(LAZY_SECTION_IDS[i]);
+            if (pending) {
+              const nextIndex = i + 1;
+              void pending.finally(() => {
+                scheduleNext(nextIndex);
+              });
+              return;
+            }
+          }
+        },
+        { timeout: 2000 },
+      );
+    };
+
+    const startWarmup = () => {
+      scheduleNext(0);
+    };
+
+    if (document.readyState === "complete") {
+      startWarmup();
+    } else {
+      window.addEventListener("load", startWarmup, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", startWarmup);
+      if (idleId !== null) {
+        cancelIdle(idleId);
+      }
+    };
+  }, [isLoading]);
+}
+
 function App() {
   const isLoading = useAppStore((state) => state.isLoading);
 
   useNavigation(isLoading);
   useDynamicFavicon();
+  useSectionChunkWarmup(isLoading);
 
   return (
     <LazyMotion features={domMax} strict>
