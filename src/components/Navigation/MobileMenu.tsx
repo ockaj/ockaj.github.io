@@ -19,7 +19,6 @@ import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import {
   mobileMenuBackdropVariants,
   mobileMenuPanelVariants,
-  mobileMenuItemVariants,
 } from "../../utils/motionVariants";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
@@ -51,13 +50,17 @@ interface MobileMenuProps {
   returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }
 
+const VISIBLE_SURFACE_STYLE = {
+  visibility: "visible" as const,
+};
+
 const HIDDEN_SURFACE_STYLE = {
   visibility: "hidden" as const,
-  contentVisibility: "hidden" as const,
 };
 
 const PANEL_VISIBLE_STYLE = {
   transformOrigin: "top" as const,
+  visibility: "visible" as const,
 };
 
 const PANEL_HIDDEN_STYLE = {
@@ -100,14 +103,7 @@ function MobileMenu({
   });
 
   useEffect(() => {
-    if (!isOpen) {
-      document.documentElement.removeAttribute("data-mobile-nav-open");
-      return;
-    }
-
-    const rafId = requestAnimationFrame(() => {
-      document.documentElement.setAttribute("data-mobile-nav-open", "");
-    });
+    if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -116,9 +112,7 @@ function MobileMenu({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", handleKeyDown);
-      document.documentElement.removeAttribute("data-mobile-nav-open");
     };
   }, [isOpen]);
 
@@ -136,8 +130,8 @@ function MobileMenu({
         variants={mobileMenuBackdropVariants}
         custom={isMotionReduced}
         aria-hidden="true"
-        style={isSettledHidden ? HIDDEN_SURFACE_STYLE : undefined}
-        className="fixed inset-x-0 top-0 -bottom-bleed z-40 touch-none bg-black/50 backdrop-blur-sm md:hidden"
+        style={isSettledHidden ? HIDDEN_SURFACE_STYLE : VISIBLE_SURFACE_STYLE}
+        className="fixed inset-0 z-40 touch-none overflow-hidden overscroll-contain bg-black/45 md:hidden"
         onClick={onClose}
       />
 
@@ -151,7 +145,7 @@ function MobileMenu({
         inert={!isOpen}
         id="mobile-nav-panel"
         aria-label="Mobile Navigation"
-        className="pointer-events-auto relative isolate z-50 mt-2 w-72 overflow-hidden rounded-3xl bg-surface/65 shadow-drawer backdrop-saturate-150 md:hidden"
+        className="pointer-events-auto relative isolate z-50 mt-2 w-full max-w-85vw overflow-hidden rounded-3xl bg-surface/55 shadow-drawer ring-1 ring-white/8 backdrop-blur-xl backdrop-saturate-150 ring-inset md:hidden"
       >
         <span
           aria-hidden="true"
@@ -176,15 +170,11 @@ function MobileMenu({
                 <Tab
                   key={link.id}
                   value={link.id}
-                  variants={mobileMenuItemVariants}
-                  custom={isMotionReduced}
                   tabIndex={0}
                   className="relative z-10 flex w-full items-center justify-start gap-3 rounded-full px-4 py-3.5 text-left text-sm font-semibold tracking-subtle text-muted transition-colors duration-300 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
                   activeClassName="text-text-primary"
                 >
-                  {NavIcon ? (
-                    <NavIcon size={16} className="shrink-0" />
-                  ) : null}
+                  {NavIcon ? <NavIcon size={16} className="shrink-0" /> : null}
                   <span>{link.label}</span>
                 </Tab>
               );

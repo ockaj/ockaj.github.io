@@ -144,12 +144,6 @@ html {
   overflow-y: auto;
 }
 
-@media (max-width: 767px) {
-  html[data-mobile-nav-open] {
-    overflow: hidden;
-  }
-}
-
 body {
   @apply bg-bg font-body leading-normal text-text-primary;
   letter-spacing: 0em;
@@ -801,6 +795,7 @@ p {
   .backdrop-blur-sm,
   .backdrop-blur-lg,
   .backdrop-blur-md,
+  .backdrop-blur-xl,
   .backdrop-blur-2xl,
   .backdrop-saturate-150,
   .bg-surface\/35,
@@ -864,6 +859,7 @@ p {
   .backdrop-blur-sm,
   .backdrop-blur-lg,
   .backdrop-blur-md,
+  .backdrop-blur-xl,
   .backdrop-blur-2xl,
   .liquid-glass-regular,
   .liquid-glass-clear,

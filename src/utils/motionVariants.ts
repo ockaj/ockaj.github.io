@@ -142,11 +142,7 @@ export const mobileMenuPanelVariants: Variants = {
     pointerEvents: "auto",
     transition: prefersReducedMotion
       ? REDUCED_MOTION_TRANSITION
-      : {
-          ...SPRING.drawer,
-          staggerChildren: 0.035,
-          delayChildren: 0.03,
-        },
+      : SPRING.snappyMenu,
   }),
   exit: (prefersReducedMotion: boolean | null) =>
     prefersReducedMotion
@@ -161,22 +157,6 @@ export const mobileMenuPanelVariants: Variants = {
           opacity: 0,
           pointerEvents: "none",
           transition: SPRING.exit,
-        },
-};
-
-export const mobileMenuItemVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) =>
-    prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 },
-  visible: (prefersReducedMotion: boolean | null) =>
-    prefersReducedMotion
-      ? { opacity: 1, transition: REDUCED_MOTION_TRANSITION }
-      : {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: 0.2,
-            ease: EASE.out,
-          },
         },
 };
 
