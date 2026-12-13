@@ -1,6 +1,12 @@
-import { startTransition, useState, type MouseEvent } from "react";
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import { FileText } from "./Icons";
-import { m, useScroll, useTransform, useMotionValueEvent } from "motion/react";
+import { m, useScroll, useTransform } from "motion/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import {
@@ -38,16 +44,32 @@ function HeroScrollIndicatorDesktop({
   const scrollOpacity = useTransform(scrollY, [0, 150], [1, 0]);
   const scrollYOffset = useTransform(scrollY, [0, 150], [0, 15]);
   const [isPastThreshold, setIsPastThreshold] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const past = latest > 150;
-    setIsPastThreshold((prev) => (prev === past ? prev : past));
-  });
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const past = !entry.isIntersecting;
+        setIsPastThreshold((prev) => (prev === past ? prev : past));
+      },
+      { threshold: 0 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, []);
 
   const shouldAnimate = !prefersReducedMotion && !isPastThreshold;
 
   return (
-    <m.a
+    <>
+      <div
+        ref={sentinelRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 h-37.5 w-px"
+      />
+      <m.a
       href="#work"
       aria-label="Scroll process flow"
       className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
@@ -109,7 +131,8 @@ function HeroScrollIndicatorDesktop({
           style={{ transformOrigin: "12px 40px" }}
         />
       </svg>
-    </m.a>
+      </m.a>
+    </>
   );
 }
 
@@ -132,7 +155,9 @@ function Hero() {
 
   const handleViewCv = () => {
     void loadPdfViewerModal();
-    useAppStore.getState().openModal("cv");
+    startTransition(() => {
+      useAppStore.getState().openModal("cv");
+    });
   };
 
   const handleViewWork = (e: MouseEvent<HTMLElement>) => {

@@ -1,9 +1,11 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { startTransition, useEffect, useEffectEvent, useRef } from "react";
 import {
   m,
   useMotionValue,
   useInView,
   animate,
+  frame,
+  cancelFrame,
   type MotionValue,
 } from "motion/react";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -32,7 +34,9 @@ interface ProcessMobileSlideProps {
 }
 
 const handleSlideViewModeChange = (topicId: number, mode: ProcessViewMode) => {
-  useProcessStore.getState().setViewMode(topicId, mode);
+  startTransition(() => {
+    useProcessStore.getState().setViewMode(topicId, mode);
+  });
 };
 
 function ProcessMobileSlide({
@@ -120,6 +124,181 @@ function getTargetScrollOffset(
   );
 }
 
+function syncSlideCenters(
+  slidesByTopicId: ReadonlyMap<number, HTMLDivElement>,
+  centers: Map<number, number>,
+): void {
+  centers.clear();
+  for (const [topicId, slide] of slidesByTopicId) {
+    const width = slide.offsetWidth;
+    if (width > 0) {
+      centers.set(topicId, slide.offsetLeft + width / 2);
+    }
+  }
+}
+
+function findClosestTopicId(
+  centers: ReadonlyMap<number, number>,
+  containerCenter: number,
+): number {
+  let closestTopicId = -1;
+  let minDistance = Infinity;
+  for (const [topicId, slideCenter] of centers) {
+    const dist = Math.abs(slideCenter - containerCenter);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestTopicId = topicId;
+    }
+  }
+  return closestTopicId;
+}
+
+function useMobileCarouselScrollTracking({
+  containerRef,
+  slidesByTopicIdRef,
+  slideCentersRef,
+  isProgrammaticScrollRef,
+  scrollEndTimeoutRef,
+  isUserScrollingRef,
+  interruptNudge,
+}: Readonly<{
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  slidesByTopicIdRef: React.RefObject<Map<number, HTMLDivElement>>;
+  slideCentersRef: React.RefObject<Map<number, number>>;
+  isProgrammaticScrollRef: React.RefObject<boolean>;
+  scrollEndTimeoutRef: React.RefObject<number | null>;
+  isUserScrollingRef: React.RefObject<boolean>;
+  interruptNudge: () => void;
+}>) {
+  const scrollIdleTimeoutRef = useRef<number | null>(null);
+  const isScrollReadScheduledRef = useRef(false);
+  const onInterruptNudge = useEffectEvent(interruptNudge);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const supportsScrollEnd = "onscrollend" in window;
+    syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+
+    const resetProgrammaticScroll = () => {
+      isProgrammaticScrollRef.current = false;
+      if (scrollEndTimeoutRef.current !== null) {
+        window.clearTimeout(scrollEndTimeoutRef.current);
+        scrollEndTimeoutRef.current = null;
+      }
+    };
+
+    const clearScrollIdleTimeout = () => {
+      if (scrollIdleTimeoutRef.current !== null) {
+        window.clearTimeout(scrollIdleTimeoutRef.current);
+        scrollIdleTimeoutRef.current = null;
+      }
+    };
+
+    const updateActiveTopic = () => {
+      const viewportWidth = container.clientWidth;
+      if (viewportWidth === 0) return;
+      if (slideCentersRef.current.size === 0) {
+        syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+      }
+      const closestTopicId = findClosestTopicId(
+        slideCentersRef.current,
+        container.scrollLeft + viewportWidth / 2,
+      );
+
+      if (
+        closestTopicId !== -1 &&
+        useProcessStore.getState().activeTopicId !== closestTopicId
+      ) {
+        startTransition(() => {
+          useProcessStore.getState().selectTopic(closestTopicId);
+        });
+      }
+    };
+
+    const flushScrollRead = () => {
+      isScrollReadScheduledRef.current = false;
+      updateActiveTopic();
+    };
+
+    const cancelScheduledScrollRead = () => {
+      if (isScrollReadScheduledRef.current) {
+        isScrollReadScheduledRef.current = false;
+        cancelFrame(flushScrollRead);
+      }
+    };
+
+    const handleScrollEnd = () => {
+      clearScrollIdleTimeout();
+      if (isProgrammaticScrollRef.current) {
+        resetProgrammaticScroll();
+        isUserScrollingRef.current = false;
+        return;
+      }
+      cancelScheduledScrollRead();
+      updateActiveTopic();
+      isUserScrollingRef.current = false;
+    };
+
+    const handleScroll = () => {
+      if (isProgrammaticScrollRef.current) return;
+      onInterruptNudge();
+      isUserScrollingRef.current = true;
+
+      if (!supportsScrollEnd) {
+        clearScrollIdleTimeout();
+        scrollIdleTimeoutRef.current = window.setTimeout(handleScrollEnd, 160);
+      }
+
+      if (isScrollReadScheduledRef.current) return;
+      isScrollReadScheduledRef.current = true;
+      frame.read(flushScrollRead);
+    };
+
+    const handleProgrammaticScrollInterruption = () => {
+      onInterruptNudge();
+      resetProgrammaticScroll();
+    };
+
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    if (supportsScrollEnd) {
+      container.addEventListener("scrollend", handleScrollEnd, {
+        passive: true,
+      });
+    }
+    container.addEventListener(
+      "pointerdown",
+      handleProgrammaticScrollInterruption,
+      {
+        passive: true,
+      },
+    );
+
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      container.removeEventListener("scrollend", handleScrollEnd);
+      container.removeEventListener(
+        "pointerdown",
+        handleProgrammaticScrollInterruption,
+      );
+      clearScrollIdleTimeout();
+      if (scrollEndTimeoutRef.current !== null) {
+        window.clearTimeout(scrollEndTimeoutRef.current);
+        scrollEndTimeoutRef.current = null;
+      }
+      cancelScheduledScrollRead();
+    };
+  }, [
+    containerRef,
+    slidesByTopicIdRef,
+    slideCentersRef,
+    isProgrammaticScrollRef,
+    scrollEndTimeoutRef,
+    isUserScrollingRef,
+  ]);
+}
+
 interface ProcessMobileCarouselProps {
   onOpenLightbox: (item: ProcessItem) => void;
 }
@@ -131,11 +310,10 @@ function ProcessMobileCarousel({
   const prefersReducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const slidesByTopicIdRef = useRef(new Map<number, HTMLDivElement>());
+  const slideCentersRef = useRef(new Map<number, number>());
   const isProgrammaticScrollRef = useRef(false);
   const scrollEndTimeoutRef = useRef<number | null>(null);
-  const scrollIdleTimeoutRef = useRef<number | null>(null);
   const isUserScrollingRef = useRef(false);
-  const scrollFrameRef = useRef<number | null>(null);
   const isInitialMountRef = useRef(true);
 
   // Initial swipe affordance entrance nudge
@@ -146,13 +324,15 @@ function ProcessMobileCarousel({
   });
   const hasNudgedRef = useRef(false);
 
-  const onInterruptNudge = useEffectEvent(() => {
+  const interruptNudge = () => {
     hasNudgedRef.current = true;
     nudgeX.stop();
     if (nudgeX.get() !== 0) {
       nudgeX.set(0);
     }
-  });
+  };
+
+  const onInterruptNudge = useEffectEvent(interruptNudge);
 
   useEffect(() => {
     if (activeTopicId !== PROCESS_TOPICS[0].id) {
@@ -254,6 +434,8 @@ function ProcessMobileCarousel({
     const container = containerRef.current;
     if (!container) return;
 
+    syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+
     const currentTopicId = useProcessStore.getState().activeTopicId;
     const targetOffset = getTargetScrollOffset(
       container,
@@ -271,113 +453,15 @@ function ProcessMobileCarousel({
     }
   });
 
-  // Track the nearest slide during scrolling without reading layout on every raw event.
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const resetProgrammaticScroll = () => {
-      isProgrammaticScrollRef.current = false;
-      if (scrollEndTimeoutRef.current !== null) {
-        window.clearTimeout(scrollEndTimeoutRef.current);
-        scrollEndTimeoutRef.current = null;
-      }
-    };
-
-    const clearScrollIdleTimeout = () => {
-      if (scrollIdleTimeoutRef.current !== null) {
-        window.clearTimeout(scrollIdleTimeoutRef.current);
-        scrollIdleTimeoutRef.current = null;
-      }
-    };
-
-    const updateActiveTopic = () => {
-      const containerRect = container.getBoundingClientRect();
-      if (containerRect.width === 0) return;
-      const containerCenter = containerRect.left + containerRect.width / 2;
-
-      let closestTopicId = -1;
-      let minDistance = Infinity;
-      for (const [topicId, slide] of slidesByTopicIdRef.current) {
-        const slideRect = slide.getBoundingClientRect();
-        const slideCenter = slideRect.left + slideRect.width / 2;
-        const dist = Math.abs(slideCenter - containerCenter);
-        if (dist < minDistance) {
-          minDistance = dist;
-          closestTopicId = topicId;
-        }
-      }
-
-      if (closestTopicId !== -1) {
-        useProcessStore.getState().selectTopic(closestTopicId);
-      }
-    };
-
-    const handleScrollEnd = () => {
-      clearScrollIdleTimeout();
-      if (isProgrammaticScrollRef.current) {
-        resetProgrammaticScroll();
-        isUserScrollingRef.current = false;
-        return;
-      }
-      if (scrollFrameRef.current !== null) {
-        window.cancelAnimationFrame(scrollFrameRef.current);
-        scrollFrameRef.current = null;
-      }
-      updateActiveTopic();
-      isUserScrollingRef.current = false;
-    };
-
-    const handleScroll = () => {
-      if (isProgrammaticScrollRef.current) return;
-      onInterruptNudge();
-      isUserScrollingRef.current = true;
-
-      // Fallback settle timer for browsers/WebViews where scrollend may not fire
-      clearScrollIdleTimeout();
-      scrollIdleTimeoutRef.current = window.setTimeout(handleScrollEnd, 160);
-
-      if (scrollFrameRef.current !== null) return;
-
-      scrollFrameRef.current = window.requestAnimationFrame(() => {
-        scrollFrameRef.current = null;
-        updateActiveTopic();
-      });
-    };
-
-    const handleProgrammaticScrollInterruption = () => {
-      onInterruptNudge();
-      resetProgrammaticScroll();
-    };
-
-    container.addEventListener("scroll", handleScroll, { passive: true });
-    container.addEventListener("scrollend", handleScrollEnd, { passive: true });
-    container.addEventListener(
-      "pointerdown",
-      handleProgrammaticScrollInterruption,
-      {
-        passive: true,
-      },
-    );
-
-    return () => {
-      container.removeEventListener("scroll", handleScroll);
-      container.removeEventListener("scrollend", handleScrollEnd);
-      container.removeEventListener(
-        "pointerdown",
-        handleProgrammaticScrollInterruption,
-      );
-      clearScrollIdleTimeout();
-      if (scrollEndTimeoutRef.current !== null) {
-        window.clearTimeout(scrollEndTimeoutRef.current);
-        scrollEndTimeoutRef.current = null;
-      }
-      if (scrollFrameRef.current !== null) {
-        window.cancelAnimationFrame(scrollFrameRef.current);
-        scrollFrameRef.current = null;
-      }
-    };
-  }, []);
+  useMobileCarouselScrollTracking({
+    containerRef,
+    slidesByTopicIdRef,
+    slideCentersRef,
+    isProgrammaticScrollRef,
+    scrollEndTimeoutRef,
+    isUserScrollingRef,
+    interruptNudge,
+  });
 
   return (
     <div className="col-span-1 flex w-full min-w-0 flex-col justify-center">

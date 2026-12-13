@@ -135,6 +135,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   };
 
   // Throttle step state to threshold-crossings only (not every RAF frame)
+  const lastFloorRef = useRef(-1);
   const lastStepSnapshotRef = useRef({
     idx: -1,
     completed: BPMN_STEPS.map(() => false),
@@ -154,6 +155,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       };
     }
 
+    lastFloorRef.current = -1;
     count.set(0);
     animate(count, 100, {
       duration: 1.8,
@@ -161,6 +163,8 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       onUpdate: (latest) => {
         if (doneRef.current) return;
         const current = Math.floor(latest);
+        if (current === lastFloorRef.current) return;
+        lastFloorRef.current = current;
 
         let nextNodeCount = activeNodeCountRef.current;
         while (

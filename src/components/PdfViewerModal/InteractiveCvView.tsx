@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { m, LayoutGroup } from "motion/react";
 import { Mail, Phone, MapPin, Languages } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -405,6 +406,14 @@ export function InteractiveCvView({
   onLangChange,
 }: Readonly<InteractiveCvViewProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const [initialLang] = useState(lang);
+  const [hasMountedAlternate, setHasMountedAlternate] = useState(false);
+
+  if (lang !== initialLang && !hasMountedAlternate) {
+    setHasMountedAlternate(true);
+  }
+
+  const visibleLangs = hasMountedAlternate ? CV_LANGS : ([initialLang] as const);
 
   const handleLangChange = (val: string | number) => {
     onLangChange(val as "en" | "sk");
@@ -552,7 +561,7 @@ export function InteractiveCvView({
 
       {/* Main Content Grid Stage */}
       <div className="grid w-full grid-cols-1 grid-rows-1">
-        {CV_LANGS.map((gridLang) => {
+        {visibleLangs.map((gridLang) => {
           const isSelected = lang === gridLang;
           const data = CV_DATA[gridLang];
           const offsetDirection = gridLang === "sk" ? 1 : -1;
@@ -567,7 +576,9 @@ export function InteractiveCvView({
               key={gridLang}
               aria-hidden={!isSelected}
               inert={!isSelected}
-              initial={false}
+              initial={
+                gridLang === initialLang ? false : { opacity: 0, x: xOffset }
+              }
               animate={
                 isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }
               }

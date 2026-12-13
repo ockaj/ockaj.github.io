@@ -1,4 +1,10 @@
-import { useRef, useEffectEvent, useLayoutEffect, useState } from "react";
+import {
+  startTransition,
+  useRef,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -17,7 +23,9 @@ import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 const PAGE_SIZE = 10;
 
 const handleSelectTopic = (id: number) => {
-  useProcessStore.getState().selectTopic(id);
+  startTransition(() => {
+    useProcessStore.getState().selectTopic(id);
+  });
 };
 
 function ProcessDesktopControls() {
@@ -37,12 +45,14 @@ function ProcessDesktopControls() {
   const hasMore = effectiveVisibleCount < PROCESS_TOPICS.length;
 
   const handleShowMore = () => {
-    setVisibleCount((prev) =>
-      Math.min(
-        Math.max(prev, activeIndex + 1) + PAGE_SIZE,
-        PROCESS_TOPICS.length,
-      ),
-    );
+    startTransition(() => {
+      setVisibleCount((prev) =>
+        Math.min(
+          Math.max(prev, activeIndex + 1) + PAGE_SIZE,
+          PROCESS_TOPICS.length,
+        ),
+      );
+    });
   };
 
   const checkOverflow = () => {

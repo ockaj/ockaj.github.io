@@ -28,7 +28,13 @@
   },
   "Aurora": {
     "publicEntries": ["Aurora/Aurora"],
-    "privateEntries": ["AuroraFallback", "auroraShaders", "auroraUtils"]
+    "privateEntries": [
+      "AuroraFallback",
+      "auroraShaders",
+      "auroraUtils",
+      "auroraWorker",
+      "auroraWorkerBridge"
+    ]
   },
   "LoadingScreen": {
     "publicEntries": ["LoadingScreen/LoadingScreen"],

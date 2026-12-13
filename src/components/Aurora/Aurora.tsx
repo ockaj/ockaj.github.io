@@ -25,6 +25,10 @@ import {
   createQuadBuffers,
   createAuroraResources,
 } from "./auroraShaders";
+import {
+  createAuroraWorkerController,
+  type AuroraWorkerController,
+} from "./auroraWorkerBridge";
 
 const NO_VIEW_TRANSITION_STYLE = { viewTransitionName: "none" } as const;
 const FALLBACK_ELEMENT = <AuroraFallback />;
@@ -119,6 +123,7 @@ function useAuroraCanvas(
   const [isContextLost, setIsContextLost] = useState(false);
   const isContextLostRef = useRef(false);
   const resizeRef = useRef<((entry: ResizeObserverEntry) => void) | null>(null);
+  const workerControllerRef = useRef<AuroraWorkerController | null>(null);
 
   useEffect(() => {
     const prev = propsRef.current;
@@ -137,7 +142,7 @@ function useAuroraCanvas(
     const lifecycleChanged =
       prev.paused !== paused || prevReducedMotion !== prefersReducedMotion;
 
-    propsRef.current = {
+    const nextProps: AuroraProps = {
       colorStops,
       amplitude,
       blend,
@@ -153,7 +158,16 @@ function useAuroraCanvas(
       opacity,
       paused,
     };
+    propsRef.current = nextProps;
     prefersReducedMotionRef.current = prefersReducedMotion;
+
+    if (workerControllerRef.current) {
+      workerControllerRef.current.syncProps(
+        nextProps,
+        Boolean(prefersReducedMotion),
+      );
+      return;
+    }
 
     if (visualChanged) {
       markDirtyRef.current?.();
@@ -200,6 +214,67 @@ function useAuroraCanvas(
     };
 
     const canvas = document.createElement("canvas");
+    Object.assign(canvas.style, {
+      position: "absolute",
+      inset: "0",
+      width: "100%",
+      height: "100%",
+      backgroundColor: "transparent",
+      viewTransitionName: "none",
+    });
+
+    let isMobile = isMobileViewport();
+    const initialW = ctn.clientWidth || window.innerWidth || 1;
+    const initialH = ctn.clientHeight || window.innerHeight || 1;
+    const initialDpr = resolveViewportDpr(isMobile);
+
+    const workerController = createAuroraWorkerController({
+      canvas,
+      width: initialW,
+      height: initialH,
+      dpr: initialDpr,
+      isMobile,
+      props: propsRef.current,
+      prefersReducedMotion: Boolean(prefersReducedMotionRef.current),
+      onContextLost: () => {
+        if (!cancelled) {
+          isContextLostRef.current = true;
+          setIsContextLost(true);
+        }
+      },
+      onContextRestored: () => {
+        if (!cancelled) {
+          isContextLostRef.current = false;
+          setIsContextLost(false);
+        }
+      },
+    });
+
+    if (workerController) {
+      ctn.appendChild(canvas);
+      workerControllerRef.current = workerController;
+      resizeRef.current = (entry: ResizeObserverEntry) => {
+        const [newW, newH] = extractDimensions(entry);
+        if (newW <= 0 || newH <= 0) return;
+        const nextIsMobile = isMobileViewport();
+        workerController.resize(
+          newW,
+          newH,
+          resolveViewportDpr(nextIsMobile),
+          nextIsMobile,
+        );
+      };
+      return () => {
+        cancelled = true;
+        workerControllerRef.current = null;
+        resizeRef.current = null;
+        workerController.dispose();
+        if (canvas.parentNode === ctn) {
+          ctn.removeChild(canvas);
+        }
+      };
+    }
+
     const gl = canvas.getContext("webgl2", contextAttributes);
 
     if (!gl) {
@@ -241,20 +316,7 @@ function useAuroraCanvas(
       };
     }
 
-    let isMobile = isMobileViewport();
-    const initialW = ctn.clientWidth || window.innerWidth || 1;
-    const initialH = ctn.clientHeight || window.innerHeight || 1;
-    const initialDpr = resolveViewportDpr(isMobile);
     syncCanvasSize(canvas, initialW, initialH, initialDpr);
-
-    Object.assign(canvas.style, {
-      position: "absolute",
-      inset: "0",
-      width: "100%",
-      height: "100%",
-      backgroundColor: "transparent",
-      viewTransitionName: "none",
-    });
     ctn.appendChild(canvas);
 
     const palette = new Float32Array(MAX_STOPS * 3);

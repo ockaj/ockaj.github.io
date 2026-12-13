@@ -18,13 +18,12 @@ import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
-import { isMobileViewport, useIsMobile } from "./hooks/useMediaQuery";
+import { useIsMobile } from "./hooks/useMediaQuery";
 import { useNavigation } from "./hooks/useAppNavigation";
 import { useDynamicFavicon } from "./hooks/useDynamicFavicon";
 import { useAppStore } from "./store/useAppStore";
 import { isConnectionConstrained } from "./utils/connection";
 import { requestIdle, cancelIdle } from "./utils/idleCallback";
-import { prefetchAsset } from "./utils/quicklink";
 import {
   CaseStudies,
   Skills,
@@ -86,7 +85,7 @@ function DesktopBpmnOverlay() {
   }, [isMobile]);
 
   useEffect(() => {
-    if (isMobile || hasMounted) return;
+    if (isMobile) return;
 
     let typed = "";
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -108,7 +107,10 @@ function DesktopBpmnOverlay() {
           setHasMounted(true);
         }
         if (typed === "bpmn") {
-          useAppStore.getState().openModal("bpmn");
+          typed = "";
+          startTransition(() => {
+            useAppStore.getState().openModal("bpmn");
+          });
         }
       } else {
         typed = "";
@@ -120,7 +122,7 @@ function DesktopBpmnOverlay() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isMobile, hasMounted]);
+  }, [isMobile]);
 
   if (isMobile || !hasMounted) return null;
   return (
@@ -148,9 +150,6 @@ function CvModalBoundary() {
           startTransition(() => {
             useAppStore.getState().mountCv();
           });
-          if (!isMobileViewport()) {
-            void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
-          }
         },
         { timeout: 2500 },
       );
@@ -320,6 +319,11 @@ function App() {
           {!isLoading ? <DesktopBpmnOverlay /> : null}
 
           <EasterEggOverlay />
+          <div
+            id="footer-bottom-sentinel"
+            aria-hidden="true"
+            className="pointer-events-none h-px w-full"
+          />
         </main>
       </BaseTooltip.Provider>
     </LazyMotion>

@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { m } from "motion/react";
+import { useEffect, useRef } from "react";
+import { cancelFrame, frame, m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -103,6 +103,24 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
   const isPointerDownRef = useRef(false);
   const startXRef = useRef(0);
   const scrollLeftStartRef = useRef(0);
+  const pendingScrollLeftRef = useRef(0);
+  const isScrollWriteScheduledRef = useRef(false);
+
+  const flushScrollWrite = () => {
+    isScrollWriteScheduledRef.current = false;
+    if (containerRef.current) {
+      containerRef.current.scrollLeft = pendingScrollLeftRef.current;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (isScrollWriteScheduledRef.current) {
+        isScrollWriteScheduledRef.current = false;
+        cancelFrame(flushScrollWrite);
+      }
+    };
+  }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !containerRef.current) {
@@ -117,12 +135,20 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isPointerDownRef.current || !containerRef.current) return;
     const deltaX = e.clientX - startXRef.current;
-    containerRef.current.scrollLeft = scrollLeftStartRef.current - deltaX;
+    pendingScrollLeftRef.current = scrollLeftStartRef.current - deltaX;
+    if (!isScrollWriteScheduledRef.current) {
+      isScrollWriteScheduledRef.current = true;
+      frame.update(flushScrollWrite);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isPointerDownRef.current || !containerRef.current) return;
     isPointerDownRef.current = false;
+    if (isScrollWriteScheduledRef.current) {
+      isScrollWriteScheduledRef.current = false;
+      cancelFrame(flushScrollWrite);
+    }
     if (containerRef.current.hasPointerCapture(e.pointerId)) {
       containerRef.current.releasePointerCapture(e.pointerId);
     }

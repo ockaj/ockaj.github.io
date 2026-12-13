@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import {
   Activity,
   Briefcase,
@@ -32,7 +33,9 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
   const handleAction = (action?: string) => {
     if (!action) return;
     if (action === "cv") {
-      useAppStore.getState().openModal("cv");
+      startTransition(() => {
+        useAppStore.getState().openModal("cv");
+      });
     } else if (
       action === "work" ||
       action === "processes" ||

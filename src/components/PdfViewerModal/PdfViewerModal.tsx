@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { startTransition, useState, useEffect, useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
@@ -40,6 +40,8 @@ function PdfModalTitle() {
           alt="Ondrej Michal Očkaj"
           width="32"
           height="32"
+          loading="lazy"
+          decoding="async"
           className="size-full object-cover outline-1 -outline-offset-1 outline-white/8"
         />
       </div>
@@ -371,7 +373,11 @@ function PdfViewerModal() {
                     {/* Tab Selector */}
                     <PdfModalTabs
                       activeTab={effectiveTab}
-                      onTabChange={setActiveTab}
+                      onTabChange={(nextTab) => {
+                        startTransition(() => {
+                          setActiveTab(nextTab);
+                        });
+                      }}
                     />
 
                     {/* Desktop Action Buttons */}
@@ -384,7 +390,11 @@ function PdfViewerModal() {
                       activeTab={effectiveTab}
                       isMobile={isMobile}
                       cvLang={cvLang}
-                      onLangChange={setCvLang}
+                      onLangChange={(nextLang) => {
+                        startTransition(() => {
+                          setCvLang(nextLang);
+                        });
+                      }}
                     />
                   </div>
                 </div>

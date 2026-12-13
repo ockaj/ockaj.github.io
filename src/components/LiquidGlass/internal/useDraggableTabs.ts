@@ -357,7 +357,9 @@ export function useDraggableTabs({
     controls.then(finish, finish);
   };
 
-  const measureTabs = () => {
+  const isMeasureScheduledRef = useRef(false);
+
+  const runMeasureTabs = () => {
     const containerEl = containerRef.current;
     if (!containerEl) return;
 
@@ -419,6 +421,17 @@ export function useDraggableTabs({
     }
   };
 
+  const flushMeasureTabs = () => {
+    isMeasureScheduledRef.current = false;
+    runMeasureTabs();
+  };
+
+  const measureTabs = () => {
+    if (isMeasureScheduledRef.current) return;
+    isMeasureScheduledRef.current = true;
+    frame.read(flushMeasureTabs);
+  };
+
   const registerTabElement = (val: TabValue, el: HTMLButtonElement | null) => {
     const tabElements = getTabElements();
     if (el) {
@@ -461,6 +474,10 @@ export function useDraggableTabs({
   }, [isDragging, pillTargetValue, isMotionReduced]);
 
   const onCleanupDragState = useEffectEvent(() => {
+    if (isMeasureScheduledRef.current) {
+      isMeasureScheduledRef.current = false;
+      cancelFrame(flushMeasureTabs);
+    }
     cleanupListenersRef.current?.();
     cleanupListenersRef.current = null;
     hasActiveGrabRef.current = false;

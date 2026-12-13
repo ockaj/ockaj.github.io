@@ -220,14 +220,32 @@ function compileShader(
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    return shader;
+  return shader;
+}
+
+function logProgramLinkFailure(
+  gl: WebGL2RenderingContext,
+  vertex: WebGLShader,
+  fragment: WebGLShader,
+  program: WebGLProgram,
+): void {
+  if (!import.meta.env.DEV) return;
+  if (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS)) {
+    console.error(
+      "Aurora vertex shader compile error:",
+      gl.getShaderInfoLog(vertex),
+    );
   }
-  if (import.meta.env.DEV) {
-    console.error("Aurora shader compile error:", gl.getShaderInfoLog(shader));
+  if (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS)) {
+    console.error(
+      "Aurora fragment shader compile error:",
+      gl.getShaderInfoLog(fragment),
+    );
   }
-  gl.deleteShader(shader);
-  return null;
+  console.error(
+    "Aurora shader program link failed:",
+    gl.getProgramInfoLog(program),
+  );
 }
 
 export function createAuroraProgram(
@@ -247,19 +265,17 @@ export function createAuroraProgram(
   gl.attachShader(program, fragment);
   gl.bindAttribLocation(program, 0, "aPosition");
   gl.linkProgram(program);
-  gl.deleteShader(vertex);
-  gl.deleteShader(fragment);
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    if (import.meta.env.DEV) {
-      console.error(
-        "Aurora shader program link failed:",
-        gl.getProgramInfoLog(program),
-      );
-    }
+    logProgramLinkFailure(gl, vertex, fragment, program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
     gl.deleteProgram(program);
     return null;
   }
+
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
 
   const uniforms: UniformLocations = {
     uResolution: gl.getUniformLocation(program, "uResolution"),

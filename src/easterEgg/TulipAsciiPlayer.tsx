@@ -8,6 +8,17 @@ interface TulipAsciiPlayerProps {
   className?: string;
 }
 
+const TINT_FRAME_BYTES = TULIP_CONFIG.cw * TULIP_CONFIG.ch * 3;
+const charRatioCache = new Map<string, number>();
+
+interface DecodedTulipCache {
+  frames: string[];
+  tintBytes: Uint8Array;
+  frameCount: number;
+}
+
+let decodedTulipPromise: Promise<DecodedTulipCache> | null = null;
+
 function decodeTint(rgb: Uint8Array, imageData: ImageData): void {
   const d = imageData.data;
   const n = rgb.length / 3;
@@ -36,42 +47,37 @@ async function inflate(b64: string): Promise<Uint8Array> {
 
 function measureCharRatio(fontFamily: string): number {
   if (typeof document === "undefined") return 0.6;
+  const cached = charRatioCache.get(fontFamily);
+  if (cached !== undefined) return cached;
   const probe = document.createElement("span");
   probe.textContent = "M";
   probe.style.cssText = `position:absolute;visibility:hidden;font:100px/1 ${fontFamily}`;
   document.body.appendChild(probe);
   const ratio = probe.getBoundingClientRect().width / 100;
   probe.remove();
-  return ratio > 0 ? ratio : 0.6;
+  const resolved = ratio > 0 ? ratio : 0.6;
+  charRatioCache.set(fontFamily, resolved);
+  return resolved;
 }
 
-async function fetchAndDecodeTulips(canvas: HTMLCanvasElement | null) {
-  const [asciiBytes, tintBytes] = await Promise.all([
-    inflate(TULIP_B64),
-    inflate(TULIP_CB64),
-  ]);
-
-  const text = new TextDecoder().decode(asciiBytes);
-  const frames = text.split(String.fromCharCode(30));
-
-  const flen = TULIP_CONFIG.cw * TULIP_CONFIG.ch * 3;
-  const frameCount = Math.floor(tintBytes.length / flen);
-
-  let ctx: CanvasRenderingContext2D | null = null;
-  const imgs: ImageData[] = [];
-
-  if (canvas) {
-    ctx = canvas.getContext("2d");
-    if (ctx) {
-      for (let f = 0; f < frameCount; f++) {
-        const img = ctx.createImageData(TULIP_CONFIG.cw, TULIP_CONFIG.ch);
-        decodeTint(tintBytes.subarray(f * flen, (f + 1) * flen), img);
-        imgs.push(img);
-      }
-    }
+function loadTulipData(): Promise<DecodedTulipCache> {
+  if (!decodedTulipPromise) {
+    decodedTulipPromise = Promise.all([
+      inflate(TULIP_B64),
+      inflate(TULIP_CB64),
+    ])
+      .then(([asciiBytes, tintBytes]) => {
+        const text = new TextDecoder().decode(asciiBytes);
+        const frames = text.split(String.fromCharCode(30));
+        const frameCount = Math.floor(tintBytes.length / TINT_FRAME_BYTES);
+        return { frames, tintBytes, frameCount };
+      })
+      .catch((err: unknown) => {
+        decodedTulipPromise = null;
+        throw err;
+      });
   }
-
-  return { frames, imgs, ctx };
+  return decodedTulipPromise;
 }
 
 export default function TulipAsciiPlayer({
@@ -89,7 +95,9 @@ export default function TulipAsciiPlayer({
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const framesRef = useRef<string[]>([]);
-  const imgsRef = useRef<ImageData[]>([]);
+  const tintBytesRef = useRef<Uint8Array | null>(null);
+  const tintFrameCountRef = useRef(0);
+  const imgsRef = useRef<(ImageData | undefined)[]>([]);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const animFrameIdRef = useRef<number | null>(null);
   const shownFrameRef = useRef(-1);
@@ -120,12 +128,14 @@ export default function TulipAsciiPlayer({
   useEffect(() => {
     let isCancelled = false;
 
-    fetchAndDecodeTulips(canvasRef.current)
+    loadTulipData()
       .then((data) => {
         if (!isCancelled) {
           framesRef.current = data.frames;
-          imgsRef.current = data.imgs;
-          ctxRef.current = data.ctx;
+          tintBytesRef.current = data.tintBytes;
+          tintFrameCountRef.current = data.frameCount;
+          imgsRef.current = new Array<ImageData | undefined>(data.frameCount);
+          ctxRef.current = canvasRef.current?.getContext("2d") ?? null;
           setStatus("ready");
         }
       })
@@ -147,6 +157,8 @@ export default function TulipAsciiPlayer({
     onFit();
 
     const frames = framesRef.current;
+    const tintBytes = tintBytesRef.current;
+    const tintFrameCount = tintFrameCountRef.current;
     const imgs = imgsRef.current;
     const ctx = ctxRef.current;
     const pre = preRef.current;
@@ -155,12 +167,27 @@ export default function TulipAsciiPlayer({
       return;
     }
 
+    const paintTintFrame = (frameIdx: number) => {
+      if (!ctx || !tintBytes || frameIdx >= tintFrameCount) return;
+      let img = imgs[frameIdx];
+      if (!img) {
+        img = ctx.createImageData(TULIP_CONFIG.cw, TULIP_CONFIG.ch);
+        decodeTint(
+          tintBytes.subarray(
+            frameIdx * TINT_FRAME_BYTES,
+            (frameIdx + 1) * TINT_FRAME_BYTES,
+          ),
+          img,
+        );
+        imgs[frameIdx] = img;
+      }
+      ctx.putImageData(img, 0, 0);
+    };
+
     if (prefersReducedMotion) {
       const staticIdx = frames.length - 1;
       pre.textContent = frames[staticIdx];
-      if (ctx && imgs[staticIdx]) {
-        ctx.putImageData(imgs[staticIdx], 0, 0);
-      }
+      paintTintFrame(staticIdx);
       shownFrameRef.current = staticIdx;
       return;
     }
@@ -169,6 +196,10 @@ export default function TulipAsciiPlayer({
     shownFrameRef.current = -1;
 
     function renderLoop(now: number) {
+      if (document.hidden) {
+        animFrameIdRef.current = null;
+        return;
+      }
       if (frames.length > 0 && pre) {
         const frameIdx =
           Math.floor(((now - startTimeRef.current) / 1000) * TULIP_CONFIG.fps) %
@@ -176,20 +207,34 @@ export default function TulipAsciiPlayer({
 
         if (frameIdx !== shownFrameRef.current) {
           pre.textContent = frames[frameIdx];
-          if (ctx && imgs[frameIdx]) {
-            ctx.putImageData(imgs[frameIdx], 0, 0);
-          }
+          paintTintFrame(frameIdx);
           shownFrameRef.current = frameIdx;
         }
       }
       animFrameIdRef.current = requestAnimationFrame(renderLoop);
     }
 
-    animFrameIdRef.current = requestAnimationFrame(renderLoop);
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        if (animFrameIdRef.current !== null) {
+          cancelAnimationFrame(animFrameIdRef.current);
+          animFrameIdRef.current = null;
+        }
+      } else if (animFrameIdRef.current === null) {
+        animFrameIdRef.current = requestAnimationFrame(renderLoop);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    if (!document.hidden) {
+      animFrameIdRef.current = requestAnimationFrame(renderLoop);
+    }
 
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (animFrameIdRef.current !== null) {
         cancelAnimationFrame(animFrameIdRef.current);
+        animFrameIdRef.current = null;
       }
     };
   }, [status, prefersReducedMotion]);
@@ -221,7 +266,7 @@ export default function TulipAsciiPlayer({
 
       <div
         className={cn(
-          "relative isolate flex items-end justify-center bg-black transition-opacity duration-300",
+          "relative isolate flex items-end justify-center bg-black contain-layout transition-opacity duration-300",
           isLoading || hasError ? "opacity-0" : "opacity-100",
         )}
       >

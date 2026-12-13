@@ -151,7 +151,7 @@ function MobileMenu({
         inert={!isOpen}
         id="mobile-nav-panel"
         aria-label="Mobile Navigation"
-        className="liquid-glass-elevated pointer-events-auto relative isolate z-50 mt-2 w-72 overflow-hidden rounded-3xl shadow-drawer md:hidden"
+        className="pointer-events-auto relative isolate z-50 mt-2 w-72 overflow-hidden rounded-3xl bg-surface/65 shadow-drawer backdrop-saturate-150 md:hidden"
       >
         <span
           aria-hidden="true"

@@ -132,14 +132,16 @@ function resolveTabRole(
 const HIGHLIGHT_TRANSITION = { layout: SPRING.highlight } as const;
 const REDUCED_LAYOUT_TRANSITION = { layout: { duration: 0 } } as const;
 
-function useTabDimensions(
+function useTabDimensionsObserver(
   buttonRef: RefObject<HTMLButtonElement | null>,
+  shouldObserve: boolean,
   trackState: boolean,
+  setDimensions: React.Dispatch<
+    React.SetStateAction<{ width: number; height: number }>
+  >,
   onLayoutChange?: () => void,
 ) {
-  const [dimensions, setDimensions] = useState({ width: 120, height: 36 });
-
-  useResizeObserver(buttonRef, (entry) => {
+  useResizeObserver(shouldObserve ? buttonRef : null, (entry) => {
     const { width, height } = getEntryDimensions(entry);
     if (width > 0 && height > 0) {
       if (trackState) {
@@ -152,8 +154,6 @@ function useTabDimensions(
       onLayoutChange?.();
     }
   });
-
-  return dimensions;
 }
 
 function useTabScaleAnimation(
@@ -169,8 +169,20 @@ function useTabScaleAnimation(
   useLayoutEffect(() => {
     if (!showHighlight) return;
     if (prefersReducedMotion) {
-      scaleX.jump(targetScaleX);
-      scaleY.jump(targetScaleY);
+      if (scaleX.get() !== targetScaleX) {
+        scaleX.jump(targetScaleX);
+      }
+      if (scaleY.get() !== targetScaleY) {
+        scaleY.jump(targetScaleY);
+      }
+      return;
+    }
+    if (
+      !scaleX.isAnimating() &&
+      scaleX.get() === targetScaleX &&
+      !scaleY.isAnimating() &&
+      scaleY.get() === targetScaleY
+    ) {
       return;
     }
     animate(scaleX, targetScaleX, scaleSpringX);
@@ -272,11 +284,20 @@ export function TabButton({
     : HIGHLIGHT_TRANSITION;
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
-  const dimensions = useTabDimensions(
-    buttonRef,
-    !isDraggable,
-    dragBridge?.measureTabs,
-  );
+  const [dimensions, setDimensions] = useState({ width: 120, height: 36 });
+
+  const syncFromElement = (el: HTMLButtonElement) => {
+    if (isDraggable) return;
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    if (width > 0 && height > 0) {
+      setDimensions((prev) =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    }
+  };
 
   useLayoutEffect(() => {
     if (!isDraggable || !dragBridge) return;
@@ -304,8 +325,18 @@ export function TabButton({
     prefersReducedMotion: Boolean(prefersReducedMotion),
   });
 
+  const shouldRenderTabHighlight = showHighlight && !isDraggable;
+
+  useTabDimensionsObserver(
+    buttonRef,
+    shouldRenderTabHighlight || isDraggable,
+    !isDraggable,
+    setDimensions,
+    dragBridge?.measureTabs,
+  );
+
   useTabScaleAnimation(
-    showHighlight && !isDraggable,
+    shouldRenderTabHighlight,
     prefersReducedMotion,
     scaleX,
     scaleY,
@@ -321,6 +352,7 @@ export function TabButton({
       dragBridge.handleTabPointerDown(value, e);
       return;
     }
+    syncFromElement(e.currentTarget);
     onPointerDown(e);
     pressTab(value, e.pointerType);
   };
@@ -346,6 +378,9 @@ export function TabButton({
       e.preventDefault();
       return;
     }
+    if (!isDraggable) {
+      syncFromElement(e.currentTarget);
+    }
     selectTab(value);
     onChange?.(value);
     onClick?.(e);
@@ -356,8 +391,6 @@ export function TabButton({
 
   const outerHighlightClass =
     `absolute inset-0 z-[-1] pointer-events-none ${effectiveRoundedClass}`.trim();
-
-  const shouldRenderTabHighlight = showHighlight && !isDraggable;
 
   const outerHighlightStyle = shouldRenderTabHighlight
     ? computeOuterHighlightStyle(

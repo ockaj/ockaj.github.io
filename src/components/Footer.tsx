@@ -1,3 +1,4 @@
+import { startTransition } from "react";
 import { Activity, ArrowUp } from "./Icons";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
@@ -17,7 +18,9 @@ function handleBpmnPreload(): void {
 
 function handleOpenBpmn(): void {
   void loadBpmnOverlay();
-  useAppStore.getState().openModal("bpmn");
+  startTransition(() => {
+    useAppStore.getState().openModal("bpmn");
+  });
 }
 
 const CURRENT_YEAR = new Date().getFullYear();

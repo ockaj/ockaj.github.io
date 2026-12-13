@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { m } from "motion/react";
-import { Skeleton, BoneSuspense } from "boneyard-js/react";
+import { BoneSuspense } from "boneyard-js/react";
 import type { SnapshotConfig } from "boneyard-js";
 import { cn } from "cn";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
@@ -127,6 +127,7 @@ function LazySection({
   const [loadPhase, setLoadPhase] = useState<SectionLoadPhase>(() =>
     getInitialLoadPhase(id),
   );
+  const isLoading = useAppStore((state) => state.isLoading);
   const hasLoaded = loadPhase !== "idle";
   const isContentReady = loadPhase === "ready";
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -136,7 +137,7 @@ function LazySection({
   };
 
   useEffect(() => {
-    if (hasLoaded) return;
+    if (hasLoaded || isLoading) return;
 
     const el = sectionRef.current;
     if (!el) return;
@@ -182,7 +183,7 @@ function LazySection({
         cancelIdle(idleId);
       }
     };
-  }, [id, hasLoaded]);
+  }, [id, hasLoaded, isLoading]);
 
   const containerStyle = isContentReady
     ? undefined
@@ -233,16 +234,7 @@ function LazySection({
                 </SuspenseContentBoundary>
               </BoneSuspense>
             </ErrorBoundary>
-          ) : (
-            <Skeleton
-              loading={true}
-              name={bonesName}
-              select="viewport"
-              snapshotConfig={snapshotConfig}
-            >
-              {null}
-            </Skeleton>
-          )}
+          ) : null}
         </m.div>
       </div>
     </section>

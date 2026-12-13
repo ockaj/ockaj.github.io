@@ -27,15 +27,15 @@ function buildFaviconDataUri(glyph: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const FAVICON_BY_GLYPH: { readonly [K in BpmnGlyphKey]: string } = {
-  start: buildFaviconDataUri(BPMN_GLYPHS.start),
-  task: buildFaviconDataUri(BPMN_GLYPHS.task),
-  gateway: buildFaviconDataUri(BPMN_GLYPHS.gateway),
-  subprocess: buildFaviconDataUri(BPMN_GLYPHS.subprocess),
-  message: buildFaviconDataUri(BPMN_GLYPHS.message),
-  userTask: buildFaviconDataUri(BPMN_GLYPHS.userTask),
-  end: buildFaviconDataUri(BPMN_GLYPHS.end),
-};
+const faviconCache = new Map<BpmnGlyphKey, string>();
+
+function getFaviconDataUri(glyphKey: BpmnGlyphKey): string {
+  const cached = faviconCache.get(glyphKey);
+  if (cached !== undefined) return cached;
+  const uri = buildFaviconDataUri(BPMN_GLYPHS[glyphKey]);
+  faviconCache.set(glyphKey, uri);
+  return uri;
+}
 
 const SECTION_TO_GLYPH: { readonly [K in SectionId]: BpmnGlyphKey } = {
   home: "start",
@@ -54,7 +54,7 @@ function applyFaviconForSection(activeSection: string): void {
   if (!link) return;
 
   const glyphKey = SECTION_TO_GLYPH[activeSection as SectionId] ?? "start";
-  const nextHref = FAVICON_BY_GLYPH[glyphKey];
+  const nextHref = getFaviconDataUri(glyphKey);
   if (link.getAttribute("href") !== nextHref) {
     link.setAttribute("href", nextHref);
   }
@@ -62,7 +62,10 @@ function applyFaviconForSection(activeSection: string): void {
 
 export function useDynamicFavicon(): void {
   useEffect(() => {
-    applyFaviconForSection(useAppStore.getState().activeSection);
+    const initialSection = useAppStore.getState().activeSection;
+    if (initialSection !== "home") {
+      applyFaviconForSection(initialSection);
+    }
 
     return useAppStore.subscribe((state, prevState) => {
       if (state.activeSection !== prevState.activeSection) {

@@ -65,21 +65,34 @@ export default function Navbar() {
   useEffect(() => {
     if (!isMobile) return;
     const capsule = capsuleRef.current;
-    let t: number;
+    const supportsScrollEnd = "onscrollend" in window;
+    let t = 0;
+
+    const handleScrollEnd = () => {
+      isScrollingRef.current = false;
+      capsule?.removeAttribute("data-scrolling");
+    };
+
     const handleScroll = () => {
       if (!isScrollingRef.current) {
         isScrollingRef.current = true;
         capsule?.setAttribute("data-scrolling", "true");
       }
-      clearTimeout(t);
-      t = window.setTimeout(() => {
-        isScrollingRef.current = false;
-        capsule?.removeAttribute("data-scrolling");
-      }, 120);
+      if (!supportsScrollEnd) {
+        clearTimeout(t);
+        t = window.setTimeout(handleScrollEnd, 120);
+      }
     };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
+    if (supportsScrollEnd) {
+      window.addEventListener("scrollend", handleScrollEnd, { passive: true });
+    }
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      if (supportsScrollEnd) {
+        window.removeEventListener("scrollend", handleScrollEnd);
+      }
       clearTimeout(t);
       isScrollingRef.current = false;
       capsule?.removeAttribute("data-scrolling");

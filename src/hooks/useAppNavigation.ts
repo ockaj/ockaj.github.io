@@ -355,7 +355,13 @@ function useScrollSpy(isLoading: boolean) {
     if (isLoading) return;
 
     const visibleSections = new Set<string>();
+    const bottomSentinel = document.getElementById("footer-bottom-sentinel");
+    let isAtBottom = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const supportsScrollEnd = "onscrollend" in window;
+
+    const checkAtBottom = () =>
+      bottomSentinel ? isAtBottom : isViewportAtBottom();
 
     const commitPendingHash = () => {
       if (isNavigating) {
@@ -363,7 +369,7 @@ function useScrollSpy(isLoading: boolean) {
         return;
       }
 
-      if (LAST_SECTION && isViewportAtBottom()) {
+      if (LAST_SECTION && checkAtBottom()) {
         if (useAppStore.getState().activeSection !== LAST_SECTION) {
           useAppStore.getState().setActiveSection(LAST_SECTION);
         }
@@ -387,12 +393,32 @@ function useScrollSpy(isLoading: boolean) {
       }, 150);
     };
 
-    if ("onscrollend" in window) {
+    if (supportsScrollEnd) {
       window.addEventListener("scrollend", handleScrollSettle, {
         passive: true,
       });
+    } else {
+      window.addEventListener("scroll", handleScroll, { passive: true });
     }
-    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    const syncActiveSection = () => {
+      if (isNavigating) return;
+
+      const intersectedId = SECTION_IDS.findLast((id) =>
+        visibleSections.has(id),
+      );
+      const targetId =
+        LAST_SECTION && intersectedId !== LAST_SECTION && checkAtBottom()
+          ? LAST_SECTION
+          : intersectedId;
+      if (targetId) {
+        if (useAppStore.getState().activeSection !== targetId) {
+          useAppStore.getState().setActiveSection(targetId);
+        }
+
+        pendingHashRef.current = `#${targetId}`;
+      }
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -404,22 +430,7 @@ function useScrollSpy(isLoading: boolean) {
           }
         });
 
-        if (isNavigating) return;
-
-        const intersectedId = SECTION_IDS.findLast((id) =>
-          visibleSections.has(id),
-        );
-        const targetId =
-          LAST_SECTION && intersectedId !== LAST_SECTION && isViewportAtBottom()
-            ? LAST_SECTION
-            : intersectedId;
-        if (targetId) {
-          if (useAppStore.getState().activeSection !== targetId) {
-            useAppStore.getState().setActiveSection(targetId);
-          }
-
-          pendingHashRef.current = `#${targetId}`;
-        }
+        syncActiveSection();
       },
       { rootMargin: "-80px 0px -50% 0px" },
     );
@@ -429,9 +440,24 @@ function useScrollSpy(isLoading: boolean) {
       if (element) observer.observe(element);
     }
 
+    const bottomObserver = new IntersectionObserver(
+      ([entry]) => {
+        const nextAtBottom = Boolean(entry?.isIntersecting);
+        if (nextAtBottom !== isAtBottom) {
+          isAtBottom = nextAtBottom;
+          syncActiveSection();
+        }
+      },
+      { rootMargin: "0px 0px 4px 0px", threshold: 0 },
+    );
+    if (bottomSentinel) {
+      bottomObserver.observe(bottomSentinel);
+    }
+
     return () => {
       clearTimeout(timer);
       observer.disconnect();
+      bottomObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("scrollend", handleScrollSettle);
     };
