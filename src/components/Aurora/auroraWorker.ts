@@ -72,14 +72,14 @@ function updatePointerFollow(
   state: { px: number; py: number; reach: number },
   engaged: boolean,
 ): void {
-  const follow = 1 - Math.exp(-dt / 0.6);
+  const follow = 1 - Math.exp(-dt / 0.35);
   if (engaged) {
     const tx = (pointer.x - view.width / 2) / Math.max(1, view.height);
     const ty = pointer.y / Math.max(1, view.height);
     state.px += (tx - state.px) * follow;
     state.py += (ty - state.py) * follow;
   }
-  const reachDamping = engaged ? 0.9 : 1.4;
+  const reachDamping = engaged ? 0.45 : 1.2;
   state.reach +=
     ((engaged ? 1 : 0) - state.reach) * (1 - Math.exp(-dt / reachDamping));
 }
