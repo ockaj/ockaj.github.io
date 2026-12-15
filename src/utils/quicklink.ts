@@ -43,13 +43,15 @@ export function prefetchAssets(
     return () => {};
   }
 
-  const queue = Array.from(
-    new Set(
-      urls
-        .map((url) => url.trim())
-        .filter((url) => Boolean(url) && !prefetchedSet.has(url)),
-    ),
-  );
+  const queue: string[] = [];
+  const seen = new Set<string>();
+  for (const rawUrl of urls) {
+    const url = rawUrl.trim();
+    if (url && !prefetchedSet.has(url) && !seen.has(url)) {
+      seen.add(url);
+      queue.push(url);
+    }
+  }
   if (queue.length === 0) {
     return () => {};
   }
@@ -59,10 +61,7 @@ export function prefetchAssets(
     typeof rawConcurrency === "number" && Number.isFinite(rawConcurrency)
       ? Math.floor(rawConcurrency)
       : DEFAULT_BATCH_CONCURRENCY;
-  const concurrency = Math.max(
-    1,
-    Math.min(requestedConcurrency, queue.length),
-  );
+  const concurrency = Math.max(1, Math.min(requestedConcurrency, queue.length));
 
   let cancelled = false;
   let index = 0;

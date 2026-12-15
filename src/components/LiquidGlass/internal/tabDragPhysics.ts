@@ -263,16 +263,21 @@ export function interpolateTabField(
     return last[field];
   }
 
-  for (let i = 0; i < tabs.length - 1; i++) {
-    const a = tabs[i];
-    const b = tabs[i + 1];
-    if (centerX <= b.centerX) {
-      const span = b.centerX - a.centerX;
-      const t = span > 0 ? clamp(0, 1, (centerX - a.centerX) / span) : 0;
-      return a[field] + (b[field] - a[field]) * t;
+  let lo = 0;
+  let hi = tabs.length - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >>> 1;
+    if (tabs[mid].centerX <= centerX) {
+      lo = mid;
+    } else {
+      hi = mid;
     }
   }
-  return last[field];
+  const a = tabs[lo];
+  const b = tabs[hi];
+  const span = b.centerX - a.centerX;
+  const t = span > 0 ? clamp(0, 1, (centerX - a.centerX) / span) : 0;
+  return a[field] + (b[field] - a[field]) * t;
 }
 
 export function resolveNearestTab(
@@ -280,19 +285,26 @@ export function resolveNearestTab(
   tabs: readonly TabGeometry[],
 ): TabValue | null {
   if (tabs.length === 0) return null;
-  if (!Number.isFinite(targetCenterX)) return tabs[0].value;
+  if (!Number.isFinite(targetCenterX) || tabs.length === 1) {
+    return tabs[0].value;
+  }
+  if (targetCenterX <= tabs[0].centerX) return tabs[0].value;
+  const lastIdx = tabs.length - 1;
+  if (targetCenterX >= tabs[lastIdx].centerX) return tabs[lastIdx].value;
 
-  let bestTab = tabs[0].value;
-  let bestDist = Math.abs(tabs[0].centerX - targetCenterX);
-
-  for (let i = 1; i < tabs.length; i++) {
-    const dist = Math.abs(tabs[i].centerX - targetCenterX);
-    if (dist < bestDist) {
-      bestDist = dist;
-      bestTab = tabs[i].value;
+  let lo = 0;
+  let hi = lastIdx;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >>> 1;
+    if (tabs[mid].centerX <= targetCenterX) {
+      lo = mid;
+    } else {
+      hi = mid;
     }
   }
-  return bestTab;
+  return targetCenterX - tabs[lo].centerX <= tabs[hi].centerX - targetCenterX
+    ? tabs[lo].value
+    : tabs[hi].value;
 }
 
 /** Pre-allocated circular ring buffer for zero-allocation drag velocity sampling */

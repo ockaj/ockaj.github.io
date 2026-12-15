@@ -1,6 +1,10 @@
 import { useEffect, useEffectEvent, useRef, startTransition } from "react";
 import { useAppStore, selectIsAnyModalOpen } from "../store/useAppStore";
-import { SECTION_IDS, SECTION_ID_SET } from "../constants/sections";
+import {
+  SECTION_IDS,
+  SECTION_ID_SET,
+  SECTION_INDEX_BY_ID,
+} from "../constants/sections";
 import {
   resolveSectionFromHash,
   isValidModalHash,
@@ -354,7 +358,7 @@ function useScrollSpy(isLoading: boolean) {
   useEffect(() => {
     if (isLoading) return;
 
-    const visibleSections = new Set<string>();
+    let visibleMask = 0;
     const bottomSentinel = document.getElementById("footer-bottom-sentinel");
     let isAtBottom = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -404,9 +408,10 @@ function useScrollSpy(isLoading: boolean) {
     const syncActiveSection = () => {
       if (isNavigating) return;
 
-      const intersectedId = SECTION_IDS.findLast((id) =>
-        visibleSections.has(id),
-      );
+      const intersectedId =
+        visibleMask === 0
+          ? undefined
+          : SECTION_IDS[31 - Math.clz32(visibleMask)];
       const targetId =
         LAST_SECTION && intersectedId !== LAST_SECTION && checkAtBottom()
           ? LAST_SECTION
@@ -422,13 +427,15 @@ function useScrollSpy(isLoading: boolean) {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
+          const idx = SECTION_INDEX_BY_ID.get(entry.target.id);
+          if (idx === undefined) continue;
           if (entry.isIntersecting) {
-            visibleSections.add(entry.target.id);
+            visibleMask |= 1 << idx;
           } else {
-            visibleSections.delete(entry.target.id);
+            visibleMask &= ~(1 << idx);
           }
-        });
+        }
 
         syncActiveSection();
       },

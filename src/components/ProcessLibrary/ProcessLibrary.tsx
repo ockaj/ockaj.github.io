@@ -35,6 +35,16 @@ const INITIAL_TOPIC_IMAGES = new Set(
     : [],
 );
 
+const PREFETCH_TOPIC_URLS: readonly string[] = (() => {
+  const urls: string[] = [];
+  for (const item of PROCESS_ITEMS) {
+    if (!INITIAL_TOPIC_IMAGES.has(item.image)) {
+      urls.push(item.image);
+    }
+  }
+  return urls;
+})();
+
 function ProcessLibrary() {
   const isDesktop = useIsDesktop();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -52,17 +62,14 @@ function ProcessLibrary() {
   }, [selectedLightboxItem]);
 
   useEffect(() => {
-    if (PROCESS_ITEMS.length === 0 || isConnectionConstrained()) return;
-
-    const urlsToPrefetch = PROCESS_ITEMS.map((item) => item.image).filter(
-      (image) => !INITIAL_TOPIC_IMAGES.has(image),
-    );
-    if (urlsToPrefetch.length === 0) return;
+    if (PREFETCH_TOPIC_URLS.length === 0 || isConnectionConstrained()) return;
 
     let cancelPrefetch: (() => void) | undefined;
     const handle = requestIdle(
       () => {
-        cancelPrefetch = prefetchAssets(urlsToPrefetch, { concurrency: 2 });
+        cancelPrefetch = prefetchAssets(PREFETCH_TOPIC_URLS, {
+          concurrency: 2,
+        });
       },
       { timeout: 2000 },
     );

@@ -115,16 +115,6 @@ interface DragStepPillState {
   wallPinSide: number;
 }
 
-function findTabGeometry(
-  tabs: readonly TabGeometry[],
-  val: TabValue,
-): TabGeometry | undefined {
-  for (let i = 0; i < tabs.length; i++) {
-    if (tabs[i].value === val) return tabs[i];
-  }
-  return undefined;
-}
-
 function computeDragStepPillState(
   rawCenter: number,
   currentTabs: readonly TabGeometry[],
@@ -160,9 +150,13 @@ function handleNonEngagedRelease(
   endEvent: PointerEvent,
   containerEl: HTMLDivElement,
   controller: TabsPhysicsController,
-  currentTabs: readonly TabGeometry[],
   pillCenterX: MotionValue<number>,
-  animatePillTo: (x: number, v?: number) => void,
+  animatePillTo: (
+    x: number,
+    v?: number,
+    customSpring?: typeof SPRING.highlight | typeof SPRING.pillWallRecoil,
+    targetWidth?: number,
+  ) => void,
 ) {
   controller.releaseTab(session.val, session.pointerType);
   const { clientX, clientY } = endEvent;
@@ -177,11 +171,9 @@ function handleNonEngagedRelease(
       controller.leaveTabs();
     }
   });
-  const targetRect = currentTabs.find(
-    (t) => t.value === controller.getPillTargetValue(),
-  );
+  const targetRect = controller.getTabGeometry(controller.getPillTargetValue());
   if (targetRect && Math.abs(pillCenterX.get() - targetRect.centerX) >= 0.5) {
-    animatePillTo(targetRect.centerX, 0);
+    animatePillTo(targetRect.centerX, 0, undefined, targetRect.width);
   }
 }
 
@@ -300,6 +292,7 @@ export function useDraggableTabs({
     targetX: number,
     velocity = 0,
     customSpring?: typeof SPRING.highlight | typeof SPRING.pillWallRecoil,
+    targetWidth?: number,
   ) => {
     stopPillAnimation();
     if (isMotionReduced) {
@@ -321,10 +314,19 @@ export function useDraggableTabs({
       return;
     }
     const gen = ++animGenRef.current;
-    const targetTab = controller
-      .getTabGeometries()
-      .find((t) => Math.abs(t.centerX - targetX) < 1);
-    const settleThresholdPx = Math.max(2, (targetTab?.width ?? 100) * 0.03);
+    let resolvedWidth = targetWidth;
+    if (resolvedWidth === undefined) {
+      const nearestVal = resolveNearestTab(
+        targetX,
+        controller.getTabGeometries(),
+      );
+      const nearestTab =
+        nearestVal !== null ? controller.getTabGeometry(nearestVal) : undefined;
+      if (nearestTab && Math.abs(nearestTab.centerX - targetX) < 1) {
+        resolvedWidth = nearestTab.width;
+      }
+    }
+    const settleThresholdPx = Math.max(2, (resolvedWidth ?? 100) * 0.03);
     let settledEarly = Math.abs(targetX - currentX) <= settleThresholdPx;
 
     controller.setPillAnimating(!settledEarly);
@@ -398,8 +400,7 @@ export function useDraggableTabs({
     if (nextTabs.length === 0) return;
 
     const targetVal = controller.getPillTargetValue();
-    const targetRect =
-      nextTabs.find((t) => t.value === targetVal) ?? nextTabs[0];
+    const targetRect = controller.getTabGeometry(targetVal) ?? nextTabs[0];
 
     if (!isMeasuredRef.current) {
       isMeasuredRef.current = true;
@@ -412,7 +413,7 @@ export function useDraggableTabs({
     const storeState = controller.store.getState();
     if (!storeState.isDragging && !hasActiveGrabRef.current) {
       if (storeState.isPillAnimating || pillCenterX.isAnimating()) {
-        animatePillTo(targetRect.centerX);
+        animatePillTo(targetRect.centerX, 0, undefined, targetRect.width);
         setPillWidth(targetRect.width);
       } else {
         pillCenterX.jump(targetRect.centerX);
@@ -457,14 +458,18 @@ export function useDraggableTabs({
     if (!isMeasuredRef.current || hasActiveGrabRef.current) {
       return;
     }
-    const tabs = controller.getTabGeometries();
-    const targetRect = tabs.find((t) => t.value === targetValue);
+    const targetRect = controller.getTabGeometry(targetValue);
     if (!targetRect) return;
     const handoffVelocity = pendingVelocityRef.current;
     pendingVelocityRef.current = 0;
     const handoffSpring = pendingSpringRef.current ?? SPRING.highlight;
     pendingSpringRef.current = null;
-    animatePillTo(targetRect.centerX, handoffVelocity, handoffSpring);
+    animatePillTo(
+      targetRect.centerX,
+      handoffVelocity,
+      handoffSpring,
+      targetRect.width,
+    );
     setPillWidth(targetRect.width);
   });
 
@@ -609,7 +614,7 @@ export function useDraggableTabs({
       const nearest = resolveNearestTab(step.center, currentTabs);
       if (nearest !== null) {
         controller.setDragPreview(nearest);
-        const nearestRect = findTabGeometry(currentTabs, nearest);
+        const nearestRect = controller.getTabGeometry(nearest);
         if (nearestRect) {
           setPillWidth(nearestRect.width);
         }
@@ -685,7 +690,6 @@ export function useDraggableTabs({
           endEvent,
           containerEl,
           controller,
-          currentTabs,
           pillCenterX,
           animatePillTo,
         );
@@ -727,7 +731,7 @@ export function useDraggableTabs({
       const targetTab =
         resolveNearestTab(projectedX, currentTabs) ??
         controller.store.getState().activeValue;
-      const targetRect = currentTabs.find((t) => t.value === targetTab);
+      const targetRect = controller.getTabGeometry(targetTab);
       const remainingPx = targetRect ? Math.abs(targetRect.centerX - liveX) : 0;
       const explicitDistance =
         isMotionReduced || Math.abs(releaseVelocity) >= 80 || remainingPx < 8
@@ -761,7 +765,7 @@ export function useDraggableTabs({
   };
 
   const getTabDimensionsForValue = (val: TabValue) => {
-    const match = controller.getTabGeometries().find((t) => t.value === val);
+    const match = controller.getTabGeometry(val);
     return match
       ? { width: match.width, height: match.height }
       : { width: 120, height: BASE_PILL_HEIGHT };

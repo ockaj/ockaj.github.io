@@ -63,6 +63,7 @@ export interface TabsPhysicsController {
   setPillAnimating: (animating: boolean) => void;
   setTabGeometries: (tabs: TabGeometry[]) => void;
   getTabGeometries: () => readonly TabGeometry[];
+  getTabGeometry: (val: TabValue) => TabGeometry | undefined;
 
   getTabStateMaskFromState: (state: TabsPhysicsState, val: TabValue) => number;
   getTabSnapshot: (
@@ -99,7 +100,9 @@ export function createTabsController({
   let isTouchDevice = initialIsTouchDevice;
 
   const tabOrder: TabValue[] = [];
+  const tabIndexByValue = new Map<TabValue, number>();
   let tabGeometries: TabGeometry[] = [];
+  let tabGeometryByValue = new Map<TabValue, TabGeometry>();
   let destroyed = false;
   let suppressHoverUntilMouseMove = false;
 
@@ -144,9 +147,11 @@ export function createTabsController({
     to: TabValue | null,
   ): number => {
     if (from === null || to === null || from === to) return 0;
-    const fromIdx = tabOrder.indexOf(from);
-    const toIdx = tabOrder.indexOf(to);
-    return fromIdx !== -1 && toIdx !== -1 ? Math.abs(toIdx - fromIdx) : 1;
+    const fromIdx = tabIndexByValue.get(from);
+    const toIdx = tabIndexByValue.get(to);
+    return fromIdx !== undefined && toIdx !== undefined
+      ? Math.abs(toIdx - fromIdx)
+      : 1;
   };
 
   const completeFlight = () => {
@@ -239,13 +244,18 @@ export function createTabsController({
     store,
 
     registerTab: (val) => {
-      if (!tabOrder.includes(val)) {
+      if (!tabIndexByValue.has(val)) {
+        tabIndexByValue.set(val, tabOrder.length);
         tabOrder.push(val);
       }
       return () => {
-        const idx = tabOrder.indexOf(val);
-        if (idx !== -1) {
+        const idx = tabIndexByValue.get(val);
+        if (idx !== undefined) {
           tabOrder.splice(idx, 1);
+          tabIndexByValue.delete(val);
+          for (let i = idx; i < tabOrder.length; i++) {
+            tabIndexByValue.set(tabOrder[i], i);
+          }
         }
       };
     },
@@ -555,9 +565,16 @@ export function createTabsController({
 
     setTabGeometries: (tabs) => {
       tabGeometries = tabs;
+      const nextByValue = new Map<TabValue, TabGeometry>();
+      for (const tab of tabs) {
+        nextByValue.set(tab.value, tab);
+      }
+      tabGeometryByValue = nextByValue;
     },
 
     getTabGeometries: () => tabGeometries,
+
+    getTabGeometry: (val) => tabGeometryByValue.get(val),
 
     getTabStateMaskFromState: (state, val) =>
       computeTabStateMask(state, val, isTouchDevice),

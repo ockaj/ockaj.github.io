@@ -218,51 +218,68 @@ function getLoAFSeverityEmoji(duration: number): string {
   return "🟡";
 }
 
+function isRafScript(s: PerformanceScriptTiming): boolean {
+  return Boolean(
+    s.invoker?.includes("FrameRequestCallback") ||
+    s.invoker?.includes("requestAnimationFrame") ||
+    s.sourceFunctionName === "update" ||
+    s.sourceFunctionName === "tick" ||
+    s.sourceFunctionName?.includes("animate"),
+  );
+}
+
+function isObserverScript(s: PerformanceScriptTiming): boolean {
+  return Boolean(
+    s.invoker?.includes("ResizeObserver") ||
+    s.invoker?.includes("IntersectionObserver"),
+  );
+}
+
+function classifyLoAFCategory(
+  flags: {
+    hasForcedReflow: boolean;
+    hasRaf: boolean;
+    hasInteraction: boolean;
+    hasObserver: boolean;
+  },
+  styleAndLayoutTime: number,
+): FrameTimingSummary["category"] {
+  if (flags.hasForcedReflow) return "Forced Reflow";
+  if (flags.hasRaf) return "Animation (rAF)";
+  if (flags.hasInteraction) return "Interaction";
+  if (flags.hasObserver) return "Observer";
+  if (styleAndLayoutTime > 25) return "Style & Layout";
+  return "Script Task";
+}
+
 function detectLoAFCategoryAndCulprit(
   entry: PerformanceLongAnimationFrameTiming,
   scripts: PerformanceScriptTiming[],
   styleAndLayoutTime: number,
 ): { category: FrameTimingSummary["category"]; culprit: string } {
-  let category: FrameTimingSummary["category"] = "Script Task";
-  let culprit = "Main Thread Execution";
+  let hasRaf = false;
+  let hasForcedReflow = false;
+  let hasObserver = false;
+  let hasInteraction = entry.firstUIEventTimestamp > 0;
+  let longest: PerformanceScriptTiming | undefined;
 
-  const hasRaf = scripts.some(
-    (s) =>
-      s.invoker?.includes("FrameRequestCallback") ||
-      s.invoker?.includes("requestAnimationFrame") ||
-      s.sourceFunctionName === "update" ||
-      s.sourceFunctionName === "tick" ||
-      s.sourceFunctionName?.includes("animate"),
-  );
-  const hasForcedReflow = scripts.some(
-    (s) => s.forcedStyleAndLayoutDuration > 0,
-  );
-  const hasObserver = scripts.some(
-    (s) =>
-      s.invoker?.includes("ResizeObserver") ||
-      s.invoker?.includes("IntersectionObserver"),
-  );
-  const hasInteraction =
-    entry.firstUIEventTimestamp > 0 ||
-    scripts.some((s) => s.invokerType === "event-listener");
-
-  if (hasForcedReflow) {
-    category = "Forced Reflow";
-  } else if (hasRaf) {
-    category = "Animation (rAF)";
-  } else if (hasInteraction) {
-    category = "Interaction";
-  } else if (hasObserver) {
-    category = "Observer";
-  } else if (styleAndLayoutTime > 25) {
-    category = "Style & Layout";
+  for (const s of scripts) {
+    hasRaf ||= isRafScript(s);
+    hasForcedReflow ||= s.forcedStyleAndLayoutDuration > 0;
+    hasObserver ||= isObserverScript(s);
+    hasInteraction ||= s.invokerType === "event-listener";
+    if (!longest || s.duration > longest.duration) {
+      longest = s;
+    }
   }
 
-  if (scripts.length > 0) {
-    const longest = scripts.reduce(
-      (max, s) => (s.duration > max.duration ? s : max),
-      scripts[0],
-    );
+  const category = classifyLoAFCategory(
+    { hasForcedReflow, hasRaf, hasInteraction, hasObserver },
+    styleAndLayoutTime,
+  );
+
+  let culprit = "Main Thread Execution";
+  if (longest) {
     const func = longest.sourceFunctionName || longest.invoker || "(script)";
     const src = cleanSourceUrl(longest.sourceURL, longest.sourceCharPosition);
     culprit = `${func} in ${src} (${longest.duration.toFixed(1)}ms)`;

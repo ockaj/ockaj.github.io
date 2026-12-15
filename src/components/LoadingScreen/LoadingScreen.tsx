@@ -66,31 +66,43 @@ function getActiveNodesForProgress(
 
 interface StepSnapshot {
   idx: number;
+  completedMask: number;
   completed: boolean[];
 }
 
 function checkStepThresholds(
   current: number,
   prev: StepSnapshot,
-): { stepsDirty: boolean; stepIdx: number; completed: boolean[] } {
-  const stepIdx = BPMN_STEPS.findIndex(
-    (s) => current >= s.threshold && current < s.completedThreshold,
-  );
-  let stepsDirty = stepIdx !== prev.idx;
-  if (!stepsDirty) {
-    for (let i = 0; i < BPMN_STEPS.length; i++) {
-      if (current >= BPMN_STEPS[i].completedThreshold !== prev.completed[i]) {
-        stepsDirty = true;
-        break;
-      }
+): {
+  stepsDirty: boolean;
+  stepIdx: number;
+  completedMask: number;
+  completed: boolean[];
+} {
+  let stepIdx = -1;
+  let completedMask = 0;
+
+  for (let i = 0; i < BPMN_STEPS.length; i++) {
+    const step = BPMN_STEPS[i];
+    if (
+      stepIdx === -1 &&
+      current >= step.threshold &&
+      current < step.completedThreshold
+    ) {
+      stepIdx = i;
+    }
+    if (current >= step.completedThreshold) {
+      completedMask |= 1 << i;
     }
   }
 
+  const stepsDirty =
+    stepIdx !== prev.idx || completedMask !== prev.completedMask;
   const completed = stepsDirty
-    ? BPMN_STEPS.map((s) => current >= s.completedThreshold)
+    ? BPMN_STEPS.map((_, i) => (completedMask & (1 << i)) !== 0)
     : prev.completed;
 
-  return { stepsDirty, stepIdx, completed };
+  return { stepsDirty, stepIdx, completedMask, completed };
 }
 
 function StaticLoadingBackground() {
@@ -136,8 +148,9 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
 
   // Throttle step state to threshold-crossings only (not every RAF frame)
   const lastFloorRef = useRef(-1);
-  const lastStepSnapshotRef = useRef({
+  const lastStepSnapshotRef = useRef<StepSnapshot>({
     idx: -1,
+    completedMask: 0,
     completed: BPMN_STEPS.map(() => false),
   });
 
@@ -181,12 +194,14 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
           activeNodeCountRef.current = nextNodeCount;
         }
 
-        const { stepsDirty, stepIdx, completed } = checkStepThresholds(
-          current,
-          lastStepSnapshotRef.current,
-        );
+        const { stepsDirty, stepIdx, completedMask, completed } =
+          checkStepThresholds(current, lastStepSnapshotRef.current);
         if (stepsDirty) {
-          lastStepSnapshotRef.current = { idx: stepIdx, completed };
+          lastStepSnapshotRef.current = {
+            idx: stepIdx,
+            completedMask,
+            completed,
+          };
         }
 
         if (nodesUpdated || stepsDirty) {
