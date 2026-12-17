@@ -127,3 +127,15 @@ export function extractDimensions(
   }
   return [0, 0];
 }
+
+const SOFTWARE_RENDERER_PATTERN =
+  /swiftshader|llvmpipe|softpipe|microsoft basic render driver|software/i;
+
+export function isSoftwareWebGLRenderer(gl: WebGL2RenderingContext): boolean {
+  const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+  if (!debugInfo) return false;
+  const renderer: unknown = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+  return (
+    typeof renderer === "string" && SOFTWARE_RENDERER_PATTERN.test(renderer)
+  );
+}

@@ -17,6 +17,7 @@ import {
   normalizeStops,
   getInitialReveal,
   extractDimensions,
+  isSoftwareWebGLRenderer,
 } from "./auroraUtils";
 import {
   AURORA_CONFIG,
@@ -277,9 +278,10 @@ function useAuroraCanvas(
 
     const gl = canvas.getContext("webgl2", contextAttributes);
 
-    if (!gl) {
+    if (!gl || isSoftwareWebGLRenderer(gl)) {
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
       console.warn(
-        "Hardware WebGL2 acceleration unavailable. Applying SVG fallback.",
+        "Hardware WebGL2 acceleration unavailable. Applying static Aurora fallback.",
       );
       isContextLostRef.current = true;
       queueMicrotask(() => {
@@ -547,12 +549,7 @@ function useAuroraCanvas(
       const nextIsMobile = isMobileViewport();
       const mobileChanged = nextIsMobile !== isMobile;
       const currentDpr = resolveViewportDpr(nextIsMobile);
-      if (
-        newW !== w ||
-        newH !== h ||
-        mobileChanged ||
-        currentDpr !== lastDpr
-      ) {
+      if (newW !== w || newH !== h || mobileChanged || currentDpr !== lastDpr) {
         w = newW;
         h = newH;
         isMobile = nextIsMobile;
@@ -580,8 +577,8 @@ function useAuroraCanvas(
       if (
         event.pointerType !== "mouse" ||
         prefersReducedMotionRef.current ||
-        (propsRef.current.mouseInteraction ?? AURORA_CONFIG.mouseInteraction) ===
-          false
+        (propsRef.current.mouseInteraction ??
+          AURORA_CONFIG.mouseInteraction) === false
       ) {
         return;
       }
@@ -716,6 +713,18 @@ function useAuroraCanvas(
       triggerRef.current();
     }
   }, [paused, prefersReducedMotion]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isContextLost) {
+      root.dataset.gpu = "software";
+    } else {
+      delete root.dataset.gpu;
+    }
+    return () => {
+      delete root.dataset.gpu;
+    };
+  }, [isContextLost]);
 
   return { isContextLost };
 }

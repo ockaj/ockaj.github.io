@@ -843,6 +843,67 @@ p {
   }
 }
 
+/* Software rendering fallback: disable expensive CPU backdrop-filter blurs when hardware GPU acceleration is unavailable */
+:root[data-gpu="software"] .navbar-capsule {
+  background-color: color-mix(
+    in oklch,
+    hsl(var(--accent)) 16%,
+    hsl(var(--surface) / 0.8)
+  );
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    box-shadow 250ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    background-color 250ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+:root[data-gpu="software"]
+  :is(
+    .highlight-pill,
+    .backdrop-blur-sm,
+    .backdrop-blur-md,
+    .backdrop-blur-lg,
+    .backdrop-blur-xl,
+    .backdrop-blur-2xl,
+    .backdrop-saturate-150
+  ) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-gpu="software"]
+  :is(
+    .liquid-glass-regular:not(.liquid-glass-surface-tinted),
+    .liquid-glass-elevated:not(.liquid-glass-surface-tinted)
+  ) {
+  background-color: hsl(var(--surface) / 0.9);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-gpu="software"]
+  .liquid-glass-clear:not(.liquid-glass-surface-tinted) {
+  background-color: hsl(var(--surface) / 0.78);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-gpu="software"] .drawer-scroll-edge {
+  background-color: hsl(var(--surface) / 0.96);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-gpu="software"]
+  :is(
+    .liquid-glass-surface-tinted,
+    .liquid-glass-btn-tinted,
+    .liquid-glass-btn-filled
+  ) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 @media (prefers-contrast: more) {
   .liquid-glass-vertical-rim,
   .highlight-pill::after {

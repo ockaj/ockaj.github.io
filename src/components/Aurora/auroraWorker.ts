@@ -7,6 +7,7 @@ import {
   areStopsEqual,
   normalizeStops,
   getInitialReveal,
+  isSoftwareWebGLRenderer,
 } from "./auroraUtils";
 import {
   AURORA_CONFIG,
@@ -107,7 +108,8 @@ function createWorkerEngine(
   initialHidden: boolean,
 ): WorkerEngine | null {
   const gl = canvas.getContext("webgl2", CONTEXT_ATTRIBUTES);
-  if (!gl) {
+  if (!gl || isSoftwareWebGLRenderer(gl)) {
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     workerScope.postMessage({ type: "fallback" });
     return null;
   }
@@ -298,14 +300,22 @@ function createWorkerEngine(
     if ((currentProps.intro ?? AURORA_CONFIG.intro) === false) {
       state.reveal = 1;
     } else if (state.reveal < 1) {
-      state.reveal = Math.min(1, state.reveal + dt / AURORA_CONFIG.introSeconds);
+      state.reveal = Math.min(
+        1,
+        state.reveal + dt / AURORA_CONFIG.introSeconds,
+      );
     }
 
     render();
   };
 
   const wake = () => {
-    if (isContextLost || gl.isContextLost() || currentProps.paused || isHidden) {
+    if (
+      isContextLost ||
+      gl.isContextLost() ||
+      currentProps.paused ||
+      isHidden
+    ) {
       return;
     }
     if (prefersReducedMotion) {
@@ -471,10 +481,7 @@ function createWorkerEngine(
     dispose() {
       pauseLoop();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
-      canvas.removeEventListener(
-        "webglcontextrestored",
-        handleContextRestored,
-      );
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
       if (quadData.vao) gl.deleteVertexArray(quadData.vao);
       if (quadData.buffer) gl.deleteBuffer(quadData.buffer);
       if (programData) gl.deleteProgram(programData.program);
