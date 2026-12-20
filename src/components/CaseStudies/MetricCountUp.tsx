@@ -1,6 +1,10 @@
-import { useRef } from "react";
-import { useInView } from "motion/react";
-import NumberFlow from "@number-flow/react";
+import { useEffect, useRef } from "react";
+import {
+  animate,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+} from "motion/react";
 import { EASE } from "../../utils/springConfig";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
@@ -9,46 +13,89 @@ interface MetricCountUpProps {
 }
 
 const NUMERIC_REGEX = /[-+]?\d[\d,]*(?:\.\d+)?/;
-const EASING_EXPO_OUT = `cubic-bezier(${EASE.out.join(", ")})`;
+const WHOLE_FORMATTER = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+const DECIMAL_FORMATTER = new Intl.NumberFormat(undefined, {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 2,
+});
+
+function formatMetric(
+  current: number,
+  isWhole: boolean,
+  prefix: string,
+  suffix: string,
+): string {
+  const formatted = isWhole
+    ? WHOLE_FORMATTER.format(Math.round(current))
+    : DECIMAL_FORMATTER.format(current);
+  return `${prefix}${formatted}${suffix}`;
+}
 
 function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const containerRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
   const isInView = useInView(containerRef, {
     once: true,
     margin: "0px 0px -40px 0px",
   });
   const prefersReducedMotion = usePrefersReducedMotion();
+  const count = useMotionValue(0);
+
   const numericPart = NUMERIC_REGEX.exec(value);
   const cleanedTarget = numericPart ? numericPart[0].replace(/,/g, "") : "";
-  const target = cleanedTarget ? parseFloat(cleanedTarget) : 0;
+  const target = cleanedTarget ? parseFloat(cleanedTarget) : NaN;
+  const hasNumeric = Boolean(numericPart) && !Number.isNaN(target);
 
-  const displayValue = prefersReducedMotion || isInView ? target : 0;
+  const startIndex = numericPart ? value.indexOf(numericPart[0]) : 0;
+  const prefix = numericPart ? value.substring(0, startIndex) : "";
+  const suffix = numericPart
+    ? value.substring(startIndex + numericPart[0].length)
+    : "";
+  const isWhole = hasNumeric && target % 1 === 0;
 
-  if (!numericPart || Number.isNaN(target)) {
+  useMotionValueEvent(count, "change", (latest) => {
+    if (!textRef.current || !hasNumeric) return;
+    textRef.current.textContent = formatMetric(latest, isWhole, prefix, suffix);
+  });
+
+  useEffect(() => {
+    if (!hasNumeric) return;
+    if (prefersReducedMotion) {
+      count.set(target);
+      if (textRef.current) {
+        textRef.current.textContent = value;
+      }
+      return;
+    }
+    if (!isInView) return;
+
+    const controls = animate(count, target, {
+      duration: 0.8,
+      ease: EASE.out,
+    });
+    return () => controls.stop();
+  }, [count, hasNumeric, isInView, prefersReducedMotion, target, value]);
+
+  if (!hasNumeric) {
     return <span ref={containerRef}>{value}</span>;
   }
 
-  const startIndex = value.indexOf(numericPart[0]);
-  const prefix = value.substring(0, startIndex);
-  const suffix = value.substring(startIndex + numericPart[0].length);
+  const initialText = prefersReducedMotion
+    ? value
+    : formatMetric(0, isWhole, prefix, suffix);
 
   return (
-    <span ref={containerRef} className="inline-block">
+    <span ref={containerRef} className="relative inline-block tabular-nums">
       <span className="sr-only">{value}</span>
-      <span aria-hidden="true">
-        <NumberFlow
-          value={displayValue}
-          prefix={prefix}
-          suffix={suffix}
-          format={{
-            minimumFractionDigits: target % 1 === 0 ? 0 : 1,
-            maximumFractionDigits: 2,
-          }}
-          transformTiming={{
-            duration: prefersReducedMotion ? 0 : 800,
-            easing: EASING_EXPO_OUT,
-          }}
-        />
+      {/* Reserve final width in flow to guarantee zero layout shift during count-up */}
+      <span aria-hidden="true" className="invisible">
+        {value}
+      </span>
+      <span ref={textRef} aria-hidden="true" className="absolute inset-0">
+        {initialText}
       </span>
     </span>
   );

@@ -1,50 +1,37 @@
 import { test, expect, skipLoadingScreen } from "./fixtures";
+import { installWebVitals, readWebVitals } from "./webVitals";
 
-interface ClsWindow extends Window {
-  __clsScore?: number;
-}
+const CLS_BUDGET = 0.05;
 
-async function installClsObserver(
-  page: import("@playwright/test").Page,
-): Promise<void> {
-  await page.addInitScript(() => {
-    const win = window as ClsWindow;
-    win.__clsScore = 0;
-    const observer = new PerformanceObserver((entryList) => {
-      for (const entry of entryList.getEntries()) {
-        const shift = entry as PerformanceEntry & {
-          hadRecentInput?: boolean;
-          value?: number;
-        };
-        if (!shift.hadRecentInput && typeof shift.value === "number") {
-          win.__clsScore = (win.__clsScore ?? 0) + shift.value;
-        }
-      }
-    });
-    observer.observe({ type: "layout-shift", buffered: true });
-  });
-}
-
-async function readClsScore(
-  page: import("@playwright/test").Page,
-): Promise<number> {
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      }),
-  );
-  return page.evaluate(() => (window as ClsWindow).__clsScore ?? 0);
+function formatClsFailure(
+  label: string,
+  cls: Awaited<ReturnType<typeof readWebVitals>>["cls"],
+): string {
+  const details = [
+    cls.largestShiftTarget ? `target=${cls.largestShiftTarget}` : null,
+    cls.largestShiftValue != null
+      ? `largestShift=${cls.largestShiftValue.toFixed(4)}`
+      : null,
+    cls.loadState ? `loadState=${cls.loadState}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const suffix = details ? ` (${details})` : "";
+  return `${label}: CLS ${cls.value.toFixed(4)} >= ${CLS_BUDGET}${suffix}`;
 }
 
 async function assertFullFlowCls(
   page: import("@playwright/test").Page,
 ): Promise<void> {
-  await installClsObserver(page);
+  await installWebVitals(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await skipLoadingScreen(page);
 
-  expect(await readClsScore(page)).toBeLessThan(0.05);
+  const initial = await readWebVitals(page);
+  expect(
+    initial.cls.value,
+    formatClsFailure("Initial load", initial.cls),
+  ).toBeLessThan(CLS_BUDGET);
 
   const sections = [
     "#home",
@@ -59,19 +46,33 @@ async function assertFullFlowCls(
     const section = page.locator(sectionId);
     if (await section.isVisible().catch(() => false)) {
       await section.scrollIntoViewIfNeeded();
-      await expect(section).toBeInViewport({ timeout: 2000 }).catch(() => {});
+      await expect(section)
+        .toBeInViewport({ timeout: 2000 })
+        .catch(() => {});
     }
   }
 
-  expect(await readClsScore(page)).toBeLessThan(0.05);
+  const afterScroll = await readWebVitals(page, { finalize: true });
+  expect(
+    afterScroll.cls.value,
+    formatClsFailure("After full scroll", afterScroll.cls),
+  ).toBeLessThan(CLS_BUDGET);
 
+  // Full navigation intentionally resets `web-vitals` so cold `/#contact` anchor-jump CLS is measured independently.
   await page.goto("/#contact", { waitUntil: "load" });
   await expect(page.locator("#contact")).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
-  expect(await readClsScore(page)).toBeLessThan(0.05);
+
+  const afterAnchorJump = await readWebVitals(page, { finalize: true });
+  expect(
+    afterAnchorJump.cls.value,
+    formatClsFailure("Anchor jump (/#contact)", afterAnchorJump.cls),
+  ).toBeLessThan(CLS_BUDGET);
 }
 
 test.describe("Cumulative Layout Shift (CLS)", () => {
+  test.describe.configure({ mode: "serial" });
+
   test("stays below 0.05 across initial load, full scroll, and anchor jump on desktop", async ({
     page,
   }) => {
