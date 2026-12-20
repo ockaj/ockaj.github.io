@@ -354,16 +354,16 @@ function ProcessMobileCarousel({
       }
       hasNudgedRef.current = true;
 
-      animate(nudgeX, -28, {
-        duration: 0.22,
-        ease: "easeOut",
+      animate(nudgeX, -22, {
+        duration: 0.28,
+        ease: "easeInOut",
         onComplete: () => {
           if (!cancelled) {
             animate(nudgeX, 0, SPRING.nudge);
           }
         },
       });
-    }, 400);
+    }, 550);
 
     return () => {
       cancelled = true;

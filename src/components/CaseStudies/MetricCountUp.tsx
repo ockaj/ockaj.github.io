@@ -5,7 +5,6 @@ import {
   useMotionValueEvent,
   type AnimationPlaybackControls,
 } from "motion/react";
-import { EASE } from "../../utils/springConfig";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 
 interface MetricCountUpProps {
@@ -107,22 +106,23 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const numericPart = NUMERIC_REGEX.exec(value);
   const cleanedTarget = numericPart ? numericPart[0].replace(/,/g, "") : "";
   const target = cleanedTarget ? parseFloat(cleanedTarget) : NaN;
-  const hasNumeric = Boolean(numericPart) && !Number.isNaN(target);
+  const shouldAnimate =
+    Boolean(numericPart) && !Number.isNaN(target) && Math.abs(target) > 2;
 
   const startIndex = numericPart ? value.indexOf(numericPart[0]) : 0;
   const prefix = numericPart ? value.substring(0, startIndex) : "";
   const suffix = numericPart
     ? value.substring(startIndex + numericPart[0].length)
     : "";
-  const isWhole = hasNumeric && target % 1 === 0;
+  const isWhole = shouldAnimate && target % 1 === 0;
 
   useMotionValueEvent(count, "change", (latest) => {
-    if (!textRef.current || !hasNumeric) return;
+    if (!textRef.current || !shouldAnimate) return;
     textRef.current.textContent = formatMetric(latest, isWhole, prefix, suffix);
   });
 
   useEffect(() => {
-    if (!hasNumeric) return;
+    if (!shouldAnimate) return;
     if (prefersReducedMotion) {
       count.set(target);
       if (textRef.current) {
@@ -134,11 +134,13 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
     const el = containerRef.current;
     if (!el) return;
 
+    const springDuration = Math.abs(target) >= 100 ? 0.65 : 0.5;
     let controls: AnimationPlaybackControls | null = null;
     const stopObserving = observeOnceInView(el, () => {
       controls = animate(count, target, {
-        duration: 0.8,
-        ease: EASE.out,
+        type: "spring",
+        duration: springDuration,
+        bounce: 0,
       });
     });
 
@@ -146,9 +148,9 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
       stopObserving();
       controls?.stop();
     };
-  }, [count, hasNumeric, prefersReducedMotion, target, value]);
+  }, [count, prefersReducedMotion, shouldAnimate, target, value]);
 
-  if (!hasNumeric) {
+  if (!shouldAnimate) {
     return <span ref={containerRef}>{value}</span>;
   }
 

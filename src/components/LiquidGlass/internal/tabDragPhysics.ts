@@ -24,7 +24,7 @@ interface VelocitySampler {
   sample: (nowMs: number) => number;
 }
 
-/** Apple Designing Fluid Interfaces exponential momentum projection */
+/** Exponential momentum projection (0.998 deceleration rate) */
 export function projectMomentum(
   velocityPxPerSec: number,
   decelerationRate = APPLE_DECELERATION_RATE,
@@ -42,7 +42,7 @@ export function projectMomentum(
   );
 }
 
-/** Apple soft-boundary progressive edge resistance */
+/** Soft-boundary progressive edge resistance */
 function applyRubberBand(
   overshoot: number,
   dimension: number,

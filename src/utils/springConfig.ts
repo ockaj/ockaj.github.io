@@ -26,7 +26,7 @@ export const SPRING = {
     mass: 0.5,
     restDelta: 0.01,
   },
-  /** Drag stretch & fluid blob relaxation when pointer motion stops (Apple Design fluid blob) */
+  /** Drag stretch & fluid blob relaxation when pointer motion stops */
   fluidDragStretch: {
     type: "spring" as const,
     stiffness: 280,
@@ -62,14 +62,14 @@ export const SPRING = {
     stiffness: 300,
     damping: 20,
   },
-  /** Hero display headline critically damped entrance (Apple WWDC bounce: 0, 550ms settle) */
+  /** Hero display headline critically damped entrance (bounce: 0, 550ms settle) */
   heroHeadline: {
     type: "spring" as const,
     duration: 0.55,
     bounce: 0,
     restDelta: 0.001,
   },
-  /** Section header & landmark reveal (critically damped Apple spring) */
+  /** Section header & landmark reveal (critically damped spring) */
   section: {
     type: "spring" as const,
     duration: 0.45,
@@ -151,12 +151,11 @@ export const SPRING = {
     damping: 20,
     stiffness: 120,
   },
-  /** Mobile swipe initial entrance nudge */
+  /** Mobile swipe initial entrance nudge (calm settle, minimal bounce) */
   nudge: {
     type: "spring" as const,
-    stiffness: 320,
-    damping: 18,
-    mass: 0.8,
+    duration: 0.45,
+    bounce: 0.08,
   },
   /** Process model diagram & stage crossfade transition */
   stage: {
