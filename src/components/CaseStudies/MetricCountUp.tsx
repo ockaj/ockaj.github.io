@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import {
   animate,
-  useInView,
   useMotionValue,
   useMotionValueEvent,
+  type AnimationPlaybackControls,
 } from "motion/react";
 import { EASE } from "../../utils/springConfig";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -22,6 +22,70 @@ const DECIMAL_FORMATTER = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
 });
 
+// Shared observer pool keyed by rootMargin (matches react-intersection-observer pooling).
+// Each observer unobserves targets immediately on entry and disconnects once empty.
+const DEFAULT_ROOT_MARGIN = "0px 0px -40px 0px";
+
+interface ObserverPoolEntry {
+  observer: IntersectionObserver;
+  callbacks: Map<Element, () => void>;
+}
+
+const observerPool = new Map<string, ObserverPoolEntry>();
+
+function getObserverEntry(rootMargin: string): ObserverPoolEntry | null {
+  if (typeof IntersectionObserver === "undefined") return null;
+  const existing = observerPool.get(rootMargin);
+  if (existing) return existing;
+
+  const callbacks = new Map<Element, () => void>();
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const callback = callbacks.get(entry.target);
+        callbacks.delete(entry.target);
+        obs.unobserve(entry.target);
+        callback?.();
+      }
+      if (callbacks.size === 0) {
+        obs.disconnect();
+        observerPool.delete(rootMargin);
+      }
+    },
+    { rootMargin },
+  );
+
+  const poolEntry: ObserverPoolEntry = { observer, callbacks };
+  observerPool.set(rootMargin, poolEntry);
+  return poolEntry;
+}
+
+function observeOnceInView(
+  element: Element,
+  onEnter: () => void,
+  rootMargin = DEFAULT_ROOT_MARGIN,
+): () => void {
+  const poolEntry = getObserverEntry(rootMargin);
+  if (!poolEntry) {
+    onEnter();
+    return () => {};
+  }
+  poolEntry.callbacks.set(element, onEnter);
+  poolEntry.observer.observe(element);
+  return () => {
+    poolEntry.callbacks.delete(element);
+    poolEntry.observer.unobserve(element);
+    if (
+      poolEntry.callbacks.size === 0 &&
+      observerPool.get(rootMargin) === poolEntry
+    ) {
+      poolEntry.observer.disconnect();
+      observerPool.delete(rootMargin);
+    }
+  };
+}
+
 function formatMetric(
   current: number,
   isWhole: boolean,
@@ -37,10 +101,6 @@ function formatMetric(
 function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(containerRef, {
-    once: true,
-    margin: "0px 0px -40px 0px",
-  });
   const prefersReducedMotion = usePrefersReducedMotion();
   const count = useMotionValue(0);
 
@@ -70,14 +130,23 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
       }
       return;
     }
-    if (!isInView) return;
 
-    const controls = animate(count, target, {
-      duration: 0.8,
-      ease: EASE.out,
+    const el = containerRef.current;
+    if (!el) return;
+
+    let controls: AnimationPlaybackControls | null = null;
+    const stopObserving = observeOnceInView(el, () => {
+      controls = animate(count, target, {
+        duration: 0.8,
+        ease: EASE.out,
+      });
     });
-    return () => controls.stop();
-  }, [count, hasNumeric, isInView, prefersReducedMotion, target, value]);
+
+    return () => {
+      stopObserving();
+      controls?.stop();
+    };
+  }, [count, hasNumeric, prefersReducedMotion, target, value]);
 
   if (!hasNumeric) {
     return <span ref={containerRef}>{value}</span>;

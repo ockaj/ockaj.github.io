@@ -46,7 +46,7 @@ function getSingleText(children: ReactNode): string | null {
 
 export const mdxComponents: MdxComponentsMap = {
   table: (props: ComponentProps<"table">) => (
-    <div className="table-container">
+    <div className="table-container" data-base-ui-swipe-ignore="x">
       <table {...props} />
     </div>
   ),

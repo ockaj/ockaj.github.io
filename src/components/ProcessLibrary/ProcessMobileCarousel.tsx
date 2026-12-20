@@ -315,7 +315,6 @@ function ProcessMobileCarousel({
   // Initial swipe affordance entrance nudge
   const nudgeX = useMotionValue(0);
   const isInView = useInView(containerRef, {
-    once: true,
     amount: 0.35,
   });
   const hasNudgedRef = useRef(false);
@@ -344,8 +343,10 @@ function ProcessMobileCarousel({
       return;
     }
 
+    let cancelled = false;
     const timeoutId = window.setTimeout(() => {
       if (
+        cancelled ||
         hasNudgedRef.current ||
         (containerRef.current && containerRef.current.scrollLeft > 2)
       ) {
@@ -357,12 +358,15 @@ function ProcessMobileCarousel({
         duration: 0.22,
         ease: "easeOut",
         onComplete: () => {
-          animate(nudgeX, 0, SPRING.nudge);
+          if (!cancelled) {
+            animate(nudgeX, 0, SPRING.nudge);
+          }
         },
       });
     }, 400);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timeoutId);
       nudgeX.stop();
       if (nudgeX.get() !== 0) {

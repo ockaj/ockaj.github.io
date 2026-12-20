@@ -42,13 +42,6 @@ export const SPRING = {
     mass: 1,
     restDelta: 0.001,
   },
-  /** Drawers sliding in from edge (Smooth 350ms physical spring) */
-  drawer: {
-    type: "spring" as const,
-    duration: 0.35,
-    bounce: 0.08,
-    restDelta: 0.5,
-  },
   /** Modals scaling in (Smooth 350ms physical spring) */
   modal: {
     type: "spring" as const,

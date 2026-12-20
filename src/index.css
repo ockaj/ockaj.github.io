@@ -663,6 +663,53 @@ p {
   backdrop-filter: blur(16px) saturate(1.4);
 }
 
+/* Native @base-ui/react/drawer compositor transitions + velocity flick physics */
+.drawer-popup {
+  transform: translate3d(var(--drawer-swipe-movement-x, 0px), 0, 0);
+  transition: transform calc(420ms * var(--drawer-swipe-strength, 1))
+    cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.drawer-popup[data-starting-style],
+.drawer-popup[data-ending-style] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.drawer-popup[data-swiping] {
+  transition: none;
+}
+
+.drawer-backdrop {
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity calc(300ms * var(--drawer-swipe-strength, 1)) ease-out;
+}
+
+.drawer-backdrop[data-starting-style],
+.drawer-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.drawer-backdrop[data-swiping] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-popup {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  .drawer-popup[data-starting-style],
+  .drawer-popup[data-ending-style] {
+    transform: none;
+    opacity: 0;
+  }
+
+  .drawer-backdrop {
+    transition: opacity 150ms ease;
+  }
+}
+
 .liquid-glass-surface-tinted {
   background-color: color-mix(in oklch, var(--glass-tint) 86%, transparent);
 }
