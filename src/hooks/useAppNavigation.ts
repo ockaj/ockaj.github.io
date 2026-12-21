@@ -352,6 +352,36 @@ export function commitScrollSpyHash(
   return false;
 }
 
+const SCROLLSPY_HASH_THROTTLE_MS = 250;
+
+/**
+ * Flush pending scrollspy URL hash before page reload, close, or backgrounding.
+ * Uses pagehide and visibilitychange (not unload/beforeunload) to preserve bfcache.
+ */
+export function setupScrollSpyFlushListeners(onFlush: () => void): () => void {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return () => {};
+  }
+
+  const handlePageHide = () => {
+    onFlush();
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      onFlush();
+    }
+  };
+
+  window.addEventListener("pagehide", handlePageHide);
+  document.addEventListener("visibilitychange", handleVisibilityChange);
+
+  return () => {
+    window.removeEventListener("pagehide", handlePageHide);
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
+  };
+}
+
 function useScrollSpy(isLoading: boolean) {
   const pendingHashRef = useRef<string | null>(null);
 
@@ -362,6 +392,8 @@ function useScrollSpy(isLoading: boolean) {
     const bottomSentinel = document.getElementById("footer-bottom-sentinel");
     let isAtBottom = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let throttleTimer: ReturnType<typeof setTimeout> | undefined;
+    let lastHashCommitAt = 0;
     const supportsScrollEnd = "onscrollend" in window;
 
     const checkAtBottom = () =>
@@ -380,13 +412,41 @@ function useScrollSpy(isLoading: boolean) {
         pendingHashRef.current = `#${LAST_SECTION}`;
       }
 
-      commitScrollSpyHash(pendingHashRef.current, isNavigating);
+      if (commitScrollSpyHash(pendingHashRef.current, isNavigating)) {
+        lastHashCommitAt = Date.now();
+      }
       pendingHashRef.current = null;
+    };
+
+    const scheduleThrottledCommit = () => {
+      const pending = pendingHashRef.current;
+      if (!pending || pending === window.location.hash) {
+        clearTimeout(throttleTimer);
+        throttleTimer = undefined;
+        return;
+      }
+
+      const elapsed = Date.now() - lastHashCommitAt;
+      if (elapsed >= SCROLLSPY_HASH_THROTTLE_MS) {
+        clearTimeout(throttleTimer);
+        throttleTimer = undefined;
+        commitPendingHash();
+        return;
+      }
+
+      if (throttleTimer === undefined) {
+        throttleTimer = setTimeout(() => {
+          throttleTimer = undefined;
+          commitPendingHash();
+        }, SCROLLSPY_HASH_THROTTLE_MS - elapsed);
+      }
     };
 
     const handleScrollSettle = () => {
       clearTimeout(timer);
       timer = undefined;
+      clearTimeout(throttleTimer);
+      throttleTimer = undefined;
       commitPendingHash();
     };
 
@@ -405,6 +465,9 @@ function useScrollSpy(isLoading: boolean) {
       window.addEventListener("scroll", handleScroll, { passive: true });
     }
 
+    const cleanupFlushListeners =
+      setupScrollSpyFlushListeners(handleScrollSettle);
+
     const syncActiveSection = () => {
       if (isNavigating) return;
 
@@ -422,6 +485,7 @@ function useScrollSpy(isLoading: boolean) {
         }
 
         pendingHashRef.current = `#${targetId}`;
+        scheduleThrottledCommit();
       }
     };
 
@@ -463,8 +527,10 @@ function useScrollSpy(isLoading: boolean) {
 
     return () => {
       clearTimeout(timer);
+      clearTimeout(throttleTimer);
       observer.disconnect();
       bottomObserver.disconnect();
+      cleanupFlushListeners();
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("scrollend", handleScrollSettle);
     };

@@ -3,6 +3,7 @@ import { useAppStore } from "../../store/useAppStore";
 import {
   applyHashNavigation,
   setupHashNavigationListener,
+  setupScrollSpyFlushListeners,
   commitScrollSpyHash,
   safeReplaceState,
   safePushState,
@@ -327,6 +328,55 @@ describe("useAppNavigation", () => {
         handlers[0],
       );
       expect(eventListeners["hashchange"]).toHaveLength(0);
+    });
+  });
+
+  describe("setupScrollSpyFlushListeners", () => {
+    it("flushes on pagehide and when visibilityState becomes hidden, then detaches on cleanup", () => {
+      const docListeners: Record<string, ((event?: unknown) => void)[]> = {};
+      let visibilityState: DocumentVisibilityState = "visible";
+
+      const originalDoc = globalThis.document;
+      globalThis.document = {
+        ...originalDoc,
+        get visibilityState() {
+          return visibilityState;
+        },
+        addEventListener: vi.fn(
+          (event: string, cb: (event?: unknown) => void) => {
+            if (!docListeners[event]) docListeners[event] = [];
+            docListeners[event].push(cb);
+          },
+        ),
+        removeEventListener: vi.fn(
+          (event: string, cb: (event?: unknown) => void) => {
+            if (docListeners[event]) {
+              docListeners[event] = docListeners[event].filter((l) => l !== cb);
+            }
+          },
+        ),
+      };
+
+      const onFlush = vi.fn();
+      const cleanup = setupScrollSpyFlushListeners(onFlush);
+
+      // Does not flush while visible
+      docListeners["visibilitychange"]?.forEach((cb) => cb());
+      expect(onFlush).not.toHaveBeenCalled();
+
+      // Flushes when hidden
+      visibilityState = "hidden";
+      docListeners["visibilitychange"]?.forEach((cb) => cb());
+      expect(onFlush).toHaveBeenCalledTimes(1);
+
+      // Flushes on pagehide
+      eventListeners["pagehide"]?.forEach((cb) => cb());
+      expect(onFlush).toHaveBeenCalledTimes(2);
+
+      // Detaches both listeners on cleanup
+      cleanup();
+      expect(eventListeners["pagehide"]).toHaveLength(0);
+      expect(docListeners["visibilitychange"]).toHaveLength(0);
     });
   });
 
