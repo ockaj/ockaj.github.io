@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../Icons";
@@ -9,43 +9,10 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
 import { modalVariants } from "../../utils/motionVariants";
 
-const BPMN_KEYS = new Set(["b", "p", "m", "n"]);
-
 export default function BpmnOverlay() {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const { isOpen, open, close } = useModal("bpmn");
-  const typedBufferRef = useRef<string[]>([]);
+  const { isOpen, close } = useModal("bpmn");
   const popupRef = useRef<HTMLDivElement>(null);
-
-  // Keyboard shortcut listener for 'B-P-M-N'
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore keypresses in input fields or textareas
-      const activeEl = document.activeElement;
-      if (
-        activeEl &&
-        (activeEl.tagName === "INPUT" ||
-          activeEl.tagName === "TEXTAREA" ||
-          activeEl.getAttribute("contenteditable") === "true")
-      ) {
-        return;
-      }
-
-      const key = e.key.toLowerCase();
-      if (BPMN_KEYS.has(key)) {
-        typedBufferRef.current = [...typedBufferRef.current, key].slice(-4);
-        if (typedBufferRef.current.join("") === "bpmn") {
-          open();
-          typedBufferRef.current = [];
-        }
-      } else {
-        typedBufferRef.current = [];
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
 
   const handleTaskClick = (sectionId: string) => {
     close();
