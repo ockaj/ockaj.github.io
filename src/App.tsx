@@ -68,12 +68,30 @@ function AppSectionHeader({
   );
 }
 
+const BPMN_PRELOAD_DELAY_MS = 10_000;
+
+function usePageLoaded(): boolean {
+  const [isLoaded, setIsLoaded] = useState(
+    () => typeof document !== "undefined" && document.readyState === "complete",
+  );
+
+  useEffect(() => {
+    if (isLoaded) return;
+    const handleLoad = () => setIsLoaded(true);
+    window.addEventListener("load", handleLoad, { once: true });
+    return () => window.removeEventListener("load", handleLoad);
+  }, [isLoaded]);
+
+  return isLoaded;
+}
+
 const completeLoading = () => {
   useAppStore.getState().completeLoading();
 };
 
 function DesktopBpmnOverlay() {
   const isMobile = useIsMobile();
+  const isPageLoaded = usePageLoaded();
   const isBpmnOpen = useAppStore((state) => state.activeModal === "bpmn");
   const [hasMounted, setHasMounted] = useState(isBpmnOpen);
 
@@ -124,6 +142,32 @@ function DesktopBpmnOverlay() {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isMobile]);
+
+  useEffect(() => {
+    if (!isPageLoaded || isMobile || hasMounted || isConnectionConstrained()) {
+      return;
+    }
+
+    let idleId: number | null = null;
+    const preloadAndMount = () => {
+      idleId = null;
+      if (!isConnectionConstrained()) {
+        void loadBpmnOverlay();
+        startTransition(() => {
+          setHasMounted(true);
+        });
+      }
+    };
+
+    const timerId = window.setTimeout(() => {
+      idleId = requestIdle(preloadAndMount, { timeout: 2500 });
+    }, BPMN_PRELOAD_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+      cancelIdle(idleId);
+    };
+  }, [isPageLoaded, isMobile, hasMounted]);
 
   if (isMobile || !hasMounted) return null;
   return (
