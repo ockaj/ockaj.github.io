@@ -23,7 +23,7 @@ import {
   interpolateTabField,
   resolveNearestTab,
   createVelocitySampler,
-  APPLE_DECELERATION_RATE,
+  DECELERATION_RATE,
   DRAG_THRESHOLD_PX,
 } from "../internal/tabDragPhysics";
 
@@ -742,7 +742,7 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
 
     it("projects 0.998 exponential momentum and handles invalid inputs safely", () => {
       expect(DRAG_THRESHOLD_PX).toBe(10);
-      expect(APPLE_DECELERATION_RATE).toBeCloseTo(0.998, 5);
+      expect(DECELERATION_RATE).toBeCloseTo(0.998, 5);
       expect(projectMomentum(1000)).toBeCloseTo(499, 2);
       expect(projectMomentum(-1000)).toBeCloseTo(-499, 2);
       expect(projectMomentum(0)).toBe(0);

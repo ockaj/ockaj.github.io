@@ -18,20 +18,20 @@ export const SPRING = {
     mass: 0.7,
     restDelta: 0.001,
   },
-  /** Critically damped spring for smooth tab width morphing during drag */
+  /** Smooth spring for tab width morphing during drag (response ~0.30s, damping ~0.85) */
   dragWidth: {
     type: "spring" as const,
-    stiffness: 600,
-    damping: 34.5,
-    mass: 0.5,
+    stiffness: 439,
+    damping: 35.6,
+    mass: 1,
     restDelta: 0.01,
   },
-  /** Drag stretch & fluid blob relaxation when pointer motion stops */
-  fluidDragStretch: {
+  /** Single unified spring for drag velocity stretch/squish (response ~0.30s, damping ~0.80) */
+  dragStretch: {
     type: "spring" as const,
-    stiffness: 280,
-    damping: 28,
-    mass: 0.9,
+    stiffness: 439,
+    damping: 33.5,
+    mass: 1,
     restDelta: 0.001,
   },
   /** Highlight pill wall collision damped harmonic snap-back recoil (iOS SwiftUI .snappy 300/30) */

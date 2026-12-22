@@ -25,7 +25,7 @@ import {
   type TabValue,
 } from "./tabScaleMath";
 import {
-  APPLE_DECELERATION_RATE,
+  DECELERATION_RATE,
   BASE_PILL_HEIGHT,
   BASE_PILL_WIDTH,
   DRAG_THRESHOLD_PX,
@@ -42,6 +42,7 @@ import {
 
 const LIVE_PILL_HIT_SLOP = 8;
 const CLICK_SUPPRESS_MS = 120;
+const DRAG_STRETCH_REF_VELOCITY = 900;
 
 function computeOverdragDistance(
   rawCenter: number,
@@ -216,18 +217,19 @@ export function useDraggableTabs({
   const smoothPillWidth = useSpring(targetPillWidth, SPRING.dragWidth);
   const targetSquishX = useMotionValue(1);
   const targetSquishY = useMotionValue(1);
-  const squishScaleX = useSpring(targetSquishX, SPRING.glassHoverX);
-  const squishScaleY = useSpring(targetSquishY, SPRING.glassHoverY);
+  const squishScaleX = useSpring(targetSquishX, SPRING.dragStretch);
+  const squishScaleY = useSpring(targetSquishY, SPRING.dragStretch);
   const wallPinSide = useMotionValue(0);
   const isDraggingMv = useMotionValue(0);
   const rawPillVelocity = useVelocity(pillCenterX);
-  const activeDragVelocity = useTransform(() =>
-    isMotionReduced ? 0 : isDraggingMv.get() * rawPillVelocity.get(),
-  );
-  const smoothDragVelocity = useSpring(
-    activeDragVelocity,
-    SPRING.fluidDragStretch,
-  );
+  const dragRush = useTransform(() => {
+    if (isMotionReduced || isDraggingMv.get() === 0) return 0;
+    return Math.min(
+      1,
+      Math.abs(rawPillVelocity.get()) / DRAG_STRETCH_REF_VELOCITY,
+    );
+  });
+  const dragStretch = useSpring(dragRush, SPRING.dragStretch);
   const pillOpacity = useMotionValue(0);
   const layoutVersionMv = useMotionValue(0);
 
@@ -727,7 +729,7 @@ export function useDraggableTabs({
       const liveX = pillCenterX.get();
       const projectedX = isMotionReduced
         ? liveX
-        : liveX + projectMomentum(releaseVelocity, APPLE_DECELERATION_RATE);
+        : liveX + projectMomentum(releaseVelocity, DECELERATION_RATE);
       const targetTab =
         resolveNearestTab(projectedX, currentTabs) ??
         controller.store.getState().activeValue;
@@ -779,7 +781,7 @@ export function useDraggableTabs({
     squishScaleX,
     squishScaleY,
     wallPinSide,
-    smoothDragVelocity,
+    dragStretch,
     pillOpacity,
     layoutVersionMv,
     pillTargetValue,

@@ -4,7 +4,7 @@ import { REF_VELOCITY, type TabGeometry, type TabValue } from "./tabScaleMath";
 export const BASE_PILL_WIDTH = 100;
 export const BASE_PILL_HEIGHT = 42;
 export const DRAG_THRESHOLD_PX = 10;
-export const APPLE_DECELERATION_RATE = 0.998;
+export const DECELERATION_RATE = 0.998;
 export const MAX_BOUNDARY_SQUISH_SCALE_X = 0.12;
 const BOUNDARY_SQUISH_CONSTANT = 0.45;
 const VELOCITY_BUFFER_SIZE = 12;
@@ -27,7 +27,7 @@ interface VelocitySampler {
 /** Exponential momentum projection (0.998 deceleration rate) */
 export function projectMomentum(
   velocityPxPerSec: number,
-  decelerationRate = APPLE_DECELERATION_RATE,
+  decelerationRate = DECELERATION_RATE,
 ): number {
   if (
     !Number.isFinite(velocityPxPerSec) ||

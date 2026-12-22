@@ -20,12 +20,12 @@ export interface TabGeometry {
   centerX: number;
 }
 
-/** Underdamped spring for tactile landing bounce and smooth settle to idle */
+/** Spring for tactile landing settle matched to dragWidth cadence (response ~0.30s, damping ~0.85) */
 export const SETTLE_SPRING = {
   type: "spring" as const,
-  stiffness: 260,
-  damping: 17.5,
-  mass: 0.8,
+  stiffness: 439,
+  damping: 35.6,
+  mass: 1,
 } as const;
 
 interface BaseScales {

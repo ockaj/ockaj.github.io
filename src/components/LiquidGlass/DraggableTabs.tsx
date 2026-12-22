@@ -120,7 +120,7 @@ function DraggableTabsController({
       pillTargetValue={draggable.pillTargetValue}
       pillCenterX={draggable.pillCenterX}
       smoothPillWidth={draggable.smoothPillWidth}
-      smoothDragVelocity={draggable.smoothDragVelocity}
+      dragStretch={draggable.dragStretch}
       pillOpacity={draggable.pillOpacity}
       layoutVersionMv={draggable.layoutVersionMv}
       squishScaleX={draggable.squishScaleX}

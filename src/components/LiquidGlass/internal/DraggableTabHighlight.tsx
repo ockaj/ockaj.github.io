@@ -5,11 +5,9 @@ import {
   animate,
   clamp,
   m,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { SPRING } from "../../../utils/springConfig";
 import { cn } from "cn";
 import Ripple from "./Ripple";
 import {
@@ -21,8 +19,6 @@ import {
 import type { TabOrientation } from "./types";
 import type { ReadonlyTabsStore } from "./liquidGlassStore";
 import {
-  REF_VELOCITY,
-  computeDragVelocityScaleX,
   computeTabSnapshotFromSlice,
   selectTabSnapshotSlice,
   type TabGeometry,
@@ -32,9 +28,11 @@ import {
   BASE_PILL_HEIGHT,
   BASE_PILL_WIDTH,
   clampPillScaleXForTrack,
-  computeDragVelocityScaleY,
   interpolateTabField,
 } from "./tabDragPhysics";
+
+const DRAG_STRETCH_X = 0.12;
+const DRAG_STRETCH_Y = 0.07;
 
 interface DraggableTabHighlightProps {
   store: ReadonlyTabsStore;
@@ -45,7 +43,7 @@ interface DraggableTabHighlightProps {
   pillTargetValue: TabValue;
   pillCenterX: MotionValue<number>;
   smoothPillWidth: MotionValue<number>;
-  smoothDragVelocity: MotionValue<number>;
+  dragStretch: MotionValue<number>;
   pillOpacity: MotionValue<number>;
   layoutVersionMv: MotionValue<number>;
   squishScaleX?: MotionValue<number>;
@@ -76,7 +74,7 @@ function DraggableTabHighlight({
   pillTargetValue,
   pillCenterX,
   smoothPillWidth,
-  smoothDragVelocity,
+  dragStretch,
   pillOpacity,
   layoutVersionMv,
   squishScaleX,
@@ -131,49 +129,18 @@ function DraggableTabHighlight({
     snapshot.scaleSpringY,
   ]);
 
-  const targetVelStretchX = useTransform(() => {
-    layoutVersionMv.get();
-    const vel = smoothDragVelocity.get();
-    const pin = wallPinSide ? wallPinSide.get() : 0;
-    if (pin !== 0) return 1;
-    const tabs = getTabGeometries();
-    return computeDragVelocityScaleX(
-      vel,
-      Math.max(tabs.length, 1),
-      1,
-      isMotionReduced,
-      REF_VELOCITY,
-    );
-  });
-
-  const targetVelStretchY = useTransform(() => {
-    layoutVersionMv.get();
-    const vel = smoothDragVelocity.get();
-    const pin = wallPinSide ? wallPinSide.get() : 0;
-    if (pin !== 0) return 1;
-    const tabs = getTabGeometries();
-    return computeDragVelocityScaleY(
-      vel,
-      Math.max(tabs.length, 1),
-      1,
-      isMotionReduced,
-      REF_VELOCITY,
-    );
-  });
-
-  const velStretchX = useSpring(targetVelStretchX, SPRING.glassHoverX);
-  const velStretchY = useSpring(targetVelStretchY, SPRING.glassHoverY);
-
   const totalScaleX = useTransform(() => {
     layoutVersionMv.get();
     const tabs = getTabGeometries();
     const centerX = pillCenterX.get();
     const morphX = smoothPillWidth.get() / BASE_PILL_WIDTH;
-    const liveStretchX = velStretchX.get();
-    const stretchX = isMotionReduced ? 1 : liveStretchX;
+    const pin = wallPinSide ? wallPinSide.get() : 0;
+    const s = isMotionReduced || pin !== 0 ? 0 : dragStretch.get();
+    const tabCount = tabs.length;
+    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
+    const stretchX = 1 + s * DRAG_STRETCH_X * countMult;
     const squishX = squishScaleX ? squishScaleX.get() : 1;
     const candidate = morphX * scaleX.get() * stretchX * squishX;
-    const pin = wallPinSide ? wallPinSide.get() : 0;
     if (pin !== 0 && tabs.length > 0) {
       return candidate;
     }
@@ -226,9 +193,14 @@ function DraggableTabHighlight({
   });
 
   const totalScaleY = useTransform(() => {
+    layoutVersionMv.get();
+    const tabCount = getTabGeometries().length;
     const morphY = pillHeight.get() / BASE_PILL_HEIGHT;
-    const liveStretchY = velStretchY.get();
-    const stretchY = isMotionReduced ? 1 : liveStretchY;
+    const pin = wallPinSide ? wallPinSide.get() : 0;
+    const s = isMotionReduced || pin !== 0 ? 0 : dragStretch.get();
+    const isBinary = tabCount > 0 && tabCount <= 2;
+    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
+    const stretchY = isBinary ? 1 : 1 - s * DRAG_STRETCH_Y * countMult;
     const squishY = squishScaleY ? squishScaleY.get() : 1;
     return morphY * scaleY.get() * stretchY * squishY;
   });
