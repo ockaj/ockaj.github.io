@@ -30,7 +30,7 @@ const SKILL_CATEGORIES = [
       "Problem Identification",
       "Solution Design",
     ],
-    gridSpan: "md:col-span-2",
+    gridSpan: "lg:col-span-2",
     isWide: true,
   },
   {
@@ -43,7 +43,7 @@ const SKILL_CATEGORIES = [
       "Enterprise Architect",
       "UML Fundamentals",
     ],
-    gridSpan: "md:col-span-1",
+    gridSpan: "lg:col-span-1",
     isWide: false,
   },
   {
@@ -58,7 +58,7 @@ const SKILL_CATEGORIES = [
       "TMS Understanding",
       "HRIS Design",
     ],
-    gridSpan: "md:col-span-1",
+    gridSpan: "lg:col-span-1",
     isWide: false,
   },
   {
@@ -72,7 +72,7 @@ const SKILL_CATEGORIES = [
       "Change Management",
       "Stakeholder Communication",
     ],
-    gridSpan: "md:col-span-2",
+    gridSpan: "lg:col-span-2",
     isWide: true,
   },
   {
@@ -86,7 +86,7 @@ const SKILL_CATEGORIES = [
       "3ds Max",
       "Visual Interface Design",
     ],
-    gridSpan: "md:col-span-2",
+    gridSpan: "lg:col-span-2",
     isWide: true,
   },
   {
@@ -101,7 +101,7 @@ const SKILL_CATEGORIES = [
       "Confluence",
       "Data Analysis & Reporting",
     ],
-    gridSpan: "md:col-span-1",
+    gridSpan: "lg:col-span-1",
     isWide: false,
   },
 ];
@@ -124,7 +124,7 @@ function Skills() {
       {/* Skills Bento Grid */}
       <m.div
         custom={prefersReducedMotion}
-        className="grid grid-cols-1 gap-5 md:grid-cols-3"
+        className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         variants={containerVariants}
         {...getSectionRevealProps()}
       >
@@ -133,7 +133,7 @@ function Skills() {
             key={category.title}
             variants={cardVariants}
             custom={prefersReducedMotion}
-            className={cn(category.gridSpan, "h-full")}
+            className={cn(category.gridSpan, "h-full min-w-0")}
           >
             {category.isWide ? (
               <WideSkillCard category={category} />
@@ -147,18 +147,18 @@ function Skills() {
         <m.div
           variants={cardVariants}
           custom={prefersReducedMotion}
-          className="md:col-span-3"
+          className="min-w-0 sm:col-span-2 lg:col-span-3"
         >
           <StaticGlass
             as="div"
             roundedClass="rounded-2xl"
-            className="w-full px-6 py-5 text-left md:px-8 md:py-6"
+            className="@container w-full px-6 py-5 text-left lg:px-8 lg:py-6"
           >
             <div
               data-no-skeleton=""
-              className="flex flex-col gap-5 md:grid md:grid-cols-12 md:items-stretch md:gap-8"
+              className="flex min-w-0 flex-col gap-5 @xl:grid @xl:grid-cols-12 @xl:items-stretch @xl:gap-8"
             >
-              <div className="flex items-center gap-3 md:col-span-4 md:border-r md:border-white/8 md:pr-6">
+              <div className="flex min-w-0 items-center gap-3 @xl:col-span-4 @xl:border-r @xl:border-white/8 @xl:pr-6">
                 <Languages
                   size={20}
                   className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
@@ -168,11 +168,11 @@ function Skills() {
                 </h3>
               </div>
 
-              <div className="grid grid-cols-1 divide-y divide-white/8 md:col-span-8 md:grid-cols-3 md:divide-x md:divide-y-0">
+              <ul className="grid min-w-0 list-none grid-cols-1 divide-y divide-white/8 @xl:col-span-8 @xl:grid-cols-3 @xl:divide-x @xl:divide-y-0">
                 {LANGUAGES.map((lang) => (
-                  <div
+                  <li
                     key={lang.language}
-                    className="flex items-baseline justify-between gap-2 py-2.5 first:pt-0 last:pb-0 md:flex-col md:justify-center md:gap-0.5 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"
+                    className="flex items-baseline justify-between gap-2 py-2.5 first:pt-0 last:pb-0 @xl:flex-col @xl:justify-center @xl:gap-0.5 @xl:px-6 @xl:py-0 @xl:first:pl-0 @xl:last:pr-0"
                   >
                     <span className="text-sm font-semibold text-text-primary">
                       {lang.language}
@@ -180,9 +180,9 @@ function Skills() {
                     <span className="text-sm text-muted/85 tabular-nums">
                       {lang.level}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </StaticGlass>
         </m.div>
@@ -205,14 +205,14 @@ function SkillItem({
   className,
 }: Readonly<{ skill: string; className?: string }>) {
   return (
-    <p
+    <li
       className={cn(
-        "skill-item-hover cursor-default text-sm leading-relaxed text-pretty text-muted/85",
+        "skill-item-hover min-w-0 cursor-default text-sm leading-relaxed text-pretty text-muted/85",
         className,
       )}
     >
       {skill}
-    </p>
+    </li>
   );
 }
 
@@ -222,25 +222,27 @@ interface SkillCardVariantProps {
 
 function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
   const Icon = category.icon;
+  const lastRowStart =
+    category.skills.length - (category.skills.length % 2 === 0 ? 2 : 1);
 
   return (
     <StaticGlass
       as="div"
       roundedClass="rounded-2xl"
-      className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
+      className="@container size-full flex-col items-stretch justify-start p-6 text-left lg:p-8"
     >
       <div
         data-no-skeleton=""
-        className="flex size-full flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-stretch lg:gap-8"
+        className="flex size-full min-w-0 flex-col justify-between gap-5 @lg:grid @lg:grid-cols-12 @lg:items-stretch @lg:gap-8"
       >
-        <div className="flex flex-col justify-between gap-4 lg:col-span-5 lg:border-r lg:border-white/8 lg:pr-6">
+        <div className="flex min-w-0 flex-col justify-between gap-4 @lg:col-span-5 @lg:border-r @lg:border-white/8 @lg:pr-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <Icon
                 size={20}
                 className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
               />
-              <h3 className="text-lg font-semibold text-balance text-text-primary md:text-xl">
+              <h3 className="text-lg font-semibold text-balance text-text-primary lg:text-xl">
                 {category.title}
               </h3>
             </div>
@@ -250,19 +252,18 @@ function WideSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           </div>
         </div>
 
-        <div className="divide-y divide-white/8 md:grid md:grid-cols-2 md:content-center md:gap-x-6 md:divide-y-0 lg:col-span-7">
+        <ul className="min-w-0 list-none divide-y divide-white/8 @lg:col-span-7 @lg:grid @lg:grid-cols-2 @lg:content-center @lg:gap-x-6 @lg:divide-y-0">
           {category.skills.map((skill, idx) => (
             <SkillItem
               key={skill}
               skill={skill}
               className={cn(
-                "py-2 first:pt-0 last:pb-0 md:flex md:items-end md:py-2 md:first:pt-2 md:last:pb-2",
-                idx < category.skills.length - 2 &&
-                  "md:border-b md:border-white/8",
+                "py-1.5 first:pt-0 last:pb-0 @lg:flex @lg:items-center @lg:py-2 @lg:first:pt-2 @lg:last:pb-2",
+                idx < lastRowStart && "@lg:border-b @lg:border-white/8",
               )}
             />
           ))}
-        </div>
+        </ul>
       </div>
     </StaticGlass>
   );
@@ -275,11 +276,11 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
     <StaticGlass
       as="div"
       roundedClass="rounded-2xl"
-      className="size-full flex-col items-stretch justify-start p-6 text-left md:p-8"
+      className="size-full flex-col items-stretch justify-start p-6 text-left lg:p-8"
     >
       <div
         data-no-skeleton=""
-        className="flex size-full flex-col justify-between gap-5"
+        className="flex size-full min-w-0 flex-col justify-between gap-5"
       >
         <div className="space-y-2">
           <div className="flex items-center gap-3">
@@ -287,7 +288,7 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               size={20}
               className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
             />
-            <h3 className="text-lg font-semibold text-balance text-text-primary md:text-xl">
+            <h3 className="text-lg font-semibold text-balance text-text-primary lg:text-xl">
               {category.title}
             </h3>
           </div>
@@ -296,7 +297,7 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
           </p>
         </div>
 
-        <div className="divide-y divide-white/8">
+        <ul className="min-w-0 list-none divide-y divide-white/8">
           {category.skills.map((skill) => (
             <SkillItem
               key={skill}
@@ -304,7 +305,7 @@ function CompactSkillCard({ category }: Readonly<SkillCardVariantProps>) {
               className="py-1.5 first:pt-0 last:pb-0"
             />
           ))}
-        </div>
+        </ul>
       </div>
     </StaticGlass>
   );
