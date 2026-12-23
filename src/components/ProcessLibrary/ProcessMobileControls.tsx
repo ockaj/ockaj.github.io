@@ -26,7 +26,7 @@ function ProcessMobileControls() {
       <StaticGlass
         as="div"
         roundedClass="rounded-full"
-        className="px-2.5 py-2 shadow-lg"
+        className="px-2.5 py-2"
         innerClassName="flex items-center gap-3.5"
       >
         <LiquidGlassButton

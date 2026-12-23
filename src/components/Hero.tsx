@@ -72,7 +72,7 @@ function HeroScrollIndicatorDesktop({
       <m.a
         href="#work"
         aria-label="Scroll process flow"
-        className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
+        className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none md:relative md:z-20 md:flex"
         style={
           prefersReducedMotion
             ? { opacity: scrollOpacity }

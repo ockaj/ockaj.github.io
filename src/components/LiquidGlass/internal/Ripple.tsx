@@ -19,6 +19,7 @@ function Ripple({
 }: Readonly<RippleProps>) {
   return (
     <m.span
+      aria-hidden="true"
       className="pointer-events-none absolute top-0 left-0 z-10 -mt-12 -ml-12 size-24 rounded-full bg-white mix-blend-screen blur-subtle"
       style={
         rippleScaleX && rippleScaleY

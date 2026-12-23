@@ -208,7 +208,7 @@ function LazySection({
           style={containerStyle}
           className={cn(
             !isContentReady &&
-              "min-h-(--skeleton-min-h-mob) [overflow-anchor:none] md:min-h-(--skeleton-min-h-tab) lg:min-h-(--skeleton-min-h-desk) xl:min-h-(--skeleton-min-h-wide)",
+              "min-h-(--skeleton-min-h-mob) overflow-anchor-none md:min-h-(--skeleton-min-h-tab) lg:min-h-(--skeleton-min-h-desk) xl:min-h-(--skeleton-min-h-wide)",
           )}
         >
           {hasLoaded ? (
@@ -216,10 +216,7 @@ function LazySection({
               fallback={SECTION_ERROR_FALLBACK}
               onError={handleContentReady}
             >
-              <BoneSuspense
-                name={bonesName}
-                snapshotConfig={snapshotConfig}
-              >
+              <BoneSuspense name={bonesName} snapshotConfig={snapshotConfig}>
                 <SuspenseContentBoundary onReady={handleContentReady}>
                   {children}
                 </SuspenseContentBoundary>

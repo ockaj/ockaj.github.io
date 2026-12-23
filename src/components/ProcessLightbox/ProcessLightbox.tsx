@@ -97,7 +97,7 @@ function LightboxFooter({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-black/95 via-black/40 to-transparent p-5 pb-safe-5">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5">
       {isMobile && viewMode && onViewModeChange ? (
         <div className="notranslate mb-4 flex justify-center" translate="no">
           <LightboxModeSwitch
@@ -108,11 +108,11 @@ function LightboxFooter({
       ) : null}
       <Dialog.Title
         id="lightbox-title"
-        className="mb-1 text-base font-semibold text-balance text-white"
+        className="mb-1 text-base font-semibold text-balance text-text-primary"
       >
         {title}
       </Dialog.Title>
-      <Dialog.Description className="relative overflow-hidden text-sm text-pretty text-white/80">
+      <Dialog.Description className="relative overflow-hidden text-sm text-pretty text-muted">
         <AnimatePresence
           mode="popLayout"
           initial={false}
@@ -180,7 +180,7 @@ function ProcessLightbox({
                 initialFocus={popupRef}
                 render={
                   <m.div
-                    className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-2xl focus:outline-none md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
+                    className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-modal focus:outline-none md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
                     custom={{ prefersReducedMotion, isMobile }}
                     variants={modalVariants}
                     initial="hidden"

@@ -72,12 +72,12 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                     type="button"
                     onClick={() => handleAction(item.actionLink?.action)}
                     roundedClass="rounded-full"
-                    className="group/action-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary shadow-sm transition-colors pill-icon-start"
+                    className="group/action-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary transition-colors pill-icon-start"
                     ariaLabel={item.actionLink.label}
                   >
                     <span className="flex items-center gap-2">
                       <ActionIcon
-                        size={16}
+                        size={14}
                         aria-hidden="true"
                         className="shrink-0"
                       />

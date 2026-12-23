@@ -3,13 +3,16 @@ name: Ondrej Michal Očkaj | Portfolio
 description: Business analysis and process optimization portfolio showcasing BPMN 2.0 architectures and enterprise modeling.
 colors:
   primary: "hsl(244 75% 76%)"
-  primary-glow: "rgba(122, 123, 191, 0.2)"
+  primary-pill-flat: "rgba(122, 123, 191, 0.13)"
+  primary-pill-active: "rgba(122, 123, 191, 0.08)"
   selection: "rgba(102, 103, 171, 0.3)"
-  neutral-bg: "#0a0a0a"
-  neutral-surface: "#141414"
-  neutral-text: "#f5f5f5"
-  neutral-muted: "#cccccc"
-  neutral-stroke: "#1f1f1f"
+  dispersion-cyan: "oklch(85% 0.12 215 / 0.08)"
+  dispersion-amber: "oklch(85% 0.14 75 / 0.06)"
+  neutral-bg: "hsl(0 0% 4%)"
+  neutral-surface: "hsl(0 0% 8%)"
+  neutral-text: "hsl(0 0% 96%)"
+  neutral-muted: "hsl(0 0% 80%)"
+  neutral-stroke: "hsl(0 0% 12%)"
 typography:
   display:
     fontFamily: "Libre Caslon Condensed, Georgia, serif"
@@ -59,12 +62,6 @@ typography:
     fontWeight: 500
     lineHeight: 1.3
     letterSpacing: "0.02em"
-  mono:
-    fontFamily: "bpmn, monospace"
-    fontSize: "0.875rem"
-    fontWeight: 400
-    lineHeight: 1.0
-    letterSpacing: "normal"
 rounded:
   xs: "2px"
   scrollbar: "3px"
@@ -136,14 +133,15 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Ondrej Michal Očkaj | Portfolio
-Colors: primary: primary #9b9cf2; neutral: neutral-bg #0a0a0a; primary: primary-glow rgba(122, 123, 191, 0.2); primary: selection rgba(102, 103, 171, 0.3); neutral: neutral-surface #141414 (+3 more in the sidecar)
-Fonts: Libre Caslon Condensed (display, headline, metrics); Outfit (title, body, label, footnote, caption); bpmn (mono)
+Colors: primary: primary hsl(244 75% 76%); neutral: neutral-bg hsl(0 0% 4%); primary: primary-pill-flat rgba(122, 123, 191, 0.13); primary: primary-pill-active rgba(122, 123, 191, 0.08); primary: selection rgba(102, 103, 171, 0.3); neutral: neutral-surface hsl(0 0% 8%) (+5 more in the sidecar)
+Fonts: Libre Caslon Condensed (display, headline, metrics); Outfit (title, body, label, footnote, caption)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 32px, 2xl 48px
 Radius: xs 2px, scrollbar 3px, sm 4px, md 8px, panel-inner 10px, lg 12px, xl 16px, 2xl 24px, journal 28px, full 9999px
 North Star: "The Precision Process Atelier"
 Elevation:
-- LiquidGlass Flat: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.08), inset 0 4px 8px rgba(255, 255, 255, 0.03), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber), 0 4px 12px rgba...
-- Highlight Pill Active / Flat: .highlight-pill
+- LiquidGlass Flat (INNER_GLASS_STYLE): inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 1px rgba(255, 255, 255, 0.05), inset 0 4px 8px rgba(255, 255, 255, 0.03), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)
+- Highlight Pill Active / Flat: .highlight-pill (.navbar-highlight-flat rgba(122, 123, 191, 0.13), .navbar-highlight-active rgba(122, 123, 191, 0.08))
+- Glass Edge Shadow: --shadow-glass: 1.5px 0 0 -0.5px rgb(0 0 0 / 0.06), -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06)
 - Drawer Structural Shadow: --shadow-drawer: 0 12px 40px rgb(0 0 0 / 0.38)
 - Accent Glow: --shadow-glow-accent: 0 0 10px hsla(var(--accent), 0.8)
 - The Specular Illumination Rule.
@@ -157,7 +155,7 @@ Don't:
 - Don't import removed facade components; import explicit primitives from `src/components/LiquidGlass/`.
 - Don't use generic SaaS warm beige or creamy palettes that conflict with the analytical process theme.
 - Don't decorate layouts with cartoon illustrations, skeuomorphic noise textures, decorative status dots, or repetitive uppercase eyebrows.
-- Don't use monospace (`font-mono`) for UI metadata, labels, or badges; reserve monospace exclusively for the ASCII tulip easter egg (`TulipAsciiPlayer.tsx`).
+- Don't use monospace (`font-mono`) for UI metadata, labels, or badges; reserve monospace exclusively for Markdown code blocks (`.markdown-prose code` / `pre`) and the ASCII tulip easter egg (`TulipAsciiPlayer.tsx`).
 - Don't introduce arbitrary Tailwind values (such as `w-[320px]` or `bottom-[-20vh]`); define reusable theme tokens or `@utility` rules in `src/index.css`.
 Do:
 - Do build all buttons, cards, containers, and tabs with LiquidGlass primitives.

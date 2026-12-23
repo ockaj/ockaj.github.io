@@ -12,7 +12,7 @@ import {
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { animate, m, type MotionValue, type Transition } from "motion/react";
+import { animate, type MotionValue, type Transition } from "motion/react";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
@@ -43,7 +43,7 @@ export interface DraggableTabBridge {
 }
 
 export interface TabButtonBaseProps extends Omit<
-  ComponentPropsWithoutRef<typeof m.button>,
+  ComponentPropsWithoutRef<"button">,
   "value" | "children"
 > {
   value: TabValue;
@@ -90,7 +90,7 @@ const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
 function computeTabAriaProps(
   restAriaSelected: boolean | undefined,
   restTabIndex: number | undefined,
-  restAriaCurrent: ComponentPropsWithoutRef<typeof m.button>["aria-current"],
+  restAriaCurrent: ComponentPropsWithoutRef<"button">["aria-current"],
   isTabRole: boolean,
   isActive: boolean,
 ) {
@@ -429,7 +429,7 @@ export function TabButton({
     activeClassName,
   );
 
-  const buttonProps = mergeProps<typeof m.button>(rest, {
+  const buttonProps = mergeProps<"button">(rest, {
     type: "button",
     disabled,
     onClick: selectOption,
@@ -439,7 +439,7 @@ export function TabButton({
     onMouseLeave: handleMouseLeave,
     onMouseEnter: handleMouseEnter,
     className: cn(
-      "relative z-10 transition-colors duration-200 select-none focus-visible:outline-none",
+      "relative z-10 transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none",
       resolveTabTouchClass(isDraggable, showHighlight),
       className,
       resolvedLabelClass,
@@ -453,7 +453,7 @@ export function TabButton({
   });
 
   return (
-    <m.button ref={buttonRef} {...buttonProps}>
+    <button ref={buttonRef} {...buttonProps}>
       {outerHighlightStyle ? (
         <TabHighlight
           layoutId={layoutId}
@@ -474,7 +474,7 @@ export function TabButton({
         />
       ) : null}
       {children}
-    </m.button>
+    </button>
   );
 }
 TabButton.displayName = "TabButton";

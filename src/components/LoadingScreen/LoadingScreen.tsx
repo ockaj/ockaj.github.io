@@ -254,7 +254,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       {/* Top Header Row */}
       <div className="relative z-10 flex w-full items-center justify-between">
         <m.div
-          className="font-sans text-sm font-semibold text-muted"
+          className="font-body text-sm font-semibold text-muted"
           initial={headerInitial}
           animate={SECTION_ANIMATE}
           transition={headerTransition}

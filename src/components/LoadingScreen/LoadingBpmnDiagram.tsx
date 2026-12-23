@@ -20,7 +20,7 @@ function StaticFilterDefs() {
           dx="0"
           dy="0"
           stdDeviation="3"
-          floodColor="#9b9bf8"
+          floodColor="#9b9cf2"
           floodOpacity="0.45"
         />
       </filter>
@@ -147,7 +147,7 @@ function StaticBpmnNodeBases() {
         cy="120"
         r="18"
         stroke="hsl(var(--stroke))"
-        strokeWidth="4.5"
+        strokeWidth="5"
         fill="hsl(var(--bg))"
       />
     </>

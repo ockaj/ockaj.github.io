@@ -40,7 +40,7 @@ export function LightboxModeSwitch({
         <Tab
           key={value}
           value={value}
-          className="relative flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+          className="relative flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
           activeClassName="font-semibold text-text-primary"
         >
           <span>{label}</span>
@@ -139,7 +139,7 @@ function LightboxControls({
           <LiquidGlassButton
             disabled={!canZoomOut}
             roundedClass="rounded-full"
-            springScale={canZoomOut}
+            springScale
             className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {

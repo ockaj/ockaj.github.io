@@ -174,7 +174,7 @@ export default function Navbar() {
                 </Avatar.Fallback>
               </Avatar.Root>
 
-              <span className="xs:max-w-none max-w-35 truncate py-0.5 text-sm leading-5 font-semibold">
+              <span className="max-w-35 truncate py-0.5 text-sm leading-5 font-semibold xs:max-w-none">
                 Ondrej Michal Očkaj
               </span>
             </DraggableTab>
@@ -218,7 +218,7 @@ export default function Navbar() {
               aria-controls={isOpen ? "mobile-nav-panel" : undefined}
               className="size-11 p-0"
             >
-              <span className="pointer-events-none relative flex size-4 items-center justify-center">
+              <span className="pointer-events-none relative flex size-5 items-center justify-center">
                 <m.span
                   className="absolute inset-0 flex items-center justify-center"
                   initial={false}
@@ -229,7 +229,7 @@ export default function Navbar() {
                       : SPRING.snappyMenu
                   }
                 >
-                  <X size={16} />
+                  <X size={20} />
                 </m.span>
                 <m.span
                   className="absolute inset-0 flex items-center justify-center"
@@ -241,7 +241,7 @@ export default function Navbar() {
                       : SPRING.snappyMenu
                   }
                 >
-                  <Menu size={16} />
+                  <Menu size={20} />
                 </m.span>
               </span>
             </LiquidGlassButton>

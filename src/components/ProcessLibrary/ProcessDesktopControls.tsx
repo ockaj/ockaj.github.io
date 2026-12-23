@@ -17,7 +17,7 @@ import {
 } from "../../store/useProcessStore";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
-import { EASE } from "../../utils/springConfig";
+import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 
 const PAGE_SIZE = 10;
@@ -127,7 +127,7 @@ function ProcessDesktopControls() {
             })}
           </Tabs>
 
-          <AnimatePresence>
+          <AnimatePresence custom={prefersReducedMotion}>
             {hasMore ? (
               <m.div
                 layout={!prefersReducedMotion}
@@ -137,7 +137,7 @@ function ProcessDesktopControls() {
                   scale: prefersReducedMotion ? 1 : 0.96,
                   transition: prefersReducedMotion
                     ? REDUCED_MOTION_TRANSITION
-                    : { duration: 0.16, ease: EASE.exit },
+                    : SPRING.exit,
                 }}
                 className="flex justify-center pt-3"
               >
@@ -145,7 +145,7 @@ function ProcessDesktopControls() {
                   type="button"
                   onClick={handleShowMore}
                   roundedClass="rounded-full"
-                  className="group/more-btn flex min-h-10 cursor-pointer items-center justify-center p-optical-compact-2.5 text-xs font-semibold whitespace-nowrap text-text-primary shadow-sm transition-colors pill-icon-end"
+                  className="group/more-btn flex min-h-10 cursor-pointer items-center justify-center p-optical-compact-2.5 text-xs font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
                   ariaLabel="Show more process topics"
                 >
                   <span className="flex items-center gap-1.5">

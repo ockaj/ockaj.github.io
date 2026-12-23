@@ -131,7 +131,7 @@ function MobileMenu({
         custom={isMotionReduced}
         aria-hidden="true"
         style={isSettledHidden ? HIDDEN_SURFACE_STYLE : VISIBLE_SURFACE_STYLE}
-        className="fixed inset-0 z-40 touch-none overflow-hidden overscroll-contain bg-black/45 md:hidden"
+        className="fixed inset-0 z-40 touch-none overflow-hidden overscroll-contain bg-bg/45 md:hidden"
         onClick={() => {
           onClose();
           returnFocusRef?.current?.focus();
@@ -177,7 +177,7 @@ function MobileMenu({
                   className="relative z-10 flex w-full items-center justify-start gap-3 rounded-full px-4 py-3.5 text-left text-sm font-semibold tracking-subtle text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
                   activeClassName="text-text-primary"
                 >
-                  {NavIcon ? <NavIcon size={16} className="shrink-0" /> : null}
+                  {NavIcon ? <NavIcon size={20} className="shrink-0" /> : null}
                   <span>{link.label}</span>
                 </Tab>
               );

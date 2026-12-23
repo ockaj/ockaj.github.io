@@ -47,7 +47,7 @@ export default function LoadingMethodologyChecklist({
   );
   return (
     <div className="flex flex-col items-start gap-3 md:col-span-6">
-      <span className="font-sans text-sm font-semibold text-muted/80">
+      <span className="font-body text-sm font-semibold text-muted/80">
         Process Modeling Methodology
       </span>
       {/* Methodology checklist (Desktop Only) */}
@@ -61,7 +61,7 @@ export default function LoadingMethodologyChecklist({
               <div
                 key={step.label}
                 className={cn(
-                  "flex items-center gap-3 font-sans text-sm",
+                  "flex items-center gap-3 font-body text-sm",
                   getStepColorClass(isActive, isCompleted),
                 )}
               >
@@ -111,7 +111,7 @@ export default function LoadingMethodologyChecklist({
       {/* Compact Active Phase Badge (Mobile Only) */}
       {isMobile ? (
         <div className="flex h-16 w-full flex-col justify-center gap-1 text-left select-none">
-          <div className="flex h-full items-center gap-3 font-sans text-sm text-text-primary">
+          <div className="flex h-full items-center gap-3 font-body text-sm text-text-primary">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-xs font-semibold text-accent tabular-nums">
               {String(mobileDisplayIdx + 1).padStart(2, "0")}
             </span>

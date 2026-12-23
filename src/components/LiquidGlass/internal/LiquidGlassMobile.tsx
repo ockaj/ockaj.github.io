@@ -148,10 +148,13 @@ function buildMobileAnimationProps(
   handleTapEnd: () => void,
   handlePointerDown: (e: React.PointerEvent<HTMLElement>) => void,
 ) {
+  if (!enableTapGestures) {
+    return rendersRipple ? { onPointerDown: handlePointerDown } : {};
+  }
   return {
-    onTapStart: enableTapGestures ? handleTapStart : undefined,
-    onTap: enableTapGestures ? handleTapEnd : undefined,
-    onTapCancel: enableTapGestures ? handleTapEnd : undefined,
+    onTapStart: handleTapStart,
+    onTap: handleTapEnd,
+    onTapCancel: handleTapEnd,
     onPointerDown: rendersRipple ? handlePointerDown : undefined,
   };
 }

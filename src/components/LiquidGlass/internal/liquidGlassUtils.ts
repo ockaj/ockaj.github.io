@@ -261,7 +261,7 @@ export function resolveGlassSurfaceProps({
   const isInteractive =
     !isDisabled && Boolean(as === "button" || href || onClick);
   const cursorAndFocusClasses = isInteractive
-    ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+    ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
     : "cursor-default";
 
   const baseClasses = cn(

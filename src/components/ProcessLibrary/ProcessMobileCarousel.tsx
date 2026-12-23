@@ -50,11 +50,9 @@ function ProcessMobileSlide({
     (state) => state.viewModes[topic.id] ?? "source",
   );
 
-  let motionClass = "opacity-100 [transform:scale(1)]";
+  let motionClass = "opacity-100 scale-100";
   if (!isActive) {
-    motionClass = prefersReducedMotion
-      ? "opacity-65"
-      : "opacity-65 [transform:scale(0.96)]";
+    motionClass = prefersReducedMotion ? "opacity-65" : "opacity-65 scale-96";
   }
 
   const slideCard = (
@@ -468,7 +466,7 @@ function ProcessMobileCarousel({
       <div className="flex w-full flex-col">
         <div
           ref={containerRef}
-          className="-webkit-overflow-scrolling-touch relative -mx-6 flex [touch-action:pan-x_pan-y] snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto px-9 py-2 sm:-mx-10 sm:gap-6 sm:px-14 [&::-webkit-scrollbar]:hidden"
+          className="-webkit-overflow-scrolling-touch no-scrollbar relative -mx-6 flex [touch-action:pan-x_pan-y] snap-x snap-mandatory gap-4 overflow-x-auto px-9 py-2 sm:-mx-10 sm:gap-6 sm:px-14"
         >
           {PROCESS_TOPICS.map((topic, idx) => (
             <ProcessMobileSlide

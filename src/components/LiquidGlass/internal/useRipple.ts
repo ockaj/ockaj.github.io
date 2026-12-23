@@ -1,6 +1,6 @@
 import { useEffect, type PointerEvent } from "react";
 import { useMotionValue, animate, frame } from "motion/react";
-import { SPRING } from "../../../utils/springConfig";
+import { EASE, SPRING } from "../../../utils/springConfig";
 import { ripple as rippleCfg } from "./config";
 
 export function useRipple(enabled: boolean) {
@@ -29,7 +29,7 @@ export function useRipple(enabled: boolean) {
 
     animate(rippleOpacity, [rippleCfg.initialOpacity, 0], {
       duration: rippleCfg.opacityDuration,
-      ease: "easeOut",
+      ease: EASE.out,
     });
   };
 

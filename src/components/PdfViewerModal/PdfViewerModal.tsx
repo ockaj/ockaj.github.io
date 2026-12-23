@@ -16,15 +16,13 @@ import {
   REDUCED_MOTION_TRANSITION,
   modalVariants,
 } from "../../utils/motionVariants";
-import { EASE } from "../../utils/springConfig";
+import { SPRING } from "../../utils/springConfig";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
 
 const MODAL_CONTAINER_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
   contain: "layout style paint",
-  boxShadow:
-    "inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 16px rgba(0, 0, 0, 0.6)",
 };
 
 const MODAL_SHEEN_OVERLAY = (
@@ -78,7 +76,7 @@ function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
     <LiquidGlassButton
       href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
       download="Ondrej_Michal_Ockaj_CV.pdf"
-      className="size-11 p-3"
+      className="size-11 p-0"
       ariaLabel="Download PDF CV"
     >
       <Download size={size} className="text-text-primary" />
@@ -106,7 +104,12 @@ function PdfModalDesktopActions({
 
   return (
     <div className="relative hidden items-center gap-2 md:flex md:justify-self-end">
-      <AnimatePresence mode="popLayout" initial={false} anchorX="right">
+      <AnimatePresence
+        mode="popLayout"
+        initial={false}
+        anchorX="right"
+        custom={prefersReducedMotion}
+      >
         {activeTab === "pdf" ? (
           <m.div
             key="pdf-actions"
@@ -119,14 +122,14 @@ function PdfModalDesktopActions({
               scale: 1,
               transition: prefersReducedMotion
                 ? REDUCED_MOTION_TRANSITION
-                : { duration: 0.2, ease: EASE.out },
+                : SPRING.stage,
             }}
             exit={{
               opacity: 0,
               scale: prefersReducedMotion ? 1 : 0.92,
               transition: prefersReducedMotion
                 ? REDUCED_MOTION_TRANSITION
-                : { duration: 0.16, ease: EASE.exit },
+                : SPRING.exit,
             }}
             className="flex items-center gap-2"
           >
@@ -136,7 +139,7 @@ function PdfModalDesktopActions({
               href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="size-11 p-3"
+              className="size-11 p-0"
               ariaLabel="Open CV PDF in new tab"
             >
               <ExternalLink size={16} className="text-text-primary" />
@@ -355,7 +358,7 @@ function PdfViewerModal() {
                     animate="visible"
                     exit="hidden"
                     variants={modalVariants}
-                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"
+                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface shadow-modal focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"
                     style={MODAL_CONTAINER_STYLE}
                   />
                 }

@@ -2,22 +2,22 @@
   "breakpoints": {
     "375": {
       "name": "case-studies",
-      "viewportWidth": 375,
-      "width": 375,
+      "viewportWidth": 365,
+      "width": 365,
       "height": 505,
       "bones": [
         [
-          6.4,
+          6.5753,
           0,
-          87.2,
+          86.8493,
           505,
           16,
           true
         ],
         [
-          6.4,
+          6.5753,
           0,
-          87.2,
+          86.8493,
           505,
           16
         ]
@@ -25,22 +25,22 @@
     },
     "768": {
       "name": "case-studies",
-      "viewportWidth": 768,
-      "width": 768,
+      "viewportWidth": 758,
+      "width": 758,
       "height": 412,
       "bones": [
         [
-          5.2083,
+          5.277,
           0,
-          89.5833,
+          89.4459,
           412,
           16,
           true
         ],
         [
-          5.2083,
+          5.277,
           0,
-          89.5833,
+          89.4459,
           412,
           16
         ]
@@ -48,22 +48,22 @@
     },
     "1024": {
       "name": "case-studies",
-      "viewportWidth": 1024,
-      "width": 1024,
+      "viewportWidth": 1014,
+      "width": 1014,
       "height": 350,
       "bones": [
         [
-          6.25,
+          6.3116,
           0,
-          87.5,
+          87.3767,
           350,
           16,
           true
         ],
         [
-          6.25,
+          6.3116,
           0,
-          87.5,
+          87.3767,
           350,
           16
         ]
