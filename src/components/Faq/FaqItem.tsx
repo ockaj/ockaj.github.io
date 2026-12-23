@@ -1,10 +1,4 @@
-import {
-  Activity,
-  Briefcase,
-  ChevronRight,
-  FileText,
-  Mail,
-} from "../Icons";
+import { Activity, Briefcase, ChevronRight, FileText, Mail } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -46,7 +40,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
     <Accordion.Item value={item.id} className="w-full">
       <InteractiveGlass
         as="div"
-        roundedClass="rounded-xl"
+        roundedClass="rounded-2xl"
         className="w-full text-left"
       >
         <div data-no-skeleton="" className="px-5 py-4 md:px-6 md:py-5">

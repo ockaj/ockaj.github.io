@@ -329,8 +329,8 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         sectionId="journal"
         ariaLabel="Navigate to Journal section"
         onTaskClick={onTaskClick}
-        hoverFillClass="group-hover/node:fill-[#A3DBFF]"
-        hoverStrokeClass="group-hover/node:stroke-[#1060A0]"
+        hoverFillClass="group-hover/node:fill-[#C0E6FF]"
+        hoverStrokeClass="group-hover/node:stroke-[#0D4A7A]"
         rx={5}
       />
 

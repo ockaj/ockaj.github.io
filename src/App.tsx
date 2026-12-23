@@ -335,7 +335,7 @@ function App() {
           <LazySection
             id="work"
             bonesName="case-studies"
-            headerClassName="mb-12 md:mb-16 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
             header={
               <AppSectionHeader
                 badgeType="task"
@@ -350,7 +350,7 @@ function App() {
           <LazySection
             id="skills"
             bonesName="skills"
-            headerClassName="mb-8 md:mb-10 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
             header={
               <AppSectionHeader
                 badgeType="gateway-or"
@@ -380,15 +380,13 @@ function App() {
           <LazySection
             id="journal"
             bonesName="journal"
-            headerClassName="flex items-end justify-between mb-10 md:mb-14 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
             header={
-              <div>
-                <AppSectionHeader
-                  badgeType="intermediate-event-catch-message"
-                  title="Articles"
-                  subtitle="Technical notes on BPMN 2.0 modeling in ADONIS and process notation standards."
-                />
-              </div>
+              <AppSectionHeader
+                badgeType="intermediate-event-catch-message"
+                title="Articles"
+                subtitle="Technical notes on BPMN 2.0 modeling in ADONIS and process notation standards."
+              />
             }
           >
             <Journal />

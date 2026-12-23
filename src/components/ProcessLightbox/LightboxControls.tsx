@@ -28,31 +28,25 @@ export function LightboxModeSwitch({
   };
 
   return (
-    <StaticGlass
-      tint="hsl(var(--bg))"
-      roundedClass="rounded-full"
-      className="pointer-events-auto p-1.5"
+    <Tabs
+      value={viewMode}
+      onChange={handleModeChange}
+      layoutId="lightbox-view-mode-pill"
+      variant="segmented"
+      aria-label="Diagram view mode"
+      className="pointer-events-auto isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none"
     >
-      <Tabs
-        value={viewMode}
-        onChange={handleModeChange}
-        layoutId="lightbox-view-mode-pill"
-        variant="capsule"
-        aria-label="Diagram view mode"
-        className="isolate inline-flex items-center gap-0.5 rounded-full select-none"
-      >
-        {PROCESS_VIEW_MODES.map(({ value, label }) => (
-          <Tab
-            key={value}
-            value={value}
-            className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
-            activeClassName="font-semibold text-text-primary"
-          >
-            <span>{label}</span>
-          </Tab>
-        ))}
-      </Tabs>
-    </StaticGlass>
+      {PROCESS_VIEW_MODES.map(({ value, label }) => (
+        <Tab
+          key={value}
+          value={value}
+          className="relative flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-text-primary/75 transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+          activeClassName="font-semibold text-text-primary"
+        >
+          <span>{label}</span>
+        </Tab>
+      ))}
+    </Tabs>
   );
 }
 
@@ -152,8 +146,6 @@ function LightboxControls({
                 resetTransform(animationTime);
               }
             }}
-            magnetic={canZoomOut}
-            magneticStrength={0.04}
           >
             <span
               ref={scaleTextRef}
@@ -169,8 +161,6 @@ function LightboxControls({
         <LiquidGlassButton
           onClick={() => zoomIn(0.15, animationTime)}
           disabled={!canZoomIn}
-          magnetic={canZoomIn}
-          magneticStrength={0.04}
           roundedClass="rounded-full"
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
           ariaLabel="Zoom In"
@@ -182,8 +172,6 @@ function LightboxControls({
         <LiquidGlassButton
           onClick={() => zoomOut(0.15, animationTime)}
           disabled={!canZoomOut}
-          magnetic={canZoomOut}
-          magneticStrength={0.04}
           roundedClass="rounded-full"
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
           ariaLabel="Zoom Out"
@@ -199,10 +187,7 @@ function LightboxControls({
           render={
             <LiquidGlassButton
               ariaLabel="Close lightbox"
-              magnetic
-              magneticStrength={0.04}
-              roundedClass="rounded-full"
-              className="flex size-11 items-center justify-center p-0 text-text-primary"
+              className="size-11 p-0"
             >
               <X size={16} />
             </LiquidGlassButton>

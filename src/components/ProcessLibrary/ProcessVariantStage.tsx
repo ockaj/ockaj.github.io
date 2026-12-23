@@ -65,7 +65,7 @@ function DiagramCanvasItem({
       <button
         type="button"
         tabIndex={isSelected ? 0 : -1}
-        className="active:scale-0.97 flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none sm:p-5 md:p-6"
+        className="active:scale-0.97 flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none motion-reduce:transform-none motion-reduce:transition-none sm:p-5 md:p-6"
         onClick={() => onOpen(mode)}
         aria-label={`Zoom diagram: ${title}`}
       >
@@ -74,7 +74,7 @@ function DiagramCanvasItem({
           alt={title}
           width={800}
           height={500}
-          className="notranslate group-hover/canvas:scale-1.015 pointer-events-none size-full rounded-lg object-contain transition-transform duration-300 ease-out select-none"
+          className="notranslate group-hover/canvas:scale-1.015 pointer-events-none size-full rounded-lg object-contain transition-transform duration-300 ease-out select-none motion-reduce:transform-none motion-reduce:transition-none"
           translate="no"
           draggable={false}
           loading={isPriority && isSelected ? "eager" : "lazy"}
@@ -271,8 +271,6 @@ function ProcessVariantStage({
             ariaLabel={`Expand diagram: ${topic.title}`}
             variant="elevated"
             roundedClass="rounded-full sm:rounded-lg"
-            magnetic
-            magneticStrength={0.04}
             className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
             innerClassName="flex items-center justify-center sm:gap-1.5"
           >

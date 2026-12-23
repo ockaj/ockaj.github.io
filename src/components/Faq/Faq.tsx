@@ -1,6 +1,6 @@
 import { m } from "motion/react";
 import { Accordion } from "@base-ui/react/accordion";
-import { InteractiveGlass } from "../LiquidGlass/Glass";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { FaqItem } from "./FaqItem";
 import { FAQ_ITEMS } from "../../data/faqData";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -25,7 +25,7 @@ function Faq() {
         className="flex flex-col gap-3"
       >
         {FAQ_ITEMS.length === 0 ? (
-          <InteractiveGlass
+          <StaticGlass
             as="div"
             roundedClass="rounded-2xl"
             className="flex min-h-48 w-full flex-col items-center justify-center p-8 text-center text-muted sm:min-h-56"
@@ -33,7 +33,7 @@ function Faq() {
             <p className="text-base">
               No frequently asked questions currently available.
             </p>
-          </InteractiveGlass>
+          </StaticGlass>
         ) : (
           <Accordion.Root multiple className="flex flex-col gap-3">
             {FAQ_ITEMS.map((item) => (

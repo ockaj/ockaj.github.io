@@ -4,7 +4,7 @@ import { useEntityModal } from "../../hooks/useEntityModal";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import JournalEntry from "./JournalEntry";
 import JournalDrawer from "./JournalDrawer";
-import { InteractiveGlass } from "../LiquidGlass/Glass";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
@@ -22,7 +22,7 @@ function Journal() {
     <>
       <div className="px-6 md:px-10 lg:px-16">
         {ARTICLES.length === 0 ? (
-          <InteractiveGlass
+          <StaticGlass
             as="div"
             roundedClass="rounded-2xl"
             className="flex min-h-60 w-full flex-col items-center justify-center p-8 text-center text-muted sm:min-h-72"
@@ -30,7 +30,7 @@ function Journal() {
             <p className="text-base">
               No journal articles currently available.
             </p>
-          </InteractiveGlass>
+          </StaticGlass>
         ) : (
           <m.div
             custom={prefersReducedMotion}

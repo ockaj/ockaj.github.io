@@ -13,7 +13,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
     <InteractiveGlass
       as="article"
       onClick={() => onOpen(article)}
-      roundedClass="rounded-[28px]"
+      roundedClass="rounded-journal"
       className="w-full"
     >
       <div data-no-skeleton="" className="space-y-4 p-5 md:p-6">

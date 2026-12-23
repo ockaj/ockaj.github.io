@@ -2,7 +2,7 @@
 name: Ondrej Michal Očkaj | Portfolio
 description: Business analysis and process optimization portfolio showcasing BPMN 2.0 architectures and enterprise modeling.
 colors:
-  primary: "#9b9cf2"
+  primary: "hsl(244 75% 76%)"
   primary-glow: "rgba(122, 123, 191, 0.2)"
   selection: "rgba(102, 103, 171, 0.3)"
   neutral-bg: "#0a0a0a"
@@ -25,7 +25,7 @@ typography:
     letterSpacing: "-0.015em"
   title:
     fontFamily: "Outfit, sans-serif"
-    fontSize: "clamp(1.25rem, 2vw, 1.875rem)"
+    fontSize: "clamp(1.5rem, 2.4vw, 1.875rem)"
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "-0.01em"
@@ -144,7 +144,7 @@ North Star: "The Precision Process Atelier"
 Elevation:
 - LiquidGlass Flat: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -1px 1px rgba(255, 255, 255, 0.08), inset 0 4px 8px rgba(255, 255, 255, 0.03), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber), 0 4px 12px rgba...
 - Highlight Pill Active / Flat: .highlight-pill
-- Drawer Structural Shadow: --shadow-drawer: 0 4px 16px rgba(0, 0, 0, 0.6)
+- Drawer Structural Shadow: --shadow-drawer: 0 12px 40px rgb(0 0 0 / 0.38)
 - Accent Glow: --shadow-glow-accent: 0 0 10px hsla(var(--accent), 0.8)
 - The Specular Illumination Rule.
 - The Prismatic Dispersion Rule.

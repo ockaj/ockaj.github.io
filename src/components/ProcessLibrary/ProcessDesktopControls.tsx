@@ -97,7 +97,7 @@ function ProcessDesktopControls() {
                   value={topic.id}
                   aria-controls={isActive ? `tabpanel-${topic.id}` : undefined}
                   className={cn(
-                    "group relative flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-7 py-4.5 text-left transition-colors duration-300 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset",
+                    "group relative flex w-full cursor-pointer items-center gap-3.5 rounded-2xl px-7 py-4.5 text-left transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset",
                     isActive
                       ? "font-medium text-text-primary"
                       : "text-muted hover:text-text-primary",
@@ -105,7 +105,7 @@ function ProcessDesktopControls() {
                 >
                   <span
                     className={cn(
-                      "relative z-10 min-w-5 font-body text-sm tabular-nums transition-colors duration-300",
+                      "relative z-10 min-w-5 font-body text-sm tabular-nums transition-colors duration-200",
                       isActive
                         ? "font-bold text-accent"
                         : "font-medium text-muted/60 group-hover:text-muted",
@@ -156,7 +156,7 @@ function ProcessDesktopControls() {
                     <ChevronDown
                       size={14}
                       aria-hidden="true"
-                      className="shrink-0 transition-transform duration-300 ease-out group-hover/more-btn:translate-y-0.5"
+                      className="shrink-0 transition-transform duration-300 ease-out group-hover/more-btn:translate-y-0.5 motion-reduce:transform-none motion-reduce:transition-none"
                     />
                   </span>
                 </LiquidGlassButton>

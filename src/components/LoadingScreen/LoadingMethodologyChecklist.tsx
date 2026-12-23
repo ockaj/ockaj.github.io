@@ -5,8 +5,6 @@ import { EASE } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { BPMN_STEPS } from "./loadingData";
 
-const INSTANT_TRANSITION = { duration: 0 } as const;
-
 function getStepColorClass(isActive: boolean, isCompleted: boolean) {
   if (isActive) return "text-text-primary font-semibold";
   if (isCompleted) return "text-muted/70";
@@ -41,7 +39,7 @@ export default function LoadingMethodologyChecklist({
     ? REDUCED_MOTION_TRANSITION
     : { ease: EASE.out, duration: 0.2 };
   const mobileTickerTransition = prefersReducedMotion
-    ? INSTANT_TRANSITION
+    ? REDUCED_MOTION_TRANSITION
     : indicatorTransition;
   const mobileDisplayIdx = getMobileDisplayIdx(
     activeStepIdx,
@@ -98,8 +96,8 @@ export default function LoadingMethodologyChecklist({
                 </span>
                 <span
                   className={cn(
-                    "inline-block origin-left text-pretty transition-transform duration-300",
-                    isActive && "translate-x-1",
+                    "inline-block origin-left text-pretty transition-transform duration-300 motion-reduce:transition-none",
+                    isActive && !prefersReducedMotion && "translate-x-1",
                   )}
                 >
                   {step.label}

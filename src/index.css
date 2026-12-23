@@ -21,6 +21,7 @@
   --text-headline-hero: clamp(3.5rem, 8vw, 6rem);
   --text-headline-section: clamp(1.625rem, 4.5vw, 3rem);
   --text-title-card: clamp(1.5rem, 2.4vw, 1.875rem);
+  --leading-display: 1.1;
   --tracking-subtle: 0.01em;
 
   /* Easing curves */
@@ -35,6 +36,9 @@
 
   /* Blur */
   --blur-subtle: 6px;
+
+  /* Custom radii */
+  --radius-journal: 1.75rem;
 
   /* Viewport dimensions */
   --height-85vh: 85vh;
@@ -275,10 +279,10 @@ p {
     1.5px 0 0 -0.5px rgb(0 0 0 / 0.06),
     -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06);
   transition:
-    box-shadow 250ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    background-color 250ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    backdrop-filter 250ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    -webkit-backdrop-filter 250ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    backdrop-filter 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    -webkit-backdrop-filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Reduce backdrop filter blur cost while actively scrolling on mobile */
@@ -371,10 +375,11 @@ p {
     background-attachment: initial !important;
     scroll-behavior: auto !important;
     transition:
-      opacity 200ms ease,
-      color 200ms ease,
-      background-color 200ms ease,
-      border-color 200ms ease !important;
+      opacity 150ms ease-out,
+      color 150ms ease-out,
+      background-color 150ms ease-out,
+      border-color 150ms ease-out,
+      box-shadow 150ms ease-out !important;
   }
 
   ::view-transition-group(*),
@@ -781,7 +786,7 @@ p {
     var(--glass-fill) 26%,
     hsl(var(--surface) / 0.45)
   );
-  transition: background-color 200ms ease;
+  transition: background-color 300ms ease-out;
 }
 
 .liquid-glass-btn-tinted:active:not(:disabled, [aria-disabled="true"]) {
@@ -790,18 +795,18 @@ p {
     var(--glass-fill) 20%,
     hsl(var(--surface) / 0.55)
   );
-  transition-duration: 0s;
+  transition-duration: 90ms;
 }
 
 .liquid-glass-btn-filled {
   --glass-fill: var(--glass-tint, hsl(var(--accent)));
   background-color: var(--glass-fill);
-  transition: background-color 200ms ease;
+  transition: background-color 300ms ease-out;
 }
 
 .liquid-glass-btn-filled:active:not(:disabled, [aria-disabled="true"]) {
   background-color: color-mix(in oklch, var(--glass-fill) 85%, oklch(0% 0 0));
-  transition-duration: 0s;
+  transition-duration: 90ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -880,6 +885,10 @@ p {
   .liquid-glass-regular:not(.liquid-glass-surface-tinted),
   .liquid-glass-clear:not(.liquid-glass-surface-tinted),
   .liquid-glass-elevated:not(.liquid-glass-surface-tinted),
+  .liquid-glass-btn-glass,
+  .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:is(:disabled, [aria-disabled="true"]),
   .drawer-scroll-edge {
     background-color: hsl(var(--surface));
     backdrop-filter: none;
@@ -945,7 +954,8 @@ p {
 :root[data-gpu="software"]
   :is(
     .liquid-glass-regular:not(.liquid-glass-surface-tinted),
-    .liquid-glass-elevated:not(.liquid-glass-surface-tinted)
+    .liquid-glass-elevated:not(.liquid-glass-surface-tinted),
+    .liquid-glass-btn-glass
   ) {
   background-color: hsl(var(--surface) / 0.9);
   -webkit-backdrop-filter: none;
@@ -996,7 +1006,11 @@ p {
   .liquid-glass-regular,
   .liquid-glass-clear,
   .liquid-glass-elevated,
-  .liquid-glass-surface-tinted {
+  .liquid-glass-surface-tinted,
+  .liquid-glass-btn-glass,
+  .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:is(:disabled, [aria-disabled="true"]) {
     border-color: hsl(var(--text));
     background-color: hsl(var(--bg));
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);

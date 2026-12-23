@@ -1,4 +1,4 @@
-import { m, type Variants } from "motion/react";
+import { m } from "motion/react";
 import { ArrowUpRight, Mail } from "./Icons";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
@@ -6,24 +6,9 @@ import { CONTACT_EMAIL } from "../constants/contact";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 import {
-  REDUCED_MOTION_TRANSITION,
-  SECTION_TRANSITION,
+  cardStaggerVariants,
   getSectionRevealProps,
 } from "../utils/motionVariants";
-
-const contactRevealVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
-    opacity: 0,
-    y: prefersReducedMotion ? 0 : 30,
-  }),
-  visible: (prefersReducedMotion: boolean | null) => ({
-    opacity: 1,
-    y: 0,
-    transition: prefersReducedMotion
-      ? REDUCED_MOTION_TRANSITION
-      : SECTION_TRANSITION,
-  }),
-};
 
 const SOCIALS = [
   {
@@ -50,7 +35,7 @@ function ContactSection() {
       <div className="relative z-10 w-full">
         <m.div
           custom={prefersReducedMotion}
-          variants={contactRevealVariants}
+          variants={cardStaggerVariants}
           {...revealProps}
           className="mx-auto max-w-300 px-6 pb-2 text-center md:px-10 lg:px-16"
         >
@@ -58,7 +43,7 @@ function ContactSection() {
             <BpmnNodeBadge type="end-event-none" />
             End of the flow
           </p>
-          <h2 className="leading-1.1 mb-6 pb-2 font-display text-headline-hero tracking-tight text-balance text-text-primary italic">
+          <h2 className="mb-6 pb-2 font-display text-headline-hero leading-display tracking-tight text-balance text-text-primary italic">
             Let&apos;s talk
           </h2>
           <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-pretty text-muted md:text-lg">
@@ -69,7 +54,7 @@ function ContactSection() {
         </m.div>
         <m.div
           custom={prefersReducedMotion}
-          variants={contactRevealVariants}
+          variants={cardStaggerVariants}
           {...revealProps}
         >
           <div className="mx-auto max-w-300 px-6 text-center md:px-10 lg:px-16">

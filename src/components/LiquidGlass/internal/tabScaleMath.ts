@@ -21,12 +21,7 @@ export interface TabGeometry {
 }
 
 /** Spring for tactile landing settle matched to dragWidth cadence (response ~0.30s, damping ~0.85) */
-export const SETTLE_SPRING = {
-  type: "spring" as const,
-  stiffness: 439,
-  damping: 35.6,
-  mass: 1,
-} as const;
+export const SETTLE_SPRING = SPRING.dragWidth;
 
 interface BaseScales {
   scaleX: number;
@@ -287,7 +282,12 @@ function computeFlightScales(
 
   const travel = computeTravelScales(tabDistance, tabCount, orientation);
   if (isActiveFlight) {
-    return computeActiveFlightScales(orientation, isMobileNav, dimensions, travel);
+    return computeActiveFlightScales(
+      orientation,
+      isMobileNav,
+      dimensions,
+      travel,
+    );
   }
   if (isHoverActive) {
     const hover = computeHoverScales(isMobileNav, dimensions);
@@ -542,8 +542,7 @@ export function computeTabSnapshotFromSlice(
 
   const useScaleWobble =
     !isTraveling &&
-    (slice.isDragging ||
-      (isHovered && !isPressed && !slice.isPillAnimating));
+    (slice.isDragging || (isHovered && !isPressed && !slice.isPillAnimating));
 
   const scaleSpring =
     isLanding || (targetScaleX === 1 && targetScaleY === 1)

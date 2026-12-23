@@ -4,7 +4,7 @@ import { useEntityModal } from "../../hooks/useEntityModal";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import CaseStudyCard from "./CaseStudyCard";
 import CaseStudyDrawer from "./CaseStudyDrawer";
-import { InteractiveGlass } from "../LiquidGlass/Glass";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import {
   containerStaggerVariants,
   cardStaggerVariants,
@@ -22,13 +22,13 @@ function CaseStudies() {
     <>
       <div className="px-6 md:px-10 lg:px-16">
         {CASE_STUDIES.length === 0 ? (
-          <InteractiveGlass
+          <StaticGlass
             as="div"
             roundedClass="rounded-2xl"
             className="flex min-h-60 w-full flex-col items-center justify-center p-8 text-center text-muted sm:min-h-72"
           >
             <p className="text-base">No case studies currently available.</p>
-          </InteractiveGlass>
+          </StaticGlass>
         ) : (
           <m.div
             custom={prefersReducedMotion}

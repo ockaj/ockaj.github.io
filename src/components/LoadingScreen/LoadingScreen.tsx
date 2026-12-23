@@ -12,13 +12,14 @@ import {
   REDUCED_MOTION_TRANSITION,
   SECTION_ANIMATE,
 } from "../../utils/motionVariants";
+import { EASE, SPRING } from "../../utils/springConfig";
 
 const HEADER_INITIAL_MOTION = { opacity: 0, y: -10 };
 const HEADER_INITIAL_REDUCED = { opacity: 0, y: 0 };
-const HEADER_TRANSITION = { duration: 0.6 };
+const HEADER_TRANSITION = { duration: 0.6, ease: EASE.out };
 const LOADING_EXIT_MOTION = {
   opacity: 0,
-  transition: { duration: 0.25, ease: "easeOut" as const },
+  transition: SPRING.exit,
 };
 const LOADING_EXIT_REDUCED = {
   opacity: 0,
@@ -269,8 +270,6 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
           <LiquidGlassButton
             onClick={handleSkip}
             roundedClass="rounded-full"
-            magnetic
-            magneticStrength={0.04}
             className="min-h-11 p-optical-compact-2 text-sm text-muted hover:text-text-primary"
           >
             Skip

@@ -126,7 +126,7 @@ function PdfModalDesktopActions({
               scale: prefersReducedMotion ? 1 : 0.92,
               transition: prefersReducedMotion
                 ? REDUCED_MOTION_TRANSITION
-                : { duration: 0.14, ease: EASE.exit },
+                : { duration: 0.16, ease: EASE.exit },
             }}
             className="flex items-center gap-2"
           >
@@ -251,14 +251,16 @@ function PdfDocumentPanel({
             <p className="text-sm text-muted">
               Your browser does not support PDF viewing in-page.
             </p>
-            <a
+            <LiquidGlassButton
               href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
-              download
-              className="hover:bg-accent-hover inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-bg transition-colors duration-200"
+              download="Ondrej_Michal_Ockaj_CV.pdf"
+              variant="filled"
+              ariaLabel="Download CV PDF"
+              className="p-optical-pill-3.5 text-sm font-semibold text-bg pill-icon-start"
             >
               <Download size={16} />
               Download CV PDF
-            </a>
+            </LiquidGlassButton>
           </div>
         </object>
       ) : null}

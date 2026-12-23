@@ -70,67 +70,67 @@ function HeroScrollIndicatorDesktop({
         className="pointer-events-none absolute top-0 left-0 h-37.5 w-px"
       />
       <m.a
-      href="#work"
-      aria-label="Scroll process flow"
-      className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
-      style={
-        prefersReducedMotion
-          ? { opacity: scrollOpacity }
-          : { opacity: scrollOpacity, y: scrollYOffset }
-      }
-      variants={heroScrollIndicatorVariants}
-      initial={prefersReducedMotion ? "idle" : "initial"}
-      animate={shouldAnimate ? "animate" : "idle"}
-      whileHover={prefersReducedMotion ? undefined : "hover"}
-      transition={SPRING.hero}
-      onClick={(e) => {
-        e.preventDefault();
-        navigateTo("work");
-      }}
-    >
-      <span className="text-sm font-medium text-muted/90 transition-colors duration-300 group-hover:text-accent">
-        Flow
-      </span>
-      <svg
-        width="24"
-        height="50"
-        viewBox="0 0 24 50"
-        fill="none"
-        className="stroke-accent"
-        aria-hidden="true"
+        href="#work"
+        aria-label="Scroll process flow"
+        className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none md:relative md:z-20 md:flex"
+        style={
+          prefersReducedMotion
+            ? { opacity: scrollOpacity }
+            : { opacity: scrollOpacity, y: scrollYOffset }
+        }
+        variants={heroScrollIndicatorVariants}
+        initial={prefersReducedMotion ? "idle" : "initial"}
+        animate={shouldAnimate ? "animate" : "idle"}
+        whileHover={prefersReducedMotion ? undefined : "hover"}
+        transition={SPRING.hero}
+        onClick={(e) => {
+          e.preventDefault();
+          navigateTo("work");
+        }}
       >
-        {/* Top Open Circle (BPMN Message Flow Start) */}
-        <m.circle
-          cx="12"
-          cy="6"
-          r="3"
-          strokeWidth="1.5"
+        <span className="text-sm font-medium text-muted/90 transition-colors duration-300 group-hover:text-accent">
+          Flow
+        </span>
+        <svg
+          width="24"
+          height="50"
+          viewBox="0 0 24 50"
           fill="none"
-          variants={heroScrollCircleVariants}
-          style={{ transformOrigin: "12px 6px" }}
-        />
+          className="stroke-accent"
+          aria-hidden="true"
+        >
+          {/* Top Open Circle (BPMN Message Flow Start) */}
+          <m.circle
+            cx="12"
+            cy="6"
+            r="3"
+            strokeWidth="1.5"
+            fill="none"
+            variants={heroScrollCircleVariants}
+            style={{ transformOrigin: "12px 6px" }}
+          />
 
-        {/* Dashed Line */}
-        <m.line
-          x1="12"
-          y1="10"
-          x2="12"
-          y2="34"
-          strokeWidth="1.5"
-          strokeDasharray="3 3"
-          variants={heroScrollLineVariants}
-        />
+          {/* Dashed Line */}
+          <m.line
+            x1="12"
+            y1="10"
+            x2="12"
+            y2="34"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+            variants={heroScrollLineVariants}
+          />
 
-        {/* Bottom Open Arrowhead (BPMN Message Flow Target) */}
-        <m.polygon
-          points="8,36 12,44 16,36"
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinejoin="round"
-          variants={heroScrollArrowVariants}
-          style={{ transformOrigin: "12px 40px" }}
-        />
-      </svg>
+          {/* Bottom Open Arrowhead (BPMN Message Flow Target) */}
+          <m.polygon
+            points="8,36 12,44 16,36"
+            strokeWidth="1.5"
+            fill="none"
+            strokeLinejoin="round"
+            variants={heroScrollArrowVariants}
+            style={{ transformOrigin: "12px 40px" }}
+          />
+        </svg>
       </m.a>
     </>
   );
@@ -187,7 +187,7 @@ function Hero() {
           variants={heroNameVariants}
           initial="hidden"
           animate={isLoading ? "hidden" : "visible"}
-          className="leading-1.1 mb-5 pb-1 font-display text-headline-hero tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
+          className="mb-5 pb-1 font-display text-headline-hero leading-display tracking-tight text-balance text-text-primary italic sm:mb-6 sm:pb-2"
         >
           Ondrej Michal Očkaj
         </m.h1>
