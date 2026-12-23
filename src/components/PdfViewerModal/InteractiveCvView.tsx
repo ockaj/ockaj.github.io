@@ -537,7 +537,7 @@ export function InteractiveCvView({
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
-                className="isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none"
+                className="segmented-tabs"
               >
                 <Tab
                   value="en"

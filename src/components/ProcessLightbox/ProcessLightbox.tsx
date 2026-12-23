@@ -7,10 +7,8 @@ import {
   useIsMobile,
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
-import DialogBackdrop from "../DialogBackdrop";
-import { SurfaceSheenOverlay } from "../SurfaceSheenOverlay";
+import { BaseModal } from "../BaseModal";
 import {
-  modalVariants,
   createDirectionalFadeVariants,
   type DirectionalFadeContext,
 } from "../../utils/motionVariants";
@@ -63,11 +61,6 @@ const TRANSFORM_CONTAINER_STYLE: React.CSSProperties = {
   justifyContent: "center",
   alignItems: "center",
 };
-const DIALOG_POPUP_STYLE: React.CSSProperties = {
-  transformOrigin: "center center",
-  contain: "layout style paint",
-};
-
 const FOOTER_DESCRIPTION_VARIANTS = createDirectionalFadeVariants(
   10,
   SPRING.stageDelayed,
@@ -144,7 +137,6 @@ function ProcessLightbox({
   onExitComplete,
 }: Readonly<ProcessLightboxProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const popupRef = useRef<HTMLDivElement>(null);
 
   // Close lightbox on back swipe / browser back button
   useOverlay(open, onClose, `lightbox-${item.id}`);
@@ -152,125 +144,86 @@ function ProcessLightbox({
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  if (typeof document === "undefined") return null;
-
   return (
-    <Dialog.Root
+    <BaseModal
       open={open}
-      modal
-      disablePointerDismissal
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
-          onClose();
-        }
-      }}
+      onClose={onClose}
+      isMobile={isMobile}
+      onExitComplete={onExitComplete}
+      portalKey="lightbox-portal"
+      viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw touch-none items-center justify-center p-0 md:p-6"
+      popupClassName="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-modal focus:outline-none md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
     >
-      <AnimatePresence
-        custom={{ prefersReducedMotion, isMobile }}
-        onExitComplete={onExitComplete}
+      {/* Full Viewport for Diagram (Responsive flex) */}
+      <div
+        ref={containerRef}
+        data-zoomed="false"
+        className="group relative flex w-full flex-1 cursor-default touch-none items-center justify-center overflow-hidden bg-surface p-0 data-[zoomed=true]:cursor-grab data-[zoomed=true]:active:cursor-grabbing md:h-full"
       >
-        {open ? (
-          <Dialog.Portal key="lightbox-portal" keepMounted>
-            {/* Backdrop */}
-            <DialogBackdrop onClick={onClose} />
+        <TransformWrapper
+          initialScale={1}
+          minScale={1}
+          maxScale={10}
+          centerOnInit
+          limitToBounds
+          smooth={!prefersReducedMotion}
+          doubleClick={
+            prefersReducedMotion
+              ? DOUBLE_CLICK_REDUCED_CONFIG
+              : DOUBLE_CLICK_CONFIG
+          }
+          wheel={WHEEL_CONFIG}
+          pinch={PINCH_CONFIG}
+          panning={PANNING_CONFIG}
+          trackPadPanning={TRACKPAD_PANNING_CONFIG}
+          zoomAnimation={
+            prefersReducedMotion ? ZOOM_REDUCED_CONFIG : ZOOM_ANIMATION_CONFIG
+          }
+          onTransform={(_ref, state) => {
+            const zoomed = state.scale > 1.01;
+            if (
+              containerRef.current &&
+              (containerRef.current.dataset.zoomed === "true") !== zoomed
+            ) {
+              containerRef.current.dataset.zoomed = String(zoomed);
+            }
+          }}
+        >
+          {/* Floating Island Control Panel inside context to use useControls */}
+          <LightboxControls
+            isMobile={isMobile}
+            prefersReducedMotion={prefersReducedMotion}
+            viewMode={item.mode}
+            onViewModeChange={onViewModeChange}
+          />
 
-            {/* Modal Viewport Container */}
-            <Dialog.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw touch-none items-center justify-center p-0 md:p-6">
-              <Dialog.Popup
-                ref={popupRef}
-                initialFocus={popupRef}
-                render={
-                  <m.div
-                    className="pointer-events-auto relative z-10 flex h-dvh max-h-dvh w-full max-w-7xl flex-col overflow-hidden rounded-none border-0 border-white/10 bg-surface shadow-modal focus:outline-none md:aspect-16/10 md:h-auto md:max-h-85vh md:rounded-3xl md:border"
-                    custom={{ prefersReducedMotion, isMobile }}
-                    variants={modalVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    style={DIALOG_POPUP_STYLE}
-                  />
-                }
-              >
-                {/* Specular sheen header overlay matching CV modal */}
-                <SurfaceSheenOverlay />
-                {/* Full Viewport for Diagram (Responsive flex) */}
-                <div
-                  ref={containerRef}
-                  data-zoomed="false"
-                  className="group relative flex w-full flex-1 cursor-default touch-none items-center justify-center overflow-hidden bg-surface p-0 data-[zoomed=true]:cursor-grab data-[zoomed=true]:active:cursor-grabbing md:h-full"
-                >
-                  <TransformWrapper
-                    initialScale={1}
-                    minScale={1}
-                    maxScale={10}
-                    centerOnInit
-                    limitToBounds
-                    smooth={!prefersReducedMotion}
-                    doubleClick={
-                      prefersReducedMotion
-                        ? DOUBLE_CLICK_REDUCED_CONFIG
-                        : DOUBLE_CLICK_CONFIG
-                    }
-                    wheel={WHEEL_CONFIG}
-                    pinch={PINCH_CONFIG}
-                    panning={PANNING_CONFIG}
-                    trackPadPanning={TRACKPAD_PANNING_CONFIG}
-                    zoomAnimation={
-                      prefersReducedMotion
-                        ? ZOOM_REDUCED_CONFIG
-                        : ZOOM_ANIMATION_CONFIG
-                    }
-                    onTransform={(_ref, state) => {
-                      const zoomed = state.scale > 1.01;
-                      if (
-                        containerRef.current &&
-                        (containerRef.current.dataset.zoomed === "true") !==
-                          zoomed
-                      ) {
-                        containerRef.current.dataset.zoomed = String(zoomed);
-                      }
-                    }}
-                  >
-                    {/* Floating Island Control Panel inside context to use useControls */}
-                    <LightboxControls
-                      isMobile={isMobile}
-                      prefersReducedMotion={prefersReducedMotion}
-                      viewMode={item.mode}
-                      onViewModeChange={onViewModeChange}
-                    />
+          <TransformComponent
+            wrapperClass="w-full h-full flex justify-center items-center cursor-default group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing"
+            contentClass="w-full h-full flex justify-center items-center cursor-default group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing"
+            wrapperStyle={TRANSFORM_CONTAINER_STYLE}
+            contentStyle={TRANSFORM_CONTAINER_STYLE}
+          >
+            <ZoomableImage
+              src={item.image}
+              alt={item.title}
+              mode={item.mode}
+              prefersReducedMotion={prefersReducedMotion}
+            />
+          </TransformComponent>
+        </TransformWrapper>
+      </div>
 
-                    <TransformComponent
-                      wrapperClass="w-full h-full flex justify-center items-center cursor-default group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing"
-                      contentClass="w-full h-full flex justify-center items-center cursor-default group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing"
-                      wrapperStyle={TRANSFORM_CONTAINER_STYLE}
-                      contentStyle={TRANSFORM_CONTAINER_STYLE}
-                    >
-                      <ZoomableImage
-                        src={item.image}
-                        alt={item.title}
-                        mode={item.mode}
-                        prefersReducedMotion={prefersReducedMotion}
-                      />
-                    </TransformComponent>
-                  </TransformWrapper>
-                </div>
-
-                {/* Bottom text info overlay */}
-                <LightboxFooter
-                  itemId={item.id}
-                  title={item.title}
-                  description={item.description}
-                  isMobile={isMobile}
-                  prefersReducedMotion={prefersReducedMotion}
-                  viewMode={item.mode}
-                  onViewModeChange={onViewModeChange}
-                />
-              </Dialog.Popup>
-            </Dialog.Viewport>
-          </Dialog.Portal>
-        ) : null}
-      </AnimatePresence>
-    </Dialog.Root>
+      {/* Bottom text info overlay */}
+      <LightboxFooter
+        itemId={item.id}
+        title={item.title}
+        description={item.description}
+        isMobile={isMobile}
+        prefersReducedMotion={prefersReducedMotion}
+        viewMode={item.mode}
+        onViewModeChange={onViewModeChange}
+      />
+    </BaseModal>
   );
 }
 

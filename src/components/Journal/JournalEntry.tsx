@@ -30,7 +30,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
                 alt=""
                 width={44}
                 height={44}
-                className="absolute inset-0 size-full object-cover outline-1 -outline-offset-1 outline-white/8 aria-hidden:invisible"
+                className="absolute inset-0 size-full object-cover aria-hidden:invisible"
                 loading="lazy"
               />
             ) : null}

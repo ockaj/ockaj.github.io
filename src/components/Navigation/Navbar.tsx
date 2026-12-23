@@ -164,7 +164,7 @@ export default function Navbar() {
                   alt="Ondrej Michal Ockaj"
                   width={24}
                   height={24}
-                  className="size-full object-cover outline-1 -outline-offset-1 outline-white/8"
+                  className="size-full object-cover"
                 />
                 <Avatar.Fallback
                   delay={500}

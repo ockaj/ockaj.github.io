@@ -251,12 +251,7 @@ p {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
-    inset 0 4px 8px rgba(255, 255, 255, 0.03),
-    inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan),
-    inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber);
+  box-shadow: var(--shadow-inner-glass);
   -webkit-mask-image: var(--mask-vertical-rim);
   mask-image: var(--mask-vertical-rim);
   opacity: 1;
@@ -513,6 +508,10 @@ p {
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     1.5px 0 0 -0.5px rgb(0 0 0 / 0.06),
     -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06);
+}
+
+@utility segmented-tabs {
+  @apply isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none;
 }
 
 @utility transition-slide {

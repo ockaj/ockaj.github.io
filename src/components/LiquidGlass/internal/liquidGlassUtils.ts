@@ -11,6 +11,7 @@ import { clamp, m, type MotionStyle } from "motion/react";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
+import { getResizeEntryDimensions } from "../../../utils/resizeObserverUtils";
 import { INNER_GLASS_STYLE } from "./config";
 import {
   DEFAULT_STYLE,
@@ -325,25 +326,7 @@ export function getEntryDimensions(entry: ResizeObserverEntry): {
   width: number;
   height: number;
 } {
-  let width = 0;
-  let height = 0;
-
-  if (entry.borderBoxSize) {
-    const borderBox = Array.isArray(entry.borderBoxSize)
-      ? entry.borderBoxSize[0]
-      : entry.borderBoxSize;
-    if (borderBox && borderBox.inlineSize > 0 && borderBox.blockSize > 0) {
-      width = borderBox.inlineSize;
-      height = borderBox.blockSize;
-    }
-  }
-
-  if (width === 0 || height === 0) {
-    width = entry.contentRect?.width ?? 0;
-    height = entry.contentRect?.height ?? 0;
-  }
-
-  return { width, height };
+  return getResizeEntryDimensions(entry);
 }
 
 export function computeGlassBaseScale(

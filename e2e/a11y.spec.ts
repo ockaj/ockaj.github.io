@@ -27,13 +27,19 @@ async function expectNoBrokenAriaRefs(
 ): Promise<void> {
   const brokenRefs = await page.evaluate(() => {
     const issues: string[] = [];
-    for (const attr of ["aria-labelledby", "aria-describedby", "aria-controls"]) {
+    for (const attr of [
+      "aria-labelledby",
+      "aria-describedby",
+      "aria-controls",
+    ]) {
       for (const el of document.querySelectorAll(`[${attr}]`)) {
         const val = el.getAttribute(attr)?.trim();
         if (!val) continue;
         for (const id of val.split(/\s+/)) {
           if (!document.getElementById(id)) {
-            issues.push(`${attr}="${id}" missing on <${el.tagName.toLowerCase()}>`);
+            issues.push(
+              `${attr}="${id}" missing on <${el.tagName.toLowerCase()}>`,
+            );
           }
         }
       }
@@ -41,7 +47,9 @@ async function expectNoBrokenAriaRefs(
     return issues;
   });
 
-  expect(brokenRefs, `Broken ARIA IDREFs: ${brokenRefs.join("; ")}`).toEqual([]);
+  expect(brokenRefs, `Broken ARIA IDREFs: ${brokenRefs.join("; ")}`).toEqual(
+    [],
+  );
 }
 
 test.describe("Accessibility & Keyboard Navigation", () => {
@@ -177,7 +185,7 @@ test.describe("Accessibility & Keyboard Navigation", () => {
       window.location.hash = "#bpmn";
     });
     const bpmnDialog = page.getByRole("dialog", {
-      name: "Portfolio System Operation Blueprint",
+      name: "Portfolio Process Map",
     });
     await expect(bpmnDialog).toBeVisible();
     await expectNoBrokenAriaRefs(page);

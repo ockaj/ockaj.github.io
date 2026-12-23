@@ -1,9 +1,8 @@
-import { startTransition, useState, useEffect, useRef } from "react";
+import { startTransition, useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
-import DialogBackdrop from "../DialogBackdrop";
-import { SurfaceSheenOverlay } from "../SurfaceSheenOverlay";
+import { BaseModal } from "../BaseModal";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
@@ -13,14 +12,9 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import { modalVariants, pdfActionsVariants } from "../../utils/motionVariants";
+import { pdfActionsVariants } from "../../utils/motionVariants";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
-
-const MODAL_CONTAINER_STYLE: React.CSSProperties = {
-  transformOrigin: "center center",
-  contain: "layout style paint",
-};
 
 function PdfModalTitle() {
   return (
@@ -33,7 +27,7 @@ function PdfModalTitle() {
           height="32"
           loading="lazy"
           decoding="async"
-          className="size-full object-cover outline-1 -outline-offset-1 outline-white/8"
+          className="size-full object-cover"
         />
       </div>
       <div className="min-w-0">
@@ -292,14 +286,12 @@ function PdfModalBody({
 
 function PdfViewerModal() {
   const isMobile = useIsMobile();
-  const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, close } = useModal("cv");
   const [activeTab, setActiveTab] = useState<"interactive" | "pdf">(
     "interactive",
   );
   const [cvLang, setCvLang] = useState<"en" | "sk">("en");
   const effectiveTab = isMobile ? "interactive" : activeTab;
-  const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen && !isMobile) {
@@ -307,88 +299,53 @@ function PdfViewerModal() {
     }
   }, [isOpen, isMobile]);
 
-  const handleOpenChange = (open: boolean) => {
-    if (!open) {
-      close();
-    }
-  };
-
   return (
-    <Dialog.Root
+    <BaseModal
       open={isOpen}
-      modal
-      disablePointerDismissal
-      onOpenChange={handleOpenChange}
+      onClose={close}
+      isMobile={isMobile}
+      portalKey="cv-modal-portal"
+      viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8"
+      popupClassName="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface shadow-modal focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"
     >
-      <AnimatePresence custom={{ prefersReducedMotion, isMobile }}>
-        {isOpen ? (
-          <Dialog.Portal key="cv-modal-portal" keepMounted>
-            {/* Backdrop */}
-            <DialogBackdrop onClick={close} />
+      <div className="flex size-full flex-col">
+        {/* Header */}
+        <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/8 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">
+          {/* Title, Avatar & Mobile Action Buttons */}
+          <div className="flex w-full items-center justify-between gap-2 xs:gap-4 md:w-auto md:justify-self-start">
+            <PdfModalTitle />
+            <PdfModalMobileActions />
+          </div>
 
-            {/* Modal Viewport Container */}
-            <Dialog.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8">
-              <Dialog.Popup
-                ref={popupRef}
-                initialFocus={popupRef}
-                render={
-                  <m.div
-                    custom={{ prefersReducedMotion, isMobile }}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    variants={modalVariants}
-                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface shadow-modal focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"
-                    style={MODAL_CONTAINER_STYLE}
-                  />
-                }
-              >
-                <div className="flex size-full flex-col">
-                  {/* Specular sheen header overlay */}
-                  <SurfaceSheenOverlay />
+          {/* Tab Selector */}
+          <PdfModalTabs
+            activeTab={effectiveTab}
+            onTabChange={(nextTab) => {
+              startTransition(() => {
+                setActiveTab(nextTab);
+              });
+            }}
+          />
 
-                  {/* Header */}
-                  <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/8 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">
-                    {/* Title, Avatar & Mobile Action Buttons */}
-                    <div className="flex w-full items-center justify-between gap-2 xs:gap-4 md:w-auto md:justify-self-start">
-                      <PdfModalTitle />
-                      <PdfModalMobileActions />
-                    </div>
+          {/* Desktop Action Buttons */}
+          <PdfModalDesktopActions activeTab={effectiveTab} />
+        </div>
 
-                    {/* Tab Selector */}
-                    <PdfModalTabs
-                      activeTab={effectiveTab}
-                      onTabChange={(nextTab) => {
-                        startTransition(() => {
-                          setActiveTab(nextTab);
-                        });
-                      }}
-                    />
-
-                    {/* Desktop Action Buttons */}
-                    <PdfModalDesktopActions activeTab={effectiveTab} />
-                  </div>
-
-                  {/* Viewer Body Content */}
-                  <div className="relative flex-1 overflow-hidden bg-bg/40">
-                    <PdfModalBody
-                      activeTab={effectiveTab}
-                      isMobile={isMobile}
-                      cvLang={cvLang}
-                      onLangChange={(nextLang) => {
-                        startTransition(() => {
-                          setCvLang(nextLang);
-                        });
-                      }}
-                    />
-                  </div>
-                </div>
-              </Dialog.Popup>
-            </Dialog.Viewport>
-          </Dialog.Portal>
-        ) : null}
-      </AnimatePresence>
-    </Dialog.Root>
+        {/* Viewer Body Content */}
+        <div className="relative flex-1 overflow-hidden bg-bg/40">
+          <PdfModalBody
+            activeTab={effectiveTab}
+            isMobile={isMobile}
+            cvLang={cvLang}
+            onLangChange={(nextLang) => {
+              startTransition(() => {
+                setCvLang(nextLang);
+              });
+            }}
+          />
+        </div>
+      </div>
+    </BaseModal>
   );
 }
 

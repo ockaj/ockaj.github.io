@@ -340,7 +340,7 @@ function App() {
           <LazySection
             id="work"
             bonesName="case-studies"
-            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14"
             header={
               <AppSectionHeader
                 badgeType="task"
@@ -355,7 +355,7 @@ function App() {
           <LazySection
             id="skills"
             bonesName="skills"
-            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14"
             header={
               <AppSectionHeader
                 badgeType="gateway-or"
@@ -370,7 +370,7 @@ function App() {
           <LazySection
             id="processes"
             bonesName="processes"
-            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14"
             header={
               <AppSectionHeader
                 badgeType="subprocess-collapsed"
@@ -385,7 +385,7 @@ function App() {
           <LazySection
             id="journal"
             bonesName="journal"
-            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14"
             header={
               <AppSectionHeader
                 badgeType="intermediate-event-catch-message"
@@ -400,7 +400,7 @@ function App() {
           <LazySection
             id="faq"
             bonesName="faq"
-            headerClassName="mb-10 md:mb-14 relative z-30 px-6 md:px-10 lg:px-16"
+            headerClassName="mb-10 md:mb-14"
             header={
               <AppSectionHeader
                 badgeType="user-task"

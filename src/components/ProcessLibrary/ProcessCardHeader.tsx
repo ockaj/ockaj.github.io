@@ -68,7 +68,7 @@ function ProcessCardHeader({
           }
           variant="segmented"
           aria-label="Diagram view mode"
-          className="isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none"
+          className="segmented-tabs"
         >
           {PROCESS_VIEW_MODES.map(({ value, label }) => (
             <Tab

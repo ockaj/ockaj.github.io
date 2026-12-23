@@ -1,3 +1,5 @@
+import { getResizeEntryDimensions } from "../../utils/resizeObserverUtils";
+
 export const DEFAULT_COLOR_STOPS = [
   "#1E1B4B",
   "#312E81",
@@ -113,19 +115,8 @@ export function getInitialReveal(
 export function extractDimensions(
   entry?: ResizeObserverEntry | null,
 ): [number, number] {
-  if (!entry) return [0, 0];
-  if (entry.borderBoxSize) {
-    const borderBox = Array.isArray(entry.borderBoxSize)
-      ? entry.borderBoxSize[0]
-      : entry.borderBoxSize;
-    if (borderBox && borderBox.inlineSize > 0 && borderBox.blockSize > 0) {
-      return [borderBox.inlineSize, borderBox.blockSize];
-    }
-  }
-  if (entry.contentRect) {
-    return [entry.contentRect.width, entry.contentRect.height];
-  }
-  return [0, 0];
+  const { width, height } = getResizeEntryDimensions(entry);
+  return [width, height];
 }
 
 const SOFTWARE_RENDERER_PATTERN =

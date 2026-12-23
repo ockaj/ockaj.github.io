@@ -34,7 +34,7 @@ export function LightboxModeSwitch({
       layoutId="lightbox-view-mode-pill"
       variant="segmented"
       aria-label="Diagram view mode"
-      className="pointer-events-auto isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none"
+      className="pointer-events-auto segmented-tabs"
     >
       {PROCESS_VIEW_MODES.map(({ value, label }) => (
         <Tab

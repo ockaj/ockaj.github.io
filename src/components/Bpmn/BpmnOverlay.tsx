@@ -1,118 +1,70 @@
-import { useRef } from "react";
-import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../Icons";
-import DialogBackdrop from "../DialogBackdrop";
-import { SurfaceSheenOverlay } from "../SurfaceSheenOverlay";
+import { BaseModal } from "../BaseModal";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnDiagram from "./BpmnDiagram";
-import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
-import { modalVariants } from "../../utils/motionVariants";
-
-const MODAL_CONTAINER_STYLE: React.CSSProperties = {
-  transformOrigin: "center center",
-  contain: "layout style paint",
-};
 
 export default function BpmnOverlay() {
-  const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, close } = useModal("bpmn");
-  const popupRef = useRef<HTMLDivElement>(null);
 
   const handleTaskClick = (sectionId: string) => {
     close();
     navigateTo(sectionId);
   };
 
-  if (typeof document === "undefined") return null;
-
   return (
-    <Dialog.Root
+    <BaseModal
       open={isOpen}
-      modal
-      disablePointerDismissal
-      onOpenChange={(nextOpen) => {
-        if (!nextOpen) {
-          close();
-        }
-      }}
+      onClose={close}
+      portalKey="bpmn-overlay-portal"
+      viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8"
+      popupClassName="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface/95 shadow-modal focus:outline-none md:h-90vh md:max-w-85vw md:rounded-3xl md:border md:border-white/10 2xl:max-w-340"
     >
-      <AnimatePresence custom={{ prefersReducedMotion, isMobile: false }}>
-        {isOpen ? (
-          <Dialog.Portal key="bpmn-overlay-portal" keepMounted>
-            {/* Backdrop */}
-            <DialogBackdrop onClick={close} />
-
-            {/* Modal Viewport Container */}
-            <Dialog.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8">
-              <Dialog.Popup
-                ref={popupRef}
-                initialFocus={popupRef}
-                render={
-                  <m.div
-                    custom={{ prefersReducedMotion, isMobile: false }}
-                    initial="hidden"
-                    animate="visible"
-                    exit="hidden"
-                    variants={modalVariants}
-                    className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface/95 shadow-modal focus:outline-none md:h-90vh md:max-w-85vw md:rounded-3xl md:border md:border-white/10 2xl:max-w-340"
-                    style={MODAL_CONTAINER_STYLE}
-                  />
-                }
+      <div className="relative flex size-full flex-col">
+        {/* Part 1: Gridless Header Area */}
+        <div className="relative z-30 flex w-full shrink-0 items-center justify-between border-b border-white/8 p-5 md:px-8 md:py-5">
+          <div>
+            <Dialog.Title className="font-display text-lg text-text-primary md:text-2xl">
+              Portfolio Process Map
+            </Dialog.Title>
+            <Dialog.Description className="mt-1 max-w-xl text-sm leading-relaxed text-pretty text-muted">
+              Select any user task in the upper lane to jump directly to that
+              section.
+            </Dialog.Description>
+          </div>
+          <Dialog.Close
+            render={
+              <LiquidGlassButton
+                ariaLabel="Close model overlay"
+                className="size-11 shrink-0 p-0"
               >
-                <div className="relative flex size-full flex-col">
-                  {/* Specular sheen header overlay matching CV modal */}
-                  <SurfaceSheenOverlay />
+                <X size={16} />
+              </LiquidGlassButton>
+            }
+          />
+        </div>
 
-                  {/* Part 1: Gridless Header Area */}
-                  <div className="relative z-30 flex w-full shrink-0 items-center justify-between border-b border-white/8 p-5 md:px-8 md:py-5">
-                    <div>
-                      <Dialog.Title className="font-display text-lg text-text-primary md:text-2xl">
-                        Portfolio Process Map
-                      </Dialog.Title>
-                      <Dialog.Description className="mt-1 max-w-xl text-sm leading-relaxed text-pretty text-muted">
-                        Select any user task in the upper lane to jump directly
-                        to that section.
-                      </Dialog.Description>
-                    </div>
-                    <Dialog.Close
-                      render={
-                        <LiquidGlassButton
-                          ariaLabel="Close model overlay"
-                          className="size-11 shrink-0 p-0"
-                        >
-                          <X size={16} />
-                        </LiquidGlassButton>
-                      }
-                    />
-                  </div>
-
-                  {/* Part 2: BPMN Diagram Core with Blueprint Grid */}
-                  <div
-                    className="custom-cv-scrollbar flex w-full flex-1 items-center justify-center overflow-auto p-4 select-none md:p-8"
-                    style={{
-                      backgroundImage: `
-                          url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 33 L 40 47 M 33 40 L 47 40' stroke='hsla(244, 75%25, 76%25, 0.12)' stroke-width='1'/%3E%3C/svg%3E"),
-                          radial-gradient(circle, hsl(var(--text) / 0.035) 0.75px, transparent 0.75px)
-                        `,
-                      backgroundSize: "80px 80px, 20px 20px",
-                      backgroundPosition: "center, center",
-                    }}
-                  >
-                    <div
-                      className="notranslate mx-auto flex w-full max-w-7xl items-center justify-center"
-                      translate="no"
-                    >
-                      <BpmnDiagram onTaskClick={handleTaskClick} />
-                    </div>
-                  </div>
-                </div>
-              </Dialog.Popup>
-            </Dialog.Viewport>
-          </Dialog.Portal>
-        ) : null}
-      </AnimatePresence>
-    </Dialog.Root>
+        {/* Part 2: BPMN Diagram Core with Blueprint Grid */}
+        <div
+          className="custom-cv-scrollbar flex w-full flex-1 items-center justify-center overflow-auto p-4 select-none md:p-8"
+          style={{
+            backgroundImage: `
+                url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 33 L 40 47 M 33 40 L 47 40' stroke='hsla(244, 75%25, 76%25, 0.12)' stroke-width='1'/%3E%3C/svg%3E"),
+                radial-gradient(circle, hsl(var(--text) / 0.035) 0.75px, transparent 0.75px)
+              `,
+            backgroundSize: "80px 80px, 20px 20px",
+            backgroundPosition: "center, center",
+          }}
+        >
+          <div
+            className="notranslate mx-auto flex w-full max-w-7xl items-center justify-center"
+            translate="no"
+          >
+            <BpmnDiagram onTaskClick={handleTaskClick} />
+          </div>
+        </div>
+      </div>
+    </BaseModal>
   );
 }

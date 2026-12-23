@@ -66,6 +66,13 @@ test.describe("Navigation & SPA Routing", () => {
     const midPillBox = await pill.boundingBox();
     expect(midPillBox?.height).toBeGreaterThan(faqBox.height + 6);
 
+    // Settle over FAQ past VELOCITY_PAUSE_TIMEOUT_MS (80ms) via browser timer before releasing
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 120);
+        }),
+    );
     await page.mouse.up();
     await expect(page).toHaveURL(/#faq$/);
     await expect(faqTab).toHaveAttribute("aria-current", "page");
@@ -239,6 +246,12 @@ test.describe("Navigation & SPA Routing", () => {
       });
     }
     await expect(faqTab).toHaveClass(/text-text-primary/);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          window.setTimeout(resolve, 120);
+        }),
+    );
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchEnd",
       touchPoints: [],

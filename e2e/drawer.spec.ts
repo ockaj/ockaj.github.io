@@ -14,7 +14,7 @@ test.describe("BaseDrawer & Entity Modals", () => {
     await expect(dialog).toBeVisible();
 
     await page
-      .locator(".fixed.inset-0.z-90")
+      .locator(".drawer-backdrop")
       .click({ position: { x: 50, y: 50 } });
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/#work$/);
@@ -78,7 +78,7 @@ test.describe("BaseDrawer & Entity Modals", () => {
     await expect(dialog).toBeVisible();
 
     await page
-      .locator(".fixed.inset-0.z-90")
+      .locator(".drawer-backdrop")
       .click({ position: { x: 50, y: 50 } });
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/#journal$/);
@@ -96,7 +96,7 @@ test.describe("BaseDrawer & Entity Modals", () => {
       await expect(dialog).toBeVisible();
 
       await page
-        .locator(".fixed.inset-0.z-90")
+        .locator(".drawer-backdrop")
         .click({ position: { x: 50, y: 50 } });
       await expect(dialog).toBeHidden();
     });
