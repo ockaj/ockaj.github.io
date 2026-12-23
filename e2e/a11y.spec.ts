@@ -193,4 +193,63 @@ test.describe("Accessibility & Keyboard Navigation", () => {
     await page.keyboard.press("Escape");
     await expect(bpmnDialog).toBeHidden();
   });
+
+  test("process tag strip is focusable and keyboard-scrollable only when overflowing", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    const processes = page.locator("#processes");
+    await processes.scrollIntoViewIfNeeded();
+
+    const strip = processes
+      .getByRole("group", { name: "Process tags" })
+      .first();
+    await expect(strip).toBeVisible();
+
+    // Constrain wrapper width to trigger horizontal overflow deterministically
+    await strip.evaluate((el) => {
+      if (el.parentElement) {
+        el.parentElement.style.maxWidth = "160px";
+      }
+    });
+
+    await expect
+      .poll(() =>
+        strip.evaluate((el) => ({
+          overflowing: el.scrollWidth > el.clientWidth + 1,
+          tabIndex: el.getAttribute("tabindex"),
+        })),
+      )
+      .toEqual({ overflowing: true, tabIndex: "0" });
+
+    const axeResults = await new AxeBuilder({ page })
+      .withRules(["scrollable-region-focusable"])
+      .analyze();
+    expect(axeResults.violations).toEqual([]);
+
+    const beforeScrollLeft = await strip.evaluate((el) => el.scrollLeft);
+    await strip.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => strip.evaluate((el) => el.scrollLeft))
+      .toBeGreaterThan(beforeScrollLeft);
+
+    // Restore full width and verify tabindex is removed (no empty tab stop)
+    await strip.evaluate((el) => {
+      if (el.parentElement) {
+        el.parentElement.style.maxWidth = "";
+      }
+    });
+
+    await expect
+      .poll(() =>
+        strip.evaluate((el) => ({
+          overflowing: el.scrollWidth > el.clientWidth + 1,
+          hasTabIndex: el.hasAttribute("tabindex"),
+        })),
+      )
+      .toEqual({ overflowing: false, hasTabIndex: false });
+  });
 });

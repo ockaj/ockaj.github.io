@@ -44,12 +44,10 @@ function ProcessMobileControls() {
           data-no-skeleton=""
           className="flex items-center gap-1 px-1.5 font-body text-sm leading-none tabular-nums select-none"
         >
-          <span className="font-bold text-accent">
-            {String(activePosition).padStart(2, "0")}
-          </span>
+          <span className="font-bold text-accent">{activePosition}</span>
           <span className="font-medium text-muted/40">/</span>
           <span className="font-medium text-muted/60">
-            {String(PROCESS_TOPICS.length).padStart(2, "0")}
+            {PROCESS_TOPICS.length}
           </span>
         </span>
 

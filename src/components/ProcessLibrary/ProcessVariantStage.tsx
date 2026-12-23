@@ -1,9 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { cancelFrame, frame, m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
-import { useResizeObserver } from "../../hooks/useResizeObserver";
+import { subscribeResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { cn } from "cn";
@@ -95,8 +95,23 @@ interface FooterDetailsItemProps {
   badges?: boolean;
 }
 
+const OVERFLOW_EPSILON_PX = 1;
+
+function syncScrollableTabIndex(container: HTMLElement): void {
+  const isOverflowing =
+    container.scrollWidth > container.clientWidth + OVERFLOW_EPSILON_PX;
+
+  if (isOverflowing) {
+    if (container.getAttribute("tabindex") !== "0") {
+      container.setAttribute("tabindex", "0");
+    }
+  } else if (container.hasAttribute("tabindex")) {
+    container.removeAttribute("tabindex");
+  }
+}
+
 interface ScrollableBadgeListProps {
-  tags: string[];
+  tags: readonly string[];
 }
 
 function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
@@ -114,30 +129,49 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
     }
   };
 
-  const syncScrollableTabIndex = () => {
-    const el = containerRef.current;
-    if (!el) return;
-    if (el.scrollWidth > el.clientWidth + 1) {
-      el.setAttribute("tabindex", "0");
-    } else {
-      el.removeAttribute("tabindex");
+  const attachContainerRef = (container: HTMLDivElement | null) => {
+    containerRef.current = container;
+    if (!container) return;
+
+    let isDisposed = false;
+    const sync = () => {
+      if (!isDisposed) {
+        syncScrollableTabIndex(container);
+      }
+    };
+
+    const unsubContainer = subscribeResizeObserver(container, sync);
+    const rafId = requestAnimationFrame(sync);
+
+    if (typeof document !== "undefined" && "fonts" in document) {
+      void document.fonts.ready.then(sync);
     }
-  };
 
-  useResizeObserver(containerRef, syncScrollableTabIndex);
-
-  useEffect(() => {
-    syncScrollableTabIndex();
-  }, [tags]);
-
-  useEffect(() => {
     return () => {
+      isDisposed = true;
+      cancelAnimationFrame(rafId);
+      unsubContainer();
       if (isScrollWriteScheduledRef.current) {
         isScrollWriteScheduledRef.current = false;
         cancelFrame(flushScrollWrite);
       }
+      containerRef.current = null;
     };
-  }, []);
+  };
+
+  const attachContentRef = (content: HTMLDivElement | null) => {
+    if (!content) return;
+
+    const unsubContent = subscribeResizeObserver(content, () => {
+      if (containerRef.current) {
+        syncScrollableTabIndex(containerRef.current);
+      }
+    });
+
+    return () => {
+      unsubContent();
+    };
+  };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || e.button !== 0 || !containerRef.current) {
@@ -165,6 +199,7 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
     if (isScrollWriteScheduledRef.current) {
       isScrollWriteScheduledRef.current = false;
       cancelFrame(flushScrollWrite);
+      containerRef.current.scrollLeft = pendingScrollLeftRef.current;
     }
     if (containerRef.current.hasPointerCapture(e.pointerId)) {
       containerRef.current.releasePointerCapture(e.pointerId);
@@ -173,29 +208,34 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
 
   return (
     <div
-      ref={containerRef}
-      role="region"
+      ref={attachContainerRef}
+      role="group"
       aria-label="Process tags"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className="no-scrollbar badge-scroll-mask flex w-full cursor-grab touch-pan-x flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain px-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none active:cursor-grabbing"
+      className="no-scrollbar badge-scroll-mask flex w-full cursor-grab touch-pan-x flex-nowrap overflow-x-auto overscroll-x-contain px-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none active:cursor-grabbing"
     >
-      {tags.map((tag: string, index: number) => (
-        <span
-          key={tag}
-          title={tag}
-          className="inline-flex max-w-70 shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted/85 transition-colors hover:text-text-primary"
-        >
-          {index > 0 ? (
-            <span aria-hidden="true" className="text-white/25 select-none">
-              /
-            </span>
-          ) : null}
-          <span className="truncate">{tag}</span>
-        </span>
-      ))}
+      <div
+        ref={attachContentRef}
+        className="flex w-max shrink-0 flex-nowrap items-center gap-2"
+      >
+        {tags.map((tag: string, index: number) => (
+          <span
+            key={tag}
+            title={tag}
+            className="inline-flex max-w-70 shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted/85 transition-colors hover:text-text-primary"
+          >
+            {index > 0 ? (
+              <span aria-hidden="true" className="text-white/25 select-none">
+                /
+              </span>
+            ) : null}
+            <span className="truncate">{tag}</span>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
