@@ -42,12 +42,12 @@ export const SPRING = {
     mass: 1,
     restDelta: 0.001,
   },
-  /** Modals scaling in (Smooth 350ms physical spring) */
+  /** Modals scaling in (Smooth 350ms critically damped spring) */
   modal: {
     type: "spring" as const,
     duration: 0.35,
-    bounce: 0.08,
-    restDelta: 0.005,
+    bounce: 0,
+    restDelta: 0.001,
   },
   /** Responsive interruptible exit spring for modals, drawers & backdrops */
   exit: {

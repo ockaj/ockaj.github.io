@@ -663,16 +663,40 @@ p {
   backdrop-filter: blur(16px) saturate(1.4);
 }
 
-/* Native @base-ui/react/drawer compositor transitions + velocity flick physics */
+/* Native @base-ui/react/drawer compositor transitions matching SPRING.modal / SPRING.exit + velocity flick physics */
 .drawer-popup {
+  contain: layout style paint;
   transform: translate3d(var(--drawer-swipe-movement-x, 0px), 0, 0);
-  transition: transform calc(420ms * var(--drawer-swipe-strength, 1))
-    cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform calc(350ms * var(--drawer-swipe-strength, 1))
+    linear(
+      0,
+      0.1144,
+      0.3208,
+      0.5164,
+      0.6711,
+      0.7831,
+      0.8601,
+      0.9113,
+      0.9445,
+      0.9656,
+      0.9789,
+      0.9871,
+      0.9922,
+      0.9953,
+      0.9972,
+      0.9983,
+      1
+    );
 }
 
 .drawer-popup[data-starting-style],
 .drawer-popup[data-ending-style] {
   transform: translate3d(100%, 0, 0);
+}
+
+.drawer-popup[data-ending-style] {
+  transition: transform calc(220ms * var(--drawer-swipe-strength, 1))
+    cubic-bezier(0.4, 0, 1, 1);
 }
 
 .drawer-popup[data-swiping] {
@@ -681,7 +705,7 @@ p {
 
 .drawer-backdrop {
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity calc(300ms * var(--drawer-swipe-strength, 1)) ease-out;
+  transition: opacity calc(200ms * var(--drawer-swipe-strength, 1)) ease-out;
 }
 
 .drawer-backdrop[data-starting-style],

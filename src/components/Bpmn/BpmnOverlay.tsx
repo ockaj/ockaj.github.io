@@ -9,6 +9,13 @@ import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
 import { modalVariants } from "../../utils/motionVariants";
 
+const MODAL_CONTAINER_STYLE: React.CSSProperties = {
+  transformOrigin: "center center",
+  contain: "layout style paint",
+  boxShadow:
+    "inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 20px rgba(0, 0, 0, 0.6)",
+};
+
 export default function BpmnOverlay() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { isOpen, close } = useModal("bpmn");
@@ -39,7 +46,7 @@ export default function BpmnOverlay() {
             <DialogBackdrop onClick={close} />
 
             {/* Modal Viewport Container */}
-            <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
+            <Dialog.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8">
               <Dialog.Popup
                 ref={popupRef}
                 initialFocus={popupRef}
@@ -51,11 +58,7 @@ export default function BpmnOverlay() {
                     exit="hidden"
                     variants={modalVariants}
                     className="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface/95 shadow-2xl focus:outline-none md:h-90vh md:max-w-85vw md:rounded-3xl md:border md:border-white/10 2xl:max-w-340"
-                    style={{
-                      transformOrigin: "center center",
-                      boxShadow:
-                        "inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 20px rgba(0, 0, 0, 0.6)",
-                    }}
+                    style={MODAL_CONTAINER_STYLE}
                   />
                 }
               >

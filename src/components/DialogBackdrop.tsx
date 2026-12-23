@@ -9,7 +9,7 @@ interface DialogBackdropProps {
 }
 
 const DEFAULT_BACKDROP_CLASS =
-  "fixed inset-0 z-90 overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm";
+  "fixed inset-y-0 left-0 z-90 w-dvw overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm";
 
 export default function DialogBackdrop({
   onClick,

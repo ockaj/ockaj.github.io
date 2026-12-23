@@ -342,7 +342,7 @@ function PdfViewerModal() {
             <DialogBackdrop onClick={close} />
 
             {/* Modal Viewport Container */}
-            <Dialog.Viewport className="pointer-events-none fixed inset-0 z-100 flex items-center justify-center p-0 md:p-6 lg:p-8">
+            <Dialog.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8">
               <Dialog.Popup
                 ref={popupRef}
                 initialFocus={popupRef}
