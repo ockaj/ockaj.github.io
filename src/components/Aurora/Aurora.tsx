@@ -748,7 +748,7 @@ function Aurora(props: Readonly<AuroraProps>) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh"
       style={NO_VIEW_TRANSITION_STYLE}
     >
       <div className="relative size-full">
