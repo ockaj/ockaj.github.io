@@ -44,9 +44,13 @@ configureBoneyard({
 });
 
 if (import.meta.env.DEV) {
-  import("./utils/performanceLogger").then(({ initPerformanceLogging }) => {
-    initPerformanceLogging();
-  });
+  import("./utils/performanceLogger")
+    .then(({ initPerformanceLogging }) => {
+      initPerformanceLogging();
+    })
+    .catch((err: unknown) => {
+      console.warn("Failed to initialize dev performance logging:", err);
+    });
 }
 
 createRoot(document.getElementById("root")!).render(

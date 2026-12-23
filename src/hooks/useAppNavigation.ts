@@ -86,7 +86,7 @@ export function safeReplaceState(url: string, state?: unknown): boolean {
   if (typeof window === "undefined" || !window.history?.replaceState)
     return false;
   try {
-    const historyState =
+    const historyState: unknown =
       state !== undefined ? state : (window.history.state ?? null);
     window.history.replaceState(historyState, "", url);
     return true;
@@ -99,7 +99,7 @@ export function safeReplaceState(url: string, state?: unknown): boolean {
 export function safePushState(url: string, state?: unknown): boolean {
   if (typeof window === "undefined" || !window.history?.pushState) return false;
   try {
-    const historyState =
+    const historyState: unknown =
       state !== undefined ? state : (window.history.state ?? null);
     window.history.pushState(historyState, "", url);
     return true;

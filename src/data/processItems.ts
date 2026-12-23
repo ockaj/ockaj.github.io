@@ -93,11 +93,14 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
   },
 ];
 
+const SOURCE_MODE: ProcessViewMode = "source";
+const OPTIMIZED_MODE: ProcessViewMode = "optimized";
+
 export const PROCESS_ITEMS = PROCESS_TOPICS.flatMap((t) => [
   {
     id: t.id * 2 - 1,
     topicId: t.id,
-    mode: "source" as ProcessViewMode,
+    mode: SOURCE_MODE,
     title: t.title,
     description: t.source.description,
     image: t.source.image,
@@ -106,7 +109,7 @@ export const PROCESS_ITEMS = PROCESS_TOPICS.flatMap((t) => [
   {
     id: t.id * 2,
     topicId: t.id,
-    mode: "optimized" as ProcessViewMode,
+    mode: OPTIMIZED_MODE,
     title: t.title,
     description: t.optimized.description,
     image: t.optimized.image,

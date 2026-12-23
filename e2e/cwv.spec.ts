@@ -4,6 +4,14 @@ import { installWebVitals, readWebVitals } from "./webVitals";
 const LCP_BUDGET_MS = 2500;
 const INP_BUDGET_MS = 200;
 
+function formatLcpFailure(
+  label: string,
+  lcp: Awaited<ReturnType<typeof readWebVitals>>["lcp"],
+): string {
+  const target = lcp?.target ? ` (target=${lcp.target})` : "";
+  return `${label} LCP ${Math.round(lcp?.value ?? 0)}ms >= ${LCP_BUDGET_MS}ms${target}`;
+}
+
 function formatInpFailure(
   label: string,
   inp: Awaited<ReturnType<typeof readWebVitals>>["inp"],
@@ -47,11 +55,9 @@ test.describe("Core Web Vitals (LCP & INP)", () => {
       expect(lcp?.inHome).toBe(true);
       expect(lcp?.tagName).toBe("H1");
       expect(lcp?.value).toBeGreaterThan(0);
-      const lcpTarget = lcp?.target ? ` (target=${lcp.target})` : "";
-      expect(
-        lcp?.value,
-        `Desktop LCP ${Math.round(lcp?.value ?? 0)}ms >= ${LCP_BUDGET_MS}ms${lcpTarget}`,
-      ).toBeLessThan(LCP_BUDGET_MS);
+      expect(lcp?.value, formatLcpFailure("Desktop", lcp)).toBeLessThan(
+        LCP_BUDGET_MS,
+      );
     });
 
     test("keeps interaction latency (INP) under 200ms across FAQ toggle and CV modal open/close", async ({
@@ -220,11 +226,9 @@ test.describe("Core Web Vitals (LCP & INP)", () => {
       expect(lcp?.inHome).toBe(true);
       expect(lcp?.tagName).toBe("H1");
       expect(lcp?.value).toBeGreaterThan(0);
-      const lcpTarget = lcp?.target ? ` (target=${lcp.target})` : "";
-      expect(
-        lcp?.value,
-        `Mobile LCP ${Math.round(lcp?.value ?? 0)}ms >= ${LCP_BUDGET_MS}ms${lcpTarget}`,
-      ).toBeLessThan(LCP_BUDGET_MS);
+      expect(lcp?.value, formatLcpFailure("Mobile", lcp)).toBeLessThan(
+        LCP_BUDGET_MS,
+      );
     });
 
     test("keeps INP under 200ms on mobile (4x CPU) when opening and closing the mobile menu", async ({

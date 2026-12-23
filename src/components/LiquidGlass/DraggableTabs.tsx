@@ -153,7 +153,7 @@ function DraggableTabs<T extends TabValue>({
   highlightClassName = "navbar-highlight-flat",
   highlightStyle = DEFAULT_STYLE,
   style,
-  role = "tablist",
+  listRole = "tablist",
   ...rest
 }: Readonly<DraggableTabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
@@ -211,7 +211,7 @@ function DraggableTabs<T extends TabValue>({
         highlightClassName={highlightClassName}
         highlightStyle={highlightStyle}
         style={style}
-        role={role}
+        role={listRole}
         isRelative={isDraggable}
         canLeaveTabs={canLeaveTabs}
         shouldSuppressClickCapture={shouldSuppressClickCapture}

@@ -143,7 +143,7 @@ function LightboxControls({
             className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {
-                resetTransform(animationTime);
+                void resetTransform(animationTime);
               }
             }}
           >
@@ -159,7 +159,9 @@ function LightboxControls({
 
         {/* Zoom In */}
         <LiquidGlassButton
-          onClick={() => zoomIn(0.15, animationTime)}
+          onClick={() => {
+            void zoomIn(0.15, animationTime);
+          }}
           disabled={!canZoomIn}
           roundedClass="rounded-full"
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
@@ -170,7 +172,9 @@ function LightboxControls({
 
         {/* Zoom Out */}
         <LiquidGlassButton
-          onClick={() => zoomOut(0.15, animationTime)}
+          onClick={() => {
+            void zoomOut(0.15, animationTime);
+          }}
           disabled={!canZoomOut}
           roundedClass="rounded-full"
           className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"

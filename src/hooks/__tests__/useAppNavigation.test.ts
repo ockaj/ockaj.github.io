@@ -77,6 +77,11 @@ describe("useAppNavigation", () => {
   let mockWorkSection: ReturnType<typeof createMockElement>;
   let mockHomeSection: ReturnType<typeof createMockElement>;
   let mockCustomElement: ReturnType<typeof createMockElement>;
+  let replaceStateSpy: ReturnType<typeof vi.fn>;
+  let pushStateSpy: ReturnType<typeof vi.fn>;
+  let scrollToSpy: ReturnType<typeof vi.fn>;
+  let addEventListenerSpy: ReturnType<typeof vi.fn>;
+  let removeEventListenerSpy: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -101,6 +106,27 @@ describe("useAppNavigation", () => {
       attributes: { id: "customFeature" },
     });
 
+    replaceStateSpy = vi.fn((_state: unknown, _title: string, url: string) => {
+      windowHash = url;
+    });
+    pushStateSpy = vi.fn((_state: unknown, _title: string, url: string) => {
+      windowHash = url;
+    });
+    scrollToSpy = vi.fn();
+    addEventListenerSpy = vi.fn(
+      (event: string, cb: (event?: unknown) => void) => {
+        if (!eventListeners[event]) eventListeners[event] = [];
+        eventListeners[event].push(cb);
+      },
+    );
+    removeEventListenerSpy = vi.fn(
+      (event: string, cb: (event?: unknown) => void) => {
+        if (eventListeners[event]) {
+          eventListeners[event] = eventListeners[event].filter((l) => l !== cb);
+        }
+      },
+    );
+
     const mockWindow = {
       get location() {
         return {
@@ -113,31 +139,14 @@ describe("useAppNavigation", () => {
         };
       },
       history: {
-        replaceState: vi.fn((_state, _title, url: string) => {
-          windowHash = url;
-        }),
-        pushState: vi.fn((_state, _title, url: string) => {
-          windowHash = url;
-        }),
+        replaceState: replaceStateSpy,
+        pushState: pushStateSpy,
         state: null,
       },
       matchMedia: vi.fn().mockReturnValue({ matches: false }),
-      scrollTo: vi.fn(),
-      addEventListener: vi.fn(
-        (event: string, cb: (event?: unknown) => void) => {
-          if (!eventListeners[event]) eventListeners[event] = [];
-          eventListeners[event].push(cb);
-        },
-      ),
-      removeEventListener: vi.fn(
-        (event: string, cb: (event?: unknown) => void) => {
-          if (eventListeners[event]) {
-            eventListeners[event] = eventListeners[event].filter(
-              (l) => l !== cb,
-            );
-          }
-        },
-      ),
+      scrollTo: scrollToSpy,
+      addEventListener: addEventListenerSpy,
+      removeEventListener: removeEventListenerSpy,
     };
 
     const mockDocument = {
@@ -196,7 +205,7 @@ describe("useAppNavigation", () => {
 
       expect(useAppStore.getState().activeModal).toBeNull();
       expect(useAppStore.getState().activeSection).toBe("home");
-      expect(window.scrollTo).toHaveBeenCalledWith({
+      expect(scrollToSpy).toHaveBeenCalledWith({
         top: 0,
         behavior: "smooth",
       });
@@ -225,11 +234,7 @@ describe("useAppNavigation", () => {
       // Mobile
       applyHashNavigation("#bpmn", true, "smooth");
       expect(useAppStore.getState().activeModal).toBeNull();
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        null,
-        "",
-        "#home",
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#home");
     });
 
     it("clears transient modal hashes like #nav and #menu", () => {
@@ -237,22 +242,14 @@ describe("useAppNavigation", () => {
       applyHashNavigation("#nav", false, "smooth");
 
       expect(useAppStore.getState().activeModal).toBeNull();
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        null,
-        "",
-        "#home",
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#home");
     });
 
     it("replaces state with #home for unknown fragment", () => {
       applyHashNavigation("#unknown-route", false, "smooth");
 
       expect(useAppStore.getState().activeModal).toBeNull();
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        null,
-        "",
-        "#home",
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#home");
     });
 
     it("preserves case when finding indicated element", () => {
@@ -296,7 +293,7 @@ describe("useAppNavigation", () => {
       applyHashNavigation("", false, "smooth");
 
       expect(useAppStore.getState().activeModal).toBeNull();
-      expect(window.history.replaceState).not.toHaveBeenCalled();
+      expect(replaceStateSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -304,7 +301,7 @@ describe("useAppNavigation", () => {
     it("attaches passive hashchange listener, handles event, and detaches on cleanup", () => {
       const cleanup = setupHashNavigationListener(false);
 
-      expect(window.addEventListener).toHaveBeenCalledWith(
+      expect(addEventListenerSpy).toHaveBeenCalledWith(
         "hashchange",
         expect.any(Function),
         { passive: true },
@@ -323,7 +320,7 @@ describe("useAppNavigation", () => {
 
       // Verify cleanup
       cleanup();
-      expect(window.removeEventListener).toHaveBeenCalledWith(
+      expect(removeEventListenerSpy).toHaveBeenCalledWith(
         "hashchange",
         handlers[0],
       );
@@ -384,14 +381,14 @@ describe("useAppNavigation", () => {
     it("returns false and does not call replaceState when isNavigating is true", () => {
       const result = commitScrollSpyHash("#contact", true);
       expect(result).toBe(false);
-      expect(window.history.replaceState).not.toHaveBeenCalled();
+      expect(replaceStateSpy).not.toHaveBeenCalled();
     });
 
     it("returns false when window.location.hash already equals pendingHash", () => {
       windowHash = "#contact";
       const result = commitScrollSpyHash("#contact", false);
       expect(result).toBe(false);
-      expect(window.history.replaceState).not.toHaveBeenCalled();
+      expect(replaceStateSpy).not.toHaveBeenCalled();
     });
 
     it("returns false and does not replace hash when a modal is active", () => {
@@ -400,7 +397,7 @@ describe("useAppNavigation", () => {
 
       const result = commitScrollSpyHash("#contact", false);
       expect(result).toBe(false);
-      expect(window.history.replaceState).not.toHaveBeenCalled();
+      expect(replaceStateSpy).not.toHaveBeenCalled();
     });
 
     it("updates history and returns true for valid new section hash", () => {
@@ -408,11 +405,7 @@ describe("useAppNavigation", () => {
       const result = commitScrollSpyHash("#contact", false);
 
       expect(result).toBe(true);
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        null,
-        "",
-        "#contact",
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#contact");
       expect(windowHash).toBe("#contact");
     });
 
@@ -429,7 +422,7 @@ describe("useAppNavigation", () => {
     it("catches SecurityError from replaceState defensively without throwing", () => {
       windowHash = "#skills";
       // Simulate WebKit 100-calls rate limit SecurityError
-      vi.mocked(window.history.replaceState).mockImplementationOnce(() => {
+      replaceStateSpy.mockImplementationOnce(() => {
         throw new Error("SecurityError: DOM Exception 18");
       });
 
@@ -443,7 +436,7 @@ describe("useAppNavigation", () => {
 
   describe("safeReplaceState and safePushState", () => {
     it("navigateTo uses safe history helpers and does not throw on SecurityError", () => {
-      vi.mocked(window.history.pushState).mockImplementationOnce(() => {
+      pushStateSpy.mockImplementationOnce(() => {
         throw new Error("SecurityError: DOM Exception 18");
       });
 
@@ -456,18 +449,10 @@ describe("useAppNavigation", () => {
     it("passes custom state when provided to safeReplaceState and safePushState", () => {
       const customState = { view: "compact" };
       expect(safeReplaceState("#skills", customState)).toBe(true);
-      expect(window.history.replaceState).toHaveBeenCalledWith(
-        customState,
-        "",
-        "#skills",
-      );
+      expect(replaceStateSpy).toHaveBeenCalledWith(customState, "", "#skills");
 
       expect(safePushState("#work", customState)).toBe(true);
-      expect(window.history.pushState).toHaveBeenCalledWith(
-        customState,
-        "",
-        "#work",
-      );
+      expect(pushStateSpy).toHaveBeenCalledWith(customState, "", "#work");
     });
 
     it("catches SecurityError thrown during history.state property access", () => {

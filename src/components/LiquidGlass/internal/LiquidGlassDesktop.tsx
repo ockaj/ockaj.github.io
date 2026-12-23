@@ -207,7 +207,7 @@ function LiquidGlassDesktopInteractive({
       return;
     }
     if (typeof onClick === "function") {
-      (onClick as (event: React.MouseEvent<HTMLElement>) => void)(e);
+      onClick(e);
     }
   };
 

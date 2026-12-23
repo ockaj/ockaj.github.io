@@ -43,7 +43,7 @@ describe("applyDomTranslatePatch", () => {
       contains = vi.fn(() => false);
     }
 
-    (globalThis as { window?: unknown }).window = {} as unknown as Window & typeof globalThis;
+    (globalThis as { window?: unknown }).window = {};
     (globalThis as unknown as { Node: unknown }).Node = FakeNode;
 
     applyDomTranslatePatch();

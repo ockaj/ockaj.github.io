@@ -146,7 +146,7 @@ export default function Navbar() {
             value={active}
             onChange={handleNav}
             layoutId="active-nav-highlight"
-            role={null}
+            listRole={null}
             className="flex items-center gap-1 md:gap-1.5"
           >
             {/* Home Button (Avatar + Name) */}
@@ -186,8 +186,12 @@ export default function Navbar() {
                   key={link.id}
                   value={link.id}
                   tabIndex={0}
-                  onPointerEnter={() => preloadSectionChunk(link.id)}
-                  onFocus={() => preloadSectionChunk(link.id)}
+                  onPointerEnter={() => {
+                    void preloadSectionChunk(link.id);
+                  }}
+                  onFocus={() => {
+                    void preloadSectionChunk(link.id);
+                  }}
                   className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
                   activeClassName="text-text-primary"
                 >

@@ -29,9 +29,9 @@ function ZoomableImage({
     const animationTime = prefersReducedMotion ? 0 : 200;
     const isZoomed = libraryContext.state.scale > 1.01;
     if (isZoomed) {
-      resetTransform(animationTime);
+      void resetTransform(animationTime);
     } else {
-      centerView(2.5, animationTime);
+      void centerView(2.5, animationTime);
     }
   };
 

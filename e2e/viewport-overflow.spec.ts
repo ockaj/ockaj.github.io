@@ -21,7 +21,7 @@ test.describe("Viewport overflow and layout regressions", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await seedLoadedSession(page);
       await page.setViewportSize({ width, height });
-      await page.goto("/", { waitUntil: "networkidle" });
+      await page.goto("/", { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
 
       const { sideways, outside } = await page.evaluate((list) => {
@@ -53,7 +53,7 @@ test.describe("Viewport overflow and layout regressions", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await seedLoadedSession(page);
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
 
     const { navBottom, heroHeadingTop, ctaBottom, flowTop } =
@@ -88,7 +88,7 @@ test.describe("Viewport overflow and layout regressions", () => {
     });
     const page = await context.newPage();
     await seedLoadedSession(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
 
     const { navBottom, heroHeadingTop, flowCount } = await page.evaluate(() => {
@@ -116,7 +116,7 @@ test.describe("Viewport overflow and layout regressions", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await seedLoadedSession(page);
     await page.setViewportSize({ width: 320, height: 844 });
-    await page.goto("/#cv", { waitUntil: "networkidle" });
+    await page.goto("/#cv", { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
 
     const modalTitle = page.locator("#modal-title");

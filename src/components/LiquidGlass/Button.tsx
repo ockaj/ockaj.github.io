@@ -23,9 +23,10 @@ export function LiquidGlassButton({
   const isMobile = useIsMobile();
   const isLink = Boolean(href);
   const isDisabledLink = isLink && Boolean(disabled);
+  const elementTag: "a" | "button" = isLink ? "a" : "button";
   const sharedProps = {
     ...props,
-    as: (isLink ? "a" : "button") as "a" | "button",
+    as: elementTag,
     href: isDisabledLink ? undefined : href,
     disabled: isLink ? undefined : disabled,
     role: isDisabledLink ? "link" : role,

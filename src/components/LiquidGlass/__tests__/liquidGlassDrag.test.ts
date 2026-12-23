@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import type { LiquidGlassDomProps } from "../internal/types";
 import {
   resolveGlassSurfaceProps,
   computeGlassBaseScale,
@@ -266,7 +265,7 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
         animationProps: { onPointerDown: internalOnPointerDown },
         domProps: {
           onPointerDown: externalOnPointerDown,
-        } as unknown as LiquidGlassDomProps,
+        },
       });
 
       expect(isInline).toBe(true);

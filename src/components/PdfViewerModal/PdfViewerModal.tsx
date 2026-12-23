@@ -295,7 +295,7 @@ function PdfViewerModal() {
 
   useEffect(() => {
     if (isOpen && !isMobile) {
-      prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+      void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
     }
   }, [isOpen, isMobile]);
 

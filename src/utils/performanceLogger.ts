@@ -14,11 +14,6 @@ import {
   onLCP,
   onTTFB,
   type MetricWithAttribution,
-  type INPMetricWithAttribution,
-  type CLSMetricWithAttribution,
-  type LCPMetricWithAttribution,
-  type FCPMetricWithAttribution,
-  type TTFBMetricWithAttribution,
 } from "web-vitals/attribution";
 import { requestIdle } from "./idleCallback";
 
@@ -106,7 +101,7 @@ function logWebVital(metric: MetricWithAttribution): void {
 
   switch (metric.name) {
     case "INP": {
-      const inp = metric as INPMetricWithAttribution;
+      const inp = metric;
       const attr = inp.attribution;
 
       console.log("⏱️ Subparts Breakdown:", {
@@ -145,7 +140,7 @@ function logWebVital(metric: MetricWithAttribution): void {
     }
 
     case "CLS": {
-      const cls = metric as CLSMetricWithAttribution;
+      const cls = metric;
       const attr = cls.attribution;
 
       console.log("📐 Layout Shift Diagnostics:", {
@@ -165,7 +160,7 @@ function logWebVital(metric: MetricWithAttribution): void {
     }
 
     case "LCP": {
-      const lcp = metric as LCPMetricWithAttribution;
+      const lcp = metric;
       const attr = lcp.attribution;
 
       console.log("🖼️ LCP Subparts Breakdown:", {
@@ -183,7 +178,7 @@ function logWebVital(metric: MetricWithAttribution): void {
     }
 
     case "FCP": {
-      const fcp = metric as FCPMetricWithAttribution;
+      const fcp = metric;
       const attr = fcp.attribution;
 
       console.log("⚡ FCP Diagnostics:", {
@@ -195,7 +190,7 @@ function logWebVital(metric: MetricWithAttribution): void {
     }
 
     case "TTFB": {
-      const ttfb = metric as TTFBMetricWithAttribution;
+      const ttfb = metric;
       const attr = ttfb.attribution;
 
       console.log("🌐 TTFB Breakdown:", {

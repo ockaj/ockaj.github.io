@@ -46,8 +46,16 @@ export const parseResults = (raw: unknown): CaseStudyResult[] => {
     return raw.flatMap((item) => {
       if (item && typeof item === "object" && "metric" in item) {
         const resultItem = item as { metric?: unknown; description?: unknown };
-        const metric = String(resultItem.metric ?? "").trim();
-        const description = String(resultItem.description ?? "").trim();
+        const metric =
+          typeof resultItem.metric === "string" ||
+          typeof resultItem.metric === "number"
+            ? String(resultItem.metric).trim()
+            : "";
+        const description =
+          typeof resultItem.description === "string" ||
+          typeof resultItem.description === "number"
+            ? String(resultItem.description).trim()
+            : "";
         if (metric) return [{ metric, description }];
       }
       return [];

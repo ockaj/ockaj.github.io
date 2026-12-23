@@ -1,3 +1,9 @@
+function isSizeArray(
+  value: readonly ResizeObserverSize[] | ResizeObserverSize,
+): value is readonly ResizeObserverSize[] {
+  return Array.isArray(value);
+}
+
 export function getResizeEntryDimensions(entry?: ResizeObserverEntry | null): {
   width: number;
   height: number;
@@ -5,9 +11,11 @@ export function getResizeEntryDimensions(entry?: ResizeObserverEntry | null): {
   if (!entry) return { width: 0, height: 0 };
 
   if (entry.borderBoxSize) {
-    const borderBox = Array.isArray(entry.borderBoxSize)
-      ? entry.borderBoxSize[0]
-      : entry.borderBoxSize;
+    const rawBorderBox: readonly ResizeObserverSize[] | ResizeObserverSize =
+      entry.borderBoxSize;
+    const borderBox = isSizeArray(rawBorderBox)
+      ? rawBorderBox[0]
+      : rawBorderBox;
     if (borderBox && borderBox.inlineSize > 0 && borderBox.blockSize > 0) {
       return { width: borderBox.inlineSize, height: borderBox.blockSize };
     }

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const VITALS_SPECS = [/cwv\.spec\.ts$/, /cls\.spec\.ts$/];
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -17,7 +19,25 @@ export default defineConfig({
   },
   projects: [
     {
+      // Functional specs run in parallel across all workers.
       name: "chromium",
+      testIgnore: VITALS_SPECS,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // LCP/INP are timing-sensitive: run only after the parallel suite finishes, one spec at a time.
+      name: "vitals-lcp-inp",
+      testMatch: /cwv\.spec\.ts$/,
+      dependencies: ["chromium"],
+      fullyParallel: false,
+      use: { ...devices["Desktop Chrome"] },
+    },
+    {
+      // CLS is also load-sensitive: run last, after LCP/INP.
+      name: "vitals-cls",
+      testMatch: /cls\.spec\.ts$/,
+      dependencies: ["vitals-lcp-inp"],
+      fullyParallel: false,
       use: { ...devices["Desktop Chrome"] },
     },
   ],

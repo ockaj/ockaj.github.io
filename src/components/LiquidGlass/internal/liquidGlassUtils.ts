@@ -44,11 +44,11 @@ export function createKeyboardClickHandler(
   return (e: KeyboardEvent<HTMLElement>) => {
     if ((e.key === "Enter" || e.key === " ") && onClick) {
       e.preventDefault();
-      const syntheticMouseEvent = Object.create(e);
-      syntheticMouseEvent.type = "click";
-      syntheticMouseEvent.button = 0;
-      syntheticMouseEvent.buttons = 1;
-      onClick(syntheticMouseEvent as MouseEvent<HTMLElement>);
+      const syntheticMouseEvent = Object.assign(
+        Object.create(e) as MouseEvent<HTMLElement>,
+        { type: "click", button: 0, buttons: 1 },
+      );
+      onClick(syntheticMouseEvent);
     }
   };
 }
@@ -295,8 +295,8 @@ export function resolveGlassSurfaceProps({
 
   const tagProps = mergeProps<GlassTagElement>(
     baseSurfaceProps,
-    animationProps as LiquidGlassTagProps | undefined,
-    domProps as LiquidGlassTagProps | undefined,
+    animationProps,
+    domProps,
     { onDragStart: preventDefaultOnDragStart },
   ) as LiquidGlassTagProps;
 

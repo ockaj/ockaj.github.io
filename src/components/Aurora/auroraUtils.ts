@@ -94,8 +94,8 @@ export function normalizeStops(
   if (!stops || !Array.isArray(stops)) return DEFAULT_COLOR_STOPS;
   const valid: string[] = [];
   for (let i = 0; i < stops.length && valid.length < MAX_STOPS; i++) {
-    const item = stops[i];
-    if (item) valid.push(String(item));
+    const item: unknown = stops[i];
+    if (typeof item === "string" && item) valid.push(item);
   }
   if (valid.length >= 2) return valid;
   if (valid.length === 1) return [valid[0], valid[0]];

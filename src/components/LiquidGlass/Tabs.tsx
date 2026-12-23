@@ -21,7 +21,7 @@ function Tabs<T extends TabValue>({
   highlightClassName = "navbar-highlight-flat",
   highlightStyle = DEFAULT_STYLE,
   style,
-  role = "tablist",
+  listRole = "tablist",
   ...rest
 }: Readonly<TabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
@@ -42,7 +42,7 @@ function Tabs<T extends TabValue>({
       highlightClassName={highlightClassName}
       highlightStyle={highlightStyle}
       style={style}
-      role={role}
+      role={listRole}
       htmlProps={rest}
     >
       {children}

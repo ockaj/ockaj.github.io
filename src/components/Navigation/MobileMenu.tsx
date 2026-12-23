@@ -161,7 +161,7 @@ function MobileMenu({
             onChange={onChange}
             layoutId="active-mobile-nav-highlight"
             orientation="vertical"
-            role={null}
+            listRole={null}
             className="flex flex-col gap-1.5"
           >
             {allLinks.map((link) => {

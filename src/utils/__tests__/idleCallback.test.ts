@@ -18,7 +18,7 @@ describe("idleCallback seam and fallbacks", () => {
 
   describe("requestIdle", () => {
     it("falls back to setTimeout when native requestIdleCallback is undefined or missing", () => {
-      const callback = vi.fn();
+      const callback = vi.fn<(deadline: IdleDeadline) => void>();
 
       // @ts-expect-error Mock window without native idle methods
       globalThis.window = {
@@ -42,7 +42,7 @@ describe("idleCallback seam and fallbacks", () => {
     });
 
     it("evaluates didTimeout accurately when timeout deadline has elapsed in fallback mode", () => {
-      const callback = vi.fn();
+      const callback = vi.fn<(deadline: IdleDeadline) => void>();
       let simulatedTime = 1000;
 
       // @ts-expect-error Mock performance with controllable time
@@ -96,7 +96,7 @@ describe("idleCallback seam and fallbacks", () => {
     });
 
     it("handles invalid or non-numeric timeout options safely", () => {
-      const callback = vi.fn();
+      const callback = vi.fn<(deadline: IdleDeadline) => void>();
 
       // @ts-expect-error Mock window
       globalThis.window = {

@@ -3,6 +3,7 @@ import { cancelFrame, frame, m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import { useResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { cn } from "cn";
@@ -113,6 +114,22 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
     }
   };
 
+  const syncScrollableTabIndex = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth + 1) {
+      el.setAttribute("tabindex", "0");
+    } else {
+      el.removeAttribute("tabindex");
+    }
+  };
+
+  useResizeObserver(containerRef, syncScrollableTabIndex);
+
+  useEffect(() => {
+    syncScrollableTabIndex();
+  }, [tags]);
+
   useEffect(() => {
     return () => {
       if (isScrollWriteScheduledRef.current) {
@@ -159,7 +176,6 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
       ref={containerRef}
       role="region"
       aria-label="Process tags"
-      tabIndex={0}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

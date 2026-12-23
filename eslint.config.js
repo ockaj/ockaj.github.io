@@ -9,6 +9,10 @@ import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
 import sonarjs from "eslint-plugin-sonarjs";
 import eslintPluginTailwindcss from "eslint-plugin-tailwindcss";
+import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
+import jsxA11yX from "eslint-plugin-jsx-a11y-x";
+import vitest from "@vitest/eslint-plugin";
+import playwright from "eslint-plugin-playwright";
 
 import { boundaryConfigs } from "./eslint/boundaries.js";
 
@@ -25,12 +29,14 @@ export default defineConfig(
   {
     extends: [
       js.configs.recommended,
-      ...tseslint.configs.recommended,
+      ...tseslint.configs.recommendedTypeChecked,
       eslintReact.configs["recommended-typescript"],
       sonarjs.configs.recommended,
       reactGoogleTranslate.configs.recommended,
       eslintPluginTailwindcss.configs["flat/recommended"] ||
         eslintPluginTailwindcss.configs.recommended,
+      comments.recommended,
+      jsxA11yX.configs.recommended,
     ],
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
@@ -74,6 +80,9 @@ export default defineConfig(
       "tailwindcss/no-custom-classname": "off",
       "tailwindcss/no-unnecessary-arbitrary-value": "warn",
       "tailwindcss/no-arbitrary-value": "warn",
+
+      // Require reasons on eslint-disable directives
+      "@eslint-community/eslint-comments/require-description": "warn",
     },
     settings: {
       react: {
@@ -94,6 +103,15 @@ export default defineConfig(
     },
   },
   {
+    files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+    ignores: ["e2e/**"],
+    plugins: { vitest },
+    rules: {
+      ...vitest.configs.recommended.rules,
+    },
+  },
+  {
+    ...playwright.configs["flat/recommended"],
     files: ["e2e/**/*.ts", "playwright.config.ts"],
     languageOptions: {
       ecmaVersion: 2023,
@@ -103,6 +121,7 @@ export default defineConfig(
       },
     },
     rules: {
+      ...playwright.configs["flat/recommended"].rules,
       "no-empty": ["error", { allowEmptyCatch: true }],
       "react-hooks/rules-of-hooks": "off",
       "react-refresh/only-export-components": "off",

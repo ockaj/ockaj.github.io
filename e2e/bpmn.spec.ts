@@ -5,7 +5,7 @@ test.describe("BPMN Hotkey, Footer Trigger, Diagram & Mobile Guard", () => {
     page,
   }) => {
     await seedLoadedSession(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await expect(page.locator("#main-content")).toBeVisible();
 
     await page.locator("body").click();
@@ -30,7 +30,7 @@ test.describe("BPMN Hotkey, Footer Trigger, Diagram & Mobile Guard", () => {
     page,
   }) => {
     await seedLoadedSession(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/", { waitUntil: "load" });
     await expect(page.locator("#main-content")).toBeVisible();
 
     const footerBtn = page.getByRole("button", {

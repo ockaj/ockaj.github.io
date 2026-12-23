@@ -8,6 +8,13 @@
  */
 let isPatched = false;
 
+function saveNodeMethod<
+  K extends "removeChild" | "insertBefore" | "appendChild",
+>(key: K): Node[K] {
+  const fn: unknown = Reflect.get(Node.prototype, key);
+  return fn as Node[K];
+}
+
 export function applyDomTranslatePatch(): void {
   if (
     isPatched ||
@@ -19,7 +26,7 @@ export function applyDomTranslatePatch(): void {
   }
   isPatched = true;
 
-  const originalRemoveChild = Node.prototype.removeChild;
+  const originalRemoveChild = saveNodeMethod("removeChild");
   Node.prototype.removeChild = function <T extends Node>(
     this: Node,
     child: T,
@@ -45,8 +52,8 @@ export function applyDomTranslatePatch(): void {
     return originalRemoveChild.call(this, child) as T;
   };
 
-  const originalInsertBefore = Node.prototype.insertBefore;
-  const originalAppendChild = Node.prototype.appendChild;
+  const originalInsertBefore = saveNodeMethod("insertBefore");
+  const originalAppendChild = saveNodeMethod("appendChild");
 
   Node.prototype.insertBefore = function <T extends Node>(
     this: Node,

@@ -1,4 +1,13 @@
+import type { Locator } from "@playwright/test";
 import { test, expect, seedLoadedSession } from "./fixtures";
+
+async function requireBoundingBox(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error("Expected locator to have a non-null bounding box");
+  }
+  return box;
+}
 
 test.describe("Navigation & SPA Routing", () => {
   test.beforeEach(async ({ page }) => {
@@ -41,11 +50,8 @@ test.describe("Navigation & SPA Routing", () => {
 
     await expect(pill).toHaveClass(/navbar-highlight-flat/);
 
-    const homeBox = await homeTab.boundingBox();
-    const faqBox = await faqTab.boundingBox();
-    expect(homeBox).not.toBeNull();
-    expect(faqBox).not.toBeNull();
-    if (!homeBox || !faqBox) return;
+    const homeBox = await requireBoundingBox(homeTab);
+    const faqBox = await requireBoundingBox(faqTab);
 
     await page.mouse.move(
       homeBox.x + homeBox.width / 2,
@@ -63,8 +69,9 @@ test.describe("Navigation & SPA Routing", () => {
     // Must not navigate mid-drag, and must maintain expanded pill height
     await expect(page).not.toHaveURL(/#faq$/);
     await expect(faqTab).toHaveClass(/text-text-primary/);
-    const midPillBox = await pill.boundingBox();
-    expect(midPillBox?.height).toBeGreaterThan(faqBox.height + 6);
+    await expect
+      .poll(async () => (await pill.boundingBox())?.height ?? 0)
+      .toBeGreaterThan(faqBox.height + 6);
 
     // Settle over FAQ past VELOCITY_PAUSE_TIMEOUT_MS (80ms) via browser timer before releasing
     await page.evaluate(
@@ -84,9 +91,7 @@ test.describe("Navigation & SPA Routing", () => {
   }) => {
     const nav = page.getByRole("navigation", { name: "Main Navigation" });
     const faqTab = nav.getByRole("button", { name: "FAQ" });
-    const faqBox = await faqTab.boundingBox();
-    expect(faqBox).not.toBeNull();
-    if (!faqBox) return;
+    const faqBox = await requireBoundingBox(faqTab);
 
     await page.evaluate(
       ({ x, y }) => {
@@ -141,11 +146,8 @@ test.describe("Navigation & SPA Routing", () => {
     const homeTab = nav.getByRole("button", { name: "Home" });
     const faqTab = nav.getByRole("button", { name: "FAQ" });
 
-    const homeBox = await homeTab.boundingBox();
-    const faqBox = await faqTab.boundingBox();
-    expect(homeBox).not.toBeNull();
-    expect(faqBox).not.toBeNull();
-    if (!homeBox || !faqBox) return;
+    const homeBox = await requireBoundingBox(homeTab);
+    const faqBox = await requireBoundingBox(faqTab);
 
     await page.mouse.move(
       homeBox.x + homeBox.width / 2,
@@ -165,9 +167,7 @@ test.describe("Navigation & SPA Routing", () => {
           window.setTimeout(resolve, 120);
         }),
     );
-    const pressedPill = await pill.boundingBox();
-    expect(pressedPill).not.toBeNull();
-    if (!pressedPill) return;
+    const pressedPill = await requireBoundingBox(pill);
 
     const maxWidthPromise = page.evaluate(
       () =>
@@ -219,48 +219,49 @@ test.describe("Navigation & SPA Routing", () => {
     await expect(homeTab).toHaveCSS("touch-action", "none");
     await expect(faqTab).toHaveCSS("touch-action", "pan-y");
 
-    const homeBox = await homeTab.boundingBox();
-    const faqBox = await faqTab.boundingBox();
-    expect(homeBox).not.toBeNull();
-    expect(faqBox).not.toBeNull();
-    if (!homeBox || !faqBox) {
-      await context.close();
-      return;
-    }
+    try {
+      const homeBox = await requireBoundingBox(homeTab);
+      const faqBox = await requireBoundingBox(faqTab);
 
-    const cdp = await context.newCDPSession(page);
-    const startX = homeBox.x + homeBox.width / 2;
-    const startY = homeBox.y + homeBox.height / 2;
-    const endX = faqBox.x + faqBox.width / 2;
+      const cdp = await context.newCDPSession(page);
+      const startX = homeBox.x + homeBox.width / 2;
+      const startY = homeBox.y + homeBox.height / 2;
+      const endX = faqBox.x + faqBox.width / 2;
 
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: startX, y: startY, id: 1 }],
-    });
-    for (let i = 1; i <= 12; i++) {
       await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [
-          { x: startX + ((endX - startX) * i) / 12, y: startY + i * 3, id: 1 },
-        ],
+        type: "touchStart",
+        touchPoints: [{ x: startX, y: startY, id: 1 }],
       });
-    }
-    await expect(faqTab).toHaveClass(/text-text-primary/);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          window.setTimeout(resolve, 120);
-        }),
-    );
-    await cdp.send("Input.dispatchTouchEvent", {
-      type: "touchEnd",
-      touchPoints: [],
-    });
+      for (let i = 1; i <= 12; i++) {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [
+            {
+              x: startX + ((endX - startX) * i) / 12,
+              y: startY + i * 3,
+              id: 1,
+            },
+          ],
+        });
+      }
+      await expect(faqTab).toHaveClass(/text-text-primary/);
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            window.setTimeout(resolve, 120);
+          }),
+      );
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
 
-    await expect(page).toHaveURL(/#faq$/);
-    await expect(faqTab).toHaveCSS("touch-action", "none");
-    await expect(homeTab).toHaveCSS("touch-action", "pan-y");
-    await context.close();
+      await expect(page).toHaveURL(/#faq$/);
+      await expect(faqTab).toHaveCSS("touch-action", "none");
+      await expect(homeTab).toHaveCSS("touch-action", "pan-y");
+    } finally {
+      await context.close();
+    }
   });
 
   test("snaps immediately with zero expansion when dragging under prefers-reduced-motion", async ({
@@ -280,34 +281,31 @@ test.describe("Navigation & SPA Routing", () => {
     const homeTab = nav.getByRole("button", { name: "Home" });
     const faqTab = nav.getByRole("button", { name: "FAQ" });
 
-    const homeBox = await homeTab.boundingBox();
-    const faqBox = await faqTab.boundingBox();
-    expect(homeBox).not.toBeNull();
-    expect(faqBox).not.toBeNull();
-    if (!homeBox || !faqBox) {
+    try {
+      const homeBox = await requireBoundingBox(homeTab);
+      const faqBox = await requireBoundingBox(faqTab);
+
+      await page.mouse.move(
+        homeBox.x + homeBox.width / 2,
+        homeBox.y + homeBox.height / 2,
+      );
+      await page.mouse.down();
+      await page.mouse.move(
+        faqBox.x + faqBox.width / 2,
+        faqBox.y + faqBox.height / 2,
+        { steps: 5 },
+      );
+
+      const midPill = await pill.boundingBox();
+      expect(midPill?.height).toBeCloseTo(faqBox.height, 0);
+
+      await page.mouse.up();
+      await expect(page).toHaveURL(/#faq$/);
+      const endPill = await pill.boundingBox();
+      expect(endPill?.x).toBeCloseTo(faqBox.x, 0);
+      expect(endPill?.width).toBeCloseTo(faqBox.width, 0);
+    } finally {
       await context.close();
-      return;
     }
-
-    await page.mouse.move(
-      homeBox.x + homeBox.width / 2,
-      homeBox.y + homeBox.height / 2,
-    );
-    await page.mouse.down();
-    await page.mouse.move(
-      faqBox.x + faqBox.width / 2,
-      faqBox.y + faqBox.height / 2,
-      { steps: 5 },
-    );
-
-    const midPill = await pill.boundingBox();
-    expect(midPill?.height).toBeCloseTo(faqBox.height, 0);
-
-    await page.mouse.up();
-    await expect(page).toHaveURL(/#faq$/);
-    const endPill = await pill.boundingBox();
-    expect(endPill?.x).toBeCloseTo(faqBox.x, 0);
-    expect(endPill?.width).toBeCloseTo(faqBox.width, 0);
-    await context.close();
   });
 });

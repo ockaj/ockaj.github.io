@@ -1,9 +1,4 @@
-import {
-  test,
-  expect,
-  seedLoadedSession,
-  skipLoadingScreen,
-} from "./fixtures";
+import { test, expect, seedLoadedSession, skipLoadingScreen } from "./fixtures";
 
 test.describe("Session Storage & Zero-Flash Loading", () => {
   test("shows LoadingScreen on fresh visit and hides it on skip", async ({
@@ -48,5 +43,6 @@ test.describe("Session Storage & Zero-Flash Loading", () => {
 
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await skipLoadingScreen(page);
+    await expect(page.locator("#main-content")).toBeVisible();
   });
 });

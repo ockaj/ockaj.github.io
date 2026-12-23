@@ -29,7 +29,7 @@ export interface TabsShellProps<T extends TabValue = TabValue> extends Omit<
   variant?: TabVariant;
   highlightClassName?: string;
   highlightStyle?: CSSProperties;
-  role?: string | null;
+  listRole?: string | null;
 }
 
 interface TabsProviderProps {

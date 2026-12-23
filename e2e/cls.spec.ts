@@ -20,18 +20,12 @@ function formatClsFailure(
   return `${label}: CLS ${cls.value.toFixed(4)} >= ${CLS_BUDGET}${suffix}`;
 }
 
-async function assertFullFlowCls(
-  page: import("@playwright/test").Page,
-): Promise<void> {
+async function measureFullFlowCls(page: import("@playwright/test").Page) {
   await installWebVitals(page);
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await skipLoadingScreen(page);
 
   const initial = await readWebVitals(page);
-  expect(
-    initial.cls.value,
-    formatClsFailure("Initial load", initial.cls),
-  ).toBeLessThan(CLS_BUDGET);
 
   const sections = [
     "#home",
@@ -44,19 +38,11 @@ async function assertFullFlowCls(
   ];
   for (const sectionId of sections) {
     const section = page.locator(sectionId);
-    if (await section.isVisible().catch(() => false)) {
-      await section.scrollIntoViewIfNeeded();
-      await expect(section)
-        .toBeInViewport({ timeout: 2000 })
-        .catch(() => {});
-    }
+    await section.scrollIntoViewIfNeeded();
+    await expect(section).toBeVisible();
   }
 
   const afterScroll = await readWebVitals(page, { finalize: true });
-  expect(
-    afterScroll.cls.value,
-    formatClsFailure("After full scroll", afterScroll.cls),
-  ).toBeLessThan(CLS_BUDGET);
 
   // Full navigation intentionally resets `web-vitals` so cold `/#contact` anchor-jump CLS is measured independently.
   await page.goto("/#contact", { waitUntil: "load" });
@@ -64,10 +50,8 @@ async function assertFullFlowCls(
   await page.evaluate(() => document.fonts.ready);
 
   const afterAnchorJump = await readWebVitals(page, { finalize: true });
-  expect(
-    afterAnchorJump.cls.value,
-    formatClsFailure("Anchor jump (/#contact)", afterAnchorJump.cls),
-  ).toBeLessThan(CLS_BUDGET);
+
+  return { initial, afterScroll, afterAnchorJump };
 }
 
 test.describe("Cumulative Layout Shift (CLS)", () => {
@@ -76,7 +60,20 @@ test.describe("Cumulative Layout Shift (CLS)", () => {
   test("stays below 0.05 across initial load, full scroll, and anchor jump on desktop", async ({
     page,
   }) => {
-    await assertFullFlowCls(page);
+    const { initial, afterScroll, afterAnchorJump } =
+      await measureFullFlowCls(page);
+    expect(
+      initial.cls.value,
+      formatClsFailure("Initial load", initial.cls),
+    ).toBeLessThan(CLS_BUDGET);
+    expect(
+      afterScroll.cls.value,
+      formatClsFailure("After full scroll", afterScroll.cls),
+    ).toBeLessThan(CLS_BUDGET);
+    expect(
+      afterAnchorJump.cls.value,
+      formatClsFailure("Anchor jump (/#contact)", afterAnchorJump.cls),
+    ).toBeLessThan(CLS_BUDGET);
   });
 
   test.describe("Mobile (375×812, 4x CPU slowdown)", () => {
@@ -94,7 +91,20 @@ test.describe("Cumulative Layout Shift (CLS)", () => {
     test("stays below 0.05 across initial load, full scroll, and anchor jump on mobile", async ({
       page,
     }) => {
-      await assertFullFlowCls(page);
+      const { initial, afterScroll, afterAnchorJump } =
+        await measureFullFlowCls(page);
+      expect(
+        initial.cls.value,
+        formatClsFailure("Initial load", initial.cls),
+      ).toBeLessThan(CLS_BUDGET);
+      expect(
+        afterScroll.cls.value,
+        formatClsFailure("After full scroll", afterScroll.cls),
+      ).toBeLessThan(CLS_BUDGET);
+      expect(
+        afterAnchorJump.cls.value,
+        formatClsFailure("Anchor jump (/#contact)", afterAnchorJump.cls),
+      ).toBeLessThan(CLS_BUDGET);
     });
   });
 });
