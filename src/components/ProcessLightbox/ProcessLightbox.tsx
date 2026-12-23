@@ -64,6 +64,7 @@ const TRANSFORM_CONTAINER_STYLE: React.CSSProperties = {
 };
 const DIALOG_POPUP_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
+  contain: "layout style paint",
 };
 
 const FOOTER_DESCRIPTION_VARIANTS = createDirectionalFadeVariants(
