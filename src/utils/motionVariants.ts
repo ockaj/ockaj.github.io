@@ -60,23 +60,15 @@ export const cardStaggerVariants = {
 };
 
 export const modalVariants: Variants = {
-  hidden: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => {
-    let scale = 0.95;
-    if (custom.prefersReducedMotion) {
-      scale = 1;
-    } else if (custom.isMobile) {
-      scale = 0.96;
-    }
-    return {
-      opacity: 0,
-      scale,
-      y: 0,
-      pointerEvents: "none",
-      transition: custom.prefersReducedMotion
-        ? REDUCED_MOTION_TRANSITION
-        : SPRING.exit,
-    };
-  },
+  hidden: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => ({
+    opacity: 0,
+    scale: custom.prefersReducedMotion ? 1 : 0.98,
+    y: 0,
+    pointerEvents: "none",
+    transition: custom.prefersReducedMotion
+      ? REDUCED_MOTION_TRANSITION
+      : SPRING.exit,
+  }),
   visible: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => ({
     opacity: 1,
     scale: 1,
