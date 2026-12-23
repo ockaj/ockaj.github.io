@@ -17,7 +17,7 @@ import {
 } from "../../data/processItems";
 import { cn } from "cn";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
-import { EASE, SPRING } from "../../utils/springConfig";
+import { SPRING, TRANSITION } from "../../utils/springConfig";
 import { isBoneyardBuild } from "../../utils/boneyard";
 import ProcessCardHeader from "./ProcessCardHeader";
 import ProcessVariantStage from "./ProcessVariantStage";
@@ -353,8 +353,7 @@ function ProcessMobileCarousel({
       hasNudgedRef.current = true;
 
       animate(nudgeX, -22, {
-        duration: 0.28,
-        ease: EASE.inOut,
+        ...TRANSITION.nudgePull,
         onComplete: () => {
           if (!cancelled) {
             animate(nudgeX, 0, SPRING.nudge);

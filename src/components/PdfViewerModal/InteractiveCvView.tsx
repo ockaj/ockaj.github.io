@@ -326,7 +326,7 @@ function CvLanguagesSection({
 }
 
 const CONTACT_PILL_CLASS =
-  "inline-flex h-8 items-center px-3.5 text-sm font-normal text-muted";
+  "inline-flex min-h-8 items-center p-optical-compact-1.5 pill-icon-start text-sm font-normal text-muted";
 
 const CV_LANGS = ["en", "sk"] as const;
 
@@ -413,7 +413,9 @@ export function InteractiveCvView({
     setHasMountedAlternate(true);
   }
 
-  const visibleLangs = hasMountedAlternate ? CV_LANGS : ([initialLang] as const);
+  const visibleLangs = hasMountedAlternate
+    ? CV_LANGS
+    : ([initialLang] as const);
 
   const handleLangChange = (val: string | number) => {
     onLangChange(val as "en" | "sk");
@@ -535,7 +537,7 @@ export function InteractiveCvView({
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
-                className="isolate inline-flex items-center rounded-xl bg-surface/85 p-1 shadow-inset-border select-none"
+                className="isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none"
               >
                 <Tab
                   value="en"

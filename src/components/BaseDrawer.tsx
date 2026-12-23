@@ -8,6 +8,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { X } from "./Icons";
+import { SurfaceSheenOverlay } from "./SurfaceSheenOverlay";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
 import { useOverlay } from "../hooks/useAppNavigation";
@@ -22,10 +23,6 @@ interface BaseDrawerProps {
   hashId?: string;
   onExitComplete?: () => void;
 }
-
-const DRAWER_SHEEN_OVERLAY = (
-  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-white/5 to-transparent" />
-);
 
 interface DrawerHeaderProps {
   readonly title: string;
@@ -174,7 +171,7 @@ function BaseDrawer({
               className="relative flex size-full min-h-0 flex-col"
               onScrollCapture={handleScrollCapture}
             >
-              {DRAWER_SHEEN_OVERLAY}
+              <SurfaceSheenOverlay />
 
               <DrawerHeader
                 title={title}

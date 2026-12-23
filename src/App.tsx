@@ -18,7 +18,11 @@ import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
-import { isMobileViewport, useIsMobile } from "./hooks/useMediaQuery";
+import {
+  isMobileViewport,
+  useIsMobile,
+  usePrefersReducedMotion,
+} from "./hooks/useMediaQuery";
 import { useNavigation } from "./hooks/useAppNavigation";
 import { useDynamicFavicon } from "./hooks/useDynamicFavicon";
 import { useAppStore } from "./store/useAppStore";
@@ -305,6 +309,7 @@ function useSectionChunkWarmup(isLoading: boolean) {
 
 function App() {
   const isLoading = useAppStore((state) => state.isLoading);
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   useNavigation(isLoading);
   useDynamicFavicon();
@@ -312,7 +317,7 @@ function App() {
 
   return (
     <LazyMotion features={domMax} strict>
-      <AnimatePresence>
+      <AnimatePresence custom={prefersReducedMotion}>
         {isLoading ? (
           <LoadingScreen key="loading-screen" onComplete={completeLoading} />
         ) : null}

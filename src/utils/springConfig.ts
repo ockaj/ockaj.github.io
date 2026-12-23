@@ -178,4 +178,35 @@ export const SPRING = {
     bounce: 0,
     restDelta: 0.001,
   },
+  /** MetricCountUp critically damped count spring (standard < 100) */
+  countUp: {
+    type: "spring" as const,
+    duration: 0.5,
+    bounce: 0,
+  },
+  /** MetricCountUp critically damped count spring (large >= 100) */
+  countUpLarge: {
+    type: "spring" as const,
+    duration: 0.65,
+    bounce: 0,
+  },
+} as const;
+
+/** Standardized non-spring tween transitions */
+export const TRANSITION = {
+  /** Mobile carousel initial swipe affordance pull-back */
+  nudgePull: {
+    duration: 0.28,
+    ease: EASE.inOut,
+  },
+  /** LoadingScreen header entrance */
+  loadingHeader: {
+    duration: 0.6,
+    ease: EASE.out,
+  },
+  /** LoadingMethodologyChecklist indicator & ticker transition */
+  loadingStep: {
+    duration: 0.2,
+    ease: EASE.out,
+  },
 } as const;

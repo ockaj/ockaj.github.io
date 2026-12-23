@@ -297,3 +297,28 @@ export const loadingNodePulseTransition = (active: boolean) => ({
     ease: EASE.inOut,
   },
 });
+
+export const loadingScreenVariants: Variants = {
+  visible: { opacity: 1 },
+  exit: (prefersReducedMotion: boolean | null) => ({
+    opacity: 0,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
+  }),
+};
+
+export const pdfActionsVariants: Variants = {
+  hidden: (prefersReducedMotion: boolean | null) => ({
+    opacity: 0,
+    scale: prefersReducedMotion ? 1 : 0.92,
+  }),
+  visible: (prefersReducedMotion: boolean | null) => ({
+    opacity: 1,
+    scale: 1,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.stage,
+  }),
+  exit: (prefersReducedMotion: boolean | null) => ({
+    opacity: 0,
+    scale: prefersReducedMotion ? 1 : 0.92,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
+  }),
+};

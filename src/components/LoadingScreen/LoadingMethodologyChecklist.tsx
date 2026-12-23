@@ -1,7 +1,7 @@
 import { m } from "motion/react";
 import { cn } from "cn";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
-import { EASE } from "../../utils/springConfig";
+import { TRANSITION } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { BPMN_STEPS } from "./loadingData";
 
@@ -37,7 +37,7 @@ export default function LoadingMethodologyChecklist({
   const collapsedScale = prefersReducedMotion ? 1 : 0.85;
   const indicatorTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
-    : { ease: EASE.out, duration: 0.2 };
+    : TRANSITION.loadingStep;
   const mobileTickerTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
     : indicatorTransition;

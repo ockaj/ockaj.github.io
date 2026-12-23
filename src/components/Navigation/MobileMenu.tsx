@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "../Icons";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import {
   mobileMenuBackdropVariants,
   mobileMenuPanelVariants,
@@ -148,13 +149,13 @@ function MobileMenu({
         inert={!isOpen}
         id="mobile-nav-panel"
         aria-label="Mobile Navigation"
-        className="pointer-events-auto relative isolate z-50 mt-2 w-full max-w-85vw overflow-hidden rounded-3xl bg-surface/55 shadow-drawer ring-1 ring-white/8 backdrop-blur-xl backdrop-saturate-150 ring-inset md:hidden"
+        className="pointer-events-auto relative z-50 mt-2 w-full max-w-85vw md:hidden"
       >
-        <span
-          aria-hidden="true"
-          className="liquid-glass-vertical-rim pointer-events-none absolute inset-0 z-0 rounded-3xl shadow-inner-glass"
-        />
-        <div className="no-scrollbar relative z-10 max-h-mobile-panel w-full overflow-y-auto overscroll-contain p-3">
+        <StaticGlass
+          roundedClass="rounded-3xl"
+          className="w-full bg-surface/55 shadow-drawer backdrop-blur-xl backdrop-saturate-150"
+          innerClassName="no-scrollbar max-h-mobile-panel w-full overflow-y-auto overscroll-contain p-3"
+        >
           <Tabs
             value={active}
             onChange={onChange}
@@ -179,7 +180,7 @@ function MobileMenu({
               );
             })}
           </Tabs>
-        </div>
+        </StaticGlass>
       </m.div>
     </>
   );

@@ -6,6 +6,7 @@ import {
   type AnimationPlaybackControls,
 } from "motion/react";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import { SPRING } from "../../utils/springConfig";
 
 interface MetricCountUpProps {
   value: string;
@@ -134,14 +135,11 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
     const el = containerRef.current;
     if (!el) return;
 
-    const springDuration = Math.abs(target) >= 100 ? 0.65 : 0.5;
+    const countUpSpring =
+      Math.abs(target) >= 100 ? SPRING.countUpLarge : SPRING.countUp;
     let controls: AnimationPlaybackControls | null = null;
     const stopObserving = observeOnceInView(el, () => {
-      controls = animate(count, target, {
-        type: "spring",
-        duration: springDuration,
-        bounce: 0,
-      });
+      controls = animate(count, target, countUpSpring);
     });
 
     return () => {

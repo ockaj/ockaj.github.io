@@ -3,6 +3,7 @@ import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X, Download, ExternalLink, FileText, Loader2 } from "../Icons";
 import DialogBackdrop from "../DialogBackdrop";
+import { SurfaceSheenOverlay } from "../SurfaceSheenOverlay";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import {
@@ -12,11 +13,7 @@ import {
 import { useModal } from "../../hooks/useAppNavigation";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
-import {
-  REDUCED_MOTION_TRANSITION,
-  modalVariants,
-} from "../../utils/motionVariants";
-import { SPRING } from "../../utils/springConfig";
+import { modalVariants, pdfActionsVariants } from "../../utils/motionVariants";
 import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
 
@@ -24,10 +21,6 @@ const MODAL_CONTAINER_STYLE: React.CSSProperties = {
   transformOrigin: "center center",
   contain: "layout style paint",
 };
-
-const MODAL_SHEEN_OVERLAY = (
-  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-1/2 bg-linear-to-b from-white/5 to-transparent" />
-);
 
 function PdfModalTitle() {
   return (
@@ -113,24 +106,11 @@ function PdfModalDesktopActions({
         {activeTab === "pdf" ? (
           <m.div
             key="pdf-actions"
-            initial={{
-              opacity: 0,
-              scale: prefersReducedMotion ? 1 : 0.92,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-              transition: prefersReducedMotion
-                ? REDUCED_MOTION_TRANSITION
-                : SPRING.stage,
-            }}
-            exit={{
-              opacity: 0,
-              scale: prefersReducedMotion ? 1 : 0.92,
-              transition: prefersReducedMotion
-                ? REDUCED_MOTION_TRANSITION
-                : SPRING.exit,
-            }}
+            custom={prefersReducedMotion}
+            variants={pdfActionsVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             className="flex items-center gap-2"
           >
             <PdfModalDownloadButton size={16} />
@@ -166,7 +146,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
         onChange={onTabChange}
         layoutId="active-viewer-tab"
         aria-label="CV view format"
-        className="isolate flex items-center gap-0.5 rounded-full bg-white/3 p-1.5 shadow-inset-border"
+        className="isolate flex items-center gap-0.5 rounded-full bg-surface/90 p-1.5 shadow-inset-border"
       >
         <DraggableTab
           id="tab-pdf"
@@ -365,7 +345,7 @@ function PdfViewerModal() {
               >
                 <div className="flex size-full flex-col">
                   {/* Specular sheen header overlay */}
-                  {MODAL_SHEEN_OVERLAY}
+                  <SurfaceSheenOverlay />
 
                   {/* Header */}
                   <div className="relative z-30 flex flex-col items-center justify-between gap-3 border-b border-white/8 px-4 pt-safe-4 pb-3 md:grid md:grid-cols-header md:items-center md:px-6 md:py-4">

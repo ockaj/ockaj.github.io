@@ -3,6 +3,7 @@ import { m, AnimatePresence } from "motion/react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../Icons";
 import DialogBackdrop from "../DialogBackdrop";
+import { SurfaceSheenOverlay } from "../SurfaceSheenOverlay";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnDiagram from "./BpmnDiagram";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -62,7 +63,7 @@ export default function BpmnOverlay() {
               >
                 <div className="relative flex size-full flex-col">
                   {/* Specular sheen header overlay matching CV modal */}
-                  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-32 bg-linear-to-b from-white/5 to-transparent" />
+                  <SurfaceSheenOverlay />
 
                   {/* Part 1: Gridless Header Area */}
                   <div className="relative z-30 flex w-full shrink-0 items-center justify-between border-b border-white/8 p-5 md:px-8 md:py-5">

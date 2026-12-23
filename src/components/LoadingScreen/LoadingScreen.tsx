@@ -11,20 +11,13 @@ import { BPMN_STEPS } from "./loadingData";
 import {
   REDUCED_MOTION_TRANSITION,
   SECTION_ANIMATE,
+  loadingScreenVariants,
 } from "../../utils/motionVariants";
-import { EASE, SPRING } from "../../utils/springConfig";
+import { TRANSITION } from "../../utils/springConfig";
 
 const HEADER_INITIAL_MOTION = { opacity: 0, y: -10 };
 const HEADER_INITIAL_REDUCED = { opacity: 0, y: 0 };
-const HEADER_TRANSITION = { duration: 0.6, ease: EASE.out };
-const LOADING_EXIT_MOTION = {
-  opacity: 0,
-  transition: SPRING.exit,
-};
-const LOADING_EXIT_REDUCED = {
-  opacity: 0,
-  transition: REDUCED_MOTION_TRANSITION,
-};
+const HEADER_TRANSITION = TRANSITION.loadingHeader;
 
 interface LoadingScreenProps {
   onComplete: () => void;
@@ -245,8 +238,10 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
       aria-busy="true"
       aria-label="Loading portfolio system models"
       className="fixed inset-0 z-9999 flex flex-col justify-between overflow-hidden bg-bg p-6 contain-strict select-none md:p-12"
-      initial={{ opacity: 1 }}
-      exit={prefersReducedMotion ? LOADING_EXIT_REDUCED : LOADING_EXIT_MOTION}
+      custom={prefersReducedMotion}
+      variants={loadingScreenVariants}
+      initial="visible"
+      exit="exit"
     >
       {/* Background aesthetics */}
       <StaticLoadingBackground />

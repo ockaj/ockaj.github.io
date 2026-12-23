@@ -145,7 +145,7 @@ function ProcessDesktopControls() {
                   type="button"
                   onClick={handleShowMore}
                   roundedClass="rounded-full"
-                  className="group/more-btn flex min-h-10 cursor-pointer items-center justify-center p-optical-compact-2.5 text-xs font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
+                  className="group/more-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
                   ariaLabel="Show more process topics"
                 >
                   <span className="flex items-center gap-1.5">
