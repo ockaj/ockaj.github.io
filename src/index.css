@@ -17,6 +17,10 @@
   --color-dispersion-cyan: oklch(85% 0.12 215 / 0.08);
   --color-dispersion-amber: oklch(85% 0.14 75 / 0.06);
 
+  /* BPMN interactive node hover */
+  --color-bpmn-hover-fill: #c0e6ff;
+  --color-bpmn-hover-stroke: #0d4a7a;
+
   /* Typography */
   --text-headline-hero: clamp(3.5rem, 8vw, 6rem);
   --text-headline-section: clamp(1.625rem, 4.5vw, 3rem);
@@ -27,11 +31,18 @@
   /* Easing curves */
   --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-quint-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
 
   /* Shadows */
   --shadow-drawer: 0 12px 40px rgb(0 0 0 / 0.38);
   --shadow-modal:
     inset 0 1px 1px rgba(255, 255, 255, 0.15), 0 4px 20px rgba(0, 0, 0, 0.6);
+  --shadow-inner-glass:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.05),
+    inset 0 4px 8px rgba(255, 255, 255, 0.03),
+    inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan),
+    inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber);
   --shadow-glass:
     1.5px 0 0 -0.5px rgb(0 0 0 / 0.06), -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06);
   --shadow-glow-accent: 0 0 10px hsla(var(--accent), 0.8);
@@ -328,7 +339,7 @@ p {
 
 /* Fine pointer hover transitions for dynamic lists */
 .skill-item-hover {
-  transition: color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: color 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -338,15 +349,15 @@ p {
 }
 
 .case-study-metric-hover {
-  transition: transform 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: transform 200ms ease;
 }
 
 .case-study-metric-hover-val {
-  transition: color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: color 200ms ease;
 }
 
 .case-study-metric-hover-desc {
-  transition: color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: color 200ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -514,6 +525,23 @@ p {
 
 @utility scale-diagram-hover {
   transform: scale(1.015);
+}
+
+@utility no-user-drag {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+@utility touch-pan-xy {
+  touch-action: pan-x pan-y;
+}
+
+@utility bg-glass-rest {
+  background-color: rgb(255 255 255 / 0.015);
+}
+
+@utility bg-glass-hover {
+  background-color: rgb(255 255 255 / 0.03);
 }
 
 @utility accordion-panel-transition {
@@ -711,7 +739,7 @@ p {
 
 .drawer-popup[data-ending-style] {
   transition: transform calc(220ms * var(--drawer-swipe-strength, 1))
-    cubic-bezier(0.4, 0, 1, 1);
+    var(--ease-exit);
 }
 
 .drawer-popup[data-swiping] {

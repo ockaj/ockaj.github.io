@@ -105,8 +105,8 @@ function BpmnTaskNode({
   sectionId,
   ariaLabel,
   onTaskClick,
-  hoverFillClass = "group-hover/node:fill-[#C0E6FF]",
-  hoverStrokeClass = "group-hover/node:stroke-[#0D4A7A]",
+  hoverFillClass = "group-hover/node:fill-bpmn-hover-fill",
+  hoverStrokeClass = "group-hover/node:stroke-bpmn-hover-stroke",
   rx = 6,
 }: Readonly<BpmnTaskNodeProps>) {
   return (
@@ -329,8 +329,6 @@ function BpmnDiagram({ onTaskClick }: Readonly<BpmnDiagramProps>) {
         sectionId="journal"
         ariaLabel="Navigate to Journal section"
         onTaskClick={onTaskClick}
-        hoverFillClass="group-hover/node:fill-[#C0E6FF]"
-        hoverStrokeClass="group-hover/node:stroke-[#0D4A7A]"
         rx={5}
       />
 

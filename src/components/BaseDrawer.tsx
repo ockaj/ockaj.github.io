@@ -161,7 +161,7 @@ function BaseDrawer({
       <Drawer.Portal keepMounted>
         <Drawer.Backdrop
           onClick={onClose}
-          className="drawer-backdrop fixed inset-y-0 left-0 z-90 w-dvw overscroll-contain bg-black/70 backdrop-blur-none md:backdrop-blur-sm"
+          className="drawer-backdrop fixed inset-y-0 left-0 z-90 w-dvw overscroll-contain bg-bg/70 backdrop-blur-none md:backdrop-blur-sm"
         />
 
         <Drawer.Viewport className="pointer-events-none fixed inset-y-0 left-0 z-100 w-dvw">

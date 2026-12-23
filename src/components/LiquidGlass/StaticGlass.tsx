@@ -35,7 +35,7 @@ export function StaticGlass({
       data-glass-variant={dataVariant}
       data-glass-tint={dataTint}
       className={cn(
-        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden shadow-glass select-none [-webkit-user-drag:none] [user-drag:none]",
+        "group relative isolate inline-flex cursor-default items-center justify-center overflow-hidden shadow-glass no-user-drag select-none",
         surfaceClasses,
         roundedClass,
         className,
@@ -43,7 +43,7 @@ export function StaticGlass({
       {...domProps}
     >
       <InnerBorderOverlay
-        borderActiveClasses="bg-white/[0.015]"
+        borderActiveClasses="bg-glass-rest"
         roundedClass={roundedClass}
         style={INNER_GLASS_STYLE}
       />

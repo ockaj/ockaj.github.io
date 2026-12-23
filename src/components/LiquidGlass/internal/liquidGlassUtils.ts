@@ -182,7 +182,7 @@ interface ResolvedGlassSurface {
 }
 
 function resolveBorderActiveClass(isHovered: boolean): string {
-  return isHovered ? "bg-white/[0.03]" : "bg-white/[0.015]";
+  return isHovered ? "bg-glass-hover" : "bg-glass-rest";
 }
 
 function applyInteractiveElementProps(
@@ -265,7 +265,7 @@ export function resolveGlassSurfaceProps({
     : "cursor-default";
 
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center overflow-hidden shadow-glass select-none [-webkit-user-drag:none] [user-drag:none]",
+    "group relative isolate inline-flex items-center justify-center overflow-hidden shadow-glass select-none no-user-drag",
     surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,

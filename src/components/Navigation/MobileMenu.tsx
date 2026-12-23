@@ -152,11 +152,7 @@ function MobileMenu({
       >
         <span
           aria-hidden="true"
-          className="liquid-glass-vertical-rim pointer-events-none absolute inset-0 z-0 rounded-3xl"
-          style={{
-            boxShadow:
-              "inset 0 1px 1px rgba(255, 255, 255, 0.15), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)",
-          }}
+          className="liquid-glass-vertical-rim pointer-events-none absolute inset-0 z-0 rounded-3xl shadow-inner-glass"
         />
         <div className="no-scrollbar relative z-10 max-h-mobile-panel w-full overflow-y-auto overscroll-contain p-3">
           <Tabs

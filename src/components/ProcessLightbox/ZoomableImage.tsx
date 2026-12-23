@@ -67,7 +67,7 @@ function ZoomableImage({
           initial="enter"
           animate="center"
           exit="exit"
-          className="pointer-events-auto max-h-full max-w-full cursor-default touch-none rounded-lg border border-white/5 bg-white object-contain p-3 shadow-2xl outline-1 -outline-offset-1 outline-white/8 select-none group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing md:rounded-xl md:p-8"
+          className="pointer-events-auto max-h-full max-w-full cursor-default touch-none rounded-lg border border-white/5 bg-white object-contain p-3 shadow-drawer outline-1 -outline-offset-1 outline-white/8 select-none group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing md:rounded-xl md:p-8"
           draggable={false}
         />
       </AnimatePresence>
