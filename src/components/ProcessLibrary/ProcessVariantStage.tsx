@@ -79,7 +79,7 @@ function DiagramCanvasItem({
           translate="no"
           draggable={false}
           loading={isPriority && isSelected ? "eager" : "lazy"}
-          fetchPriority={isPriority && isSelected ? "high" : "low"}
+          fetchPriority={isPriority && isSelected ? "auto" : "low"}
           decoding="async"
         />
       </button>
@@ -180,7 +180,11 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
     isPointerDownRef.current = true;
     startXRef.current = e.clientX;
     scrollLeftStartRef.current = containerRef.current.scrollLeft;
-    containerRef.current.setPointerCapture(e.pointerId);
+    try {
+      containerRef.current.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore in synthetic environments without an active pointerId
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -201,8 +205,12 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
       cancelFrame(flushScrollWrite);
       containerRef.current.scrollLeft = pendingScrollLeftRef.current;
     }
-    if (containerRef.current.hasPointerCapture(e.pointerId)) {
-      containerRef.current.releasePointerCapture(e.pointerId);
+    try {
+      if (containerRef.current.hasPointerCapture(e.pointerId)) {
+        containerRef.current.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture was already released
     }
   };
 
@@ -320,7 +328,10 @@ function ProcessVariantStage({
         </div>
 
         {/* Floating LiquidGlass Expand Control */}
-        <div className="absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3">
+        <div
+          aria-hidden="true"
+          className="absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3"
+        >
           <LiquidGlassButton
             onClick={() => openModeLightbox(activeViewMode)}
             tabIndex={-1}

@@ -22,15 +22,17 @@ type SkeletonStylesMap = {
   readonly [key: string]: CSSProperties;
 };
 
-const BONES_MAP: { readonly [key: string]: BonesDoc } = {
+const BONES_MAP = {
   "case-studies": _case_studies,
   faq: _faq,
   journal: _journal,
   processes: _processes,
   skills: _skills,
-};
+} satisfies { readonly [key: string]: BonesDoc };
 
-function getSkeletonHeights(name: string): SkeletonHeights {
+export type BonesName = keyof typeof BONES_MAP;
+
+function getSkeletonHeights(name: BonesName): SkeletonHeights {
   const bp = BONES_MAP[name]?.breakpoints;
   const mob = bp?.["375"]?.height ?? 0;
   const tab = bp?.["768"]?.height ?? mob;
@@ -40,7 +42,7 @@ function getSkeletonHeights(name: string): SkeletonHeights {
 }
 
 const SKELETON_STYLES_MAP: SkeletonStylesMap = Object.fromEntries(
-  Object.keys(BONES_MAP).map((name) => {
+  (Object.keys(BONES_MAP) as BonesName[]).map((name) => {
     const { mob, tab, desk, wide } = getSkeletonHeights(name);
     const style: CSSProperties = {
       "--skeleton-min-h-mob": mob > 0 ? `${mob}px` : undefined,
@@ -54,6 +56,6 @@ const SKELETON_STYLES_MAP: SkeletonStylesMap = Object.fromEntries(
 
 const EMPTY_STYLE: CSSProperties = {};
 
-export function getSkeletonStyle(name: string): CSSProperties {
+export function getSkeletonStyle(name: BonesName): CSSProperties {
   return SKELETON_STYLES_MAP[name] ?? EMPTY_STYLE;
 }

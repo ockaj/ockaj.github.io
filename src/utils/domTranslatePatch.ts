@@ -31,6 +31,9 @@ export function applyDomTranslatePatch(): void {
     this: Node,
     child: T,
   ): T {
+    if (!child) {
+      return originalRemoveChild.call(this, child) as T;
+    }
     const parentNode: Node | null = child.parentNode;
     if (parentNode !== this) {
       if (import.meta.env.DEV) {

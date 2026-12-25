@@ -209,4 +209,8 @@ export const TRANSITION = {
     duration: 0.2,
     ease: EASE.out,
   },
+  /** LoadingBpmnDiagram node activation fade */
+  loadingNodeOpacity: {
+    duration: 0.4,
+  },
 } as const;

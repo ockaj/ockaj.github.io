@@ -146,6 +146,8 @@ export function createGlassGestureEngine(
   let startPointer: { x: number; y: number } | null = null;
   let hasDragged = false;
   let dragResetTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastTouchEndTime = -Infinity;
+  const TOUCH_MOUSE_COMPAT_MS = 500;
 
   const stretchMetrics: StretchMetrics = {
     scaleX: 1,
@@ -358,6 +360,9 @@ export function createGlassGestureEngine(
       state.scaleY = 1;
 
       const isMouse = state.pointerType === "mouse";
+      if (!isMouse) {
+        lastTouchEndTime = Date.now();
+      }
       const hasCoords =
         input?.clientX !== undefined && input?.clientY !== undefined;
 
@@ -406,6 +411,12 @@ export function createGlassGestureEngine(
       const height = rect.height > 0 ? rect.height : liveDimensions.height;
       state.mouseX = clientX - rect.left - width / 2;
       state.mouseY = clientY - rect.top - height / 2;
+      if (
+        state.pointerType === "touch" &&
+        Date.now() - lastTouchEndTime > TOUCH_MOUSE_COMPAT_MS
+      ) {
+        state.pointerType = "mouse";
+      }
       if (state.pointerType !== "touch") {
         state.sheenOpacity = 1;
       }
@@ -416,6 +427,13 @@ export function createGlassGestureEngine(
     mouseMove: ({ clientX, clientY, rect }) => {
       if (state.isHolding || !state.isHovered) {
         return null;
+      }
+      if (
+        state.pointerType === "touch" &&
+        Date.now() - lastTouchEndTime > TOUCH_MOUSE_COMPAT_MS
+      ) {
+        state.pointerType = "mouse";
+        state.sheenOpacity = 1;
       }
       if (rect.width > 0 && rect.height > 0) {
         liveDimensions = { width: rect.width, height: rect.height };

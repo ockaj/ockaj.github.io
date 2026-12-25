@@ -1,7 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { m } from "motion/react";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { getBackdropTransition } from "../utils/motionVariants";
+import { backdropVariants } from "../utils/motionVariants";
 
 interface DialogBackdropProps {
   onClick?: () => void;
@@ -16,16 +16,17 @@ export default function DialogBackdrop({
   className = DEFAULT_BACKDROP_CLASS,
 }: Readonly<DialogBackdropProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const transition = getBackdropTransition(prefersReducedMotion);
 
   return (
     <Dialog.Backdrop
       onClick={onClick}
       render={
         <m.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1, pointerEvents: "auto", transition }}
-          exit={{ opacity: 0, pointerEvents: "none", transition }}
+          custom={prefersReducedMotion}
+          variants={backdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           className={className}
         />
       }

@@ -17,10 +17,11 @@ import {
 } from "../Icons";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import {
-  mobileMenuBackdropVariants,
+  backdropVariants,
   mobileMenuPanelVariants,
 } from "../../utils/motionVariants";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import { useAppStore } from "../../store/useAppStore";
 
 interface NavIconMap {
   readonly [key: string]: ComponentType<{ size?: number; className?: string }>;
@@ -105,6 +106,11 @@ function MobileMenu({
   useEffect(() => {
     if (!isOpen) return;
 
+    const main = document.getElementById("main-content");
+    const footer = document.querySelector("footer");
+    if (main) main.inert = true;
+    if (footer) footer.inert = true;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         onEscapeClose();
@@ -113,6 +119,10 @@ function MobileMenu({
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
+      if (!useAppStore.getState().isLoading) {
+        if (main) main.inert = false;
+        if (footer) footer.inert = false;
+      }
     };
   }, [isOpen]);
 
@@ -127,7 +137,7 @@ function MobileMenu({
       <m.div
         initial="hidden"
         animate={surfaceAnimate}
-        variants={mobileMenuBackdropVariants}
+        variants={backdropVariants}
         custom={isMotionReduced}
         aria-hidden="true"
         style={isSettledHidden ? HIDDEN_SURFACE_STYLE : VISIBLE_SURFACE_STYLE}
@@ -147,7 +157,6 @@ function MobileMenu({
         style={isSettledHidden ? PANEL_HIDDEN_STYLE : PANEL_VISIBLE_STYLE}
         inert={!isOpen}
         id="mobile-nav-panel"
-        aria-label="Mobile Navigation"
         className="pointer-events-auto relative isolate z-50 mt-2 w-full max-w-85vw overflow-hidden rounded-3xl bg-surface/55 shadow-drawer ring-1 ring-white/8 backdrop-blur-xl backdrop-saturate-150 ring-inset md:hidden"
       >
         <span

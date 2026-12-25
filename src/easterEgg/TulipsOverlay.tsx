@@ -24,7 +24,7 @@ export default function TulipsOverlay() {
         }
       }}
     >
-      <AnimatePresence>
+      <AnimatePresence custom={prefersReducedMotion}>
         {isOpen ? (
           <Dialog.Portal key="tulips-overlay-portal" keepMounted>
             <DialogBackdrop className="fixed inset-y-0 left-0 z-90 w-dvw overscroll-none bg-black" />
@@ -82,16 +82,15 @@ export default function TulipsOverlay() {
                 <div className="pointer-events-none relative z-20 flex shrink-0 flex-col items-center justify-center px-6 pt-28 pb-4 text-center sm:pt-32 md:pt-28">
                   <Dialog.Title
                     render={
-                      <h1
-                        className="text-center text-5xl font-normal tracking-tight text-white italic drop-shadow-2xl sm:text-7xl md:text-8xl"
+                      <h2
+                        className="text-center font-display text-5xl font-normal tracking-tight text-white italic drop-shadow-2xl sm:text-7xl md:text-8xl"
                         style={{
-                          fontFamily: '"Libre Caslon Condensed", serif',
                           lineHeight: 1.15,
                           textShadow: "0 0 40px rgba(244, 114, 182, 0.4)",
                         }}
                       >
                         Ľúbim ťa Nikolka
-                      </h1>
+                      </h2>
                     }
                   />
                 </div>

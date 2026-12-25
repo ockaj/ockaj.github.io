@@ -29,14 +29,20 @@ function JournalDrawer({
       onExitComplete={onExitComplete}
     >
       {article ? (
-        <div className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8">
+        <div
+          data-drawer-scroll=""
+          className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
+        >
           <div className="space-y-3">
             <div className="space-y-2 pr-14">
               <p className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
                 {article.subtitle}
               </p>
 
-              <h2 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
+              <h2
+                aria-hidden="true"
+                className="font-display text-2xl text-balance text-text-primary md:text-3xl"
+              >
                 {article.title}
               </h2>
             </div>

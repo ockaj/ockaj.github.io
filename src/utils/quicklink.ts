@@ -26,7 +26,8 @@ export async function prefetchAsset(url: string): Promise<void> {
   try {
     await prefetch(normalizedUrl);
   } catch {
-    // Non-critical optimization: swallow prefetch errors so callers never fail.
+    // Allow retries after transient offline or network failures.
+    prefetchedSet.delete(normalizedUrl);
   }
 }
 

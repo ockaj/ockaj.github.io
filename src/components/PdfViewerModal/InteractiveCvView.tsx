@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { m, LayoutGroup } from "motion/react";
 import { Mail, Phone, MapPin, Languages } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
@@ -11,6 +11,7 @@ import { cn } from "cn";
 import { CV_DATA, type CvDataLanguageSection } from "../../data/cvData";
 
 const PHONE_PREFIX_REGEX = /^[+\d]/;
+const NON_PHONE_CHARS_RE = /[^\d+]/g;
 
 function BulletList({
   bullets,
@@ -52,57 +53,78 @@ function parseSkillItem(raw: string): { title: string; subtitle?: string } {
   return { title: raw.trim() };
 }
 
+interface CvSectionCardProps {
+  title: string;
+  isEmpty?: boolean;
+  emptyMessage?: string;
+  emptyClassName?: string;
+  bodyClassName?: string;
+  children: ReactNode;
+}
+
+function CvSectionCard({
+  title,
+  isEmpty = false,
+  emptyMessage,
+  emptyClassName = "p-5 text-center text-muted md:p-6",
+  bodyClassName = "space-y-6 p-5 md:p-6",
+  children,
+}: Readonly<CvSectionCardProps>) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-medium text-muted">{title}</h2>
+      <StaticGlass
+        roundedClass="rounded-2xl"
+        className="block w-full text-left"
+      >
+        {isEmpty ? (
+          <div className={emptyClassName}>
+            <p className="text-sm text-muted">{emptyMessage}</p>
+          </div>
+        ) : (
+          <div className={bodyClassName}>{children}</div>
+        )}
+      </StaticGlass>
+    </section>
+  );
+}
+
 function CvExperienceSection({
   data,
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["experience"]>>) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
-      {data.items.length === 0 ? (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
+    <CvSectionCard
+      title={data.title}
+      isEmpty={data.items.length === 0}
+      emptyMessage={
+        lang === "sk"
+          ? "Žiadne záznamy o praxi."
+          : "No work experience entries available."
+      }
+    >
+      {data.items.map((job, idx) => (
+        <div
+          key={`${job.company}-${job.role}`}
+          className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
         >
-          <div className="p-5 text-center text-muted md:p-6">
-            <p className="text-sm">
-              {lang === "sk"
-                ? "Žiadne záznamy o praxi."
-                : "No work experience entries available."}
+          <div className="mb-3 space-y-1">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
+                {job.role}
+              </h3>
+              <span className="shrink-0 text-sm text-muted tabular-nums">
+                {job.period}
+              </span>
+            </div>
+            <p className="text-sm text-pretty text-muted md:text-base">
+              {job.company}
             </p>
           </div>
-        </StaticGlass>
-      ) : (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
-        >
-          <div className="space-y-6 p-5 md:p-6">
-            {data.items.map((job, idx) => (
-              <div
-                key={`${job.company}-${job.role}`}
-                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
-              >
-                <div className="mb-3 space-y-1">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
-                      {job.role}
-                    </h3>
-                    <span className="shrink-0 text-sm text-muted tabular-nums">
-                      {job.period}
-                    </span>
-                  </div>
-                  <p className="text-sm text-pretty text-muted md:text-base">
-                    {job.company}
-                  </p>
-                </div>
-                <BulletList bullets={job.bullets} />
-              </div>
-            ))}
-          </div>
-        </StaticGlass>
-      )}
-    </section>
+          <BulletList bullets={job.bullets} />
+        </div>
+      ))}
+    </CvSectionCard>
   );
 }
 
@@ -111,60 +133,45 @@ function CvEducationSection({
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["education"]>>) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
-      {data.items.length === 0 ? (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
+    <CvSectionCard
+      title={data.title}
+      isEmpty={data.items.length === 0}
+      emptyMessage={
+        lang === "sk"
+          ? "Žiadne záznamy o vzdelaní."
+          : "No education records available."
+      }
+    >
+      {data.items.map((edu, idx) => (
+        <div
+          key={`${edu.school}-${edu.degree}`}
+          className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
         >
-          <div className="p-5 text-center text-muted md:p-6">
-            <p className="text-sm">
-              {lang === "sk"
-                ? "Žiadne záznamy o vzdelaní."
-                : "No education records available."}
+          <div className="space-y-1">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
+                {edu.degree}
+              </h3>
+              <span className="shrink-0 text-sm text-muted tabular-nums">
+                {edu.period}
+              </span>
+            </div>
+            <p className="text-sm text-pretty text-muted md:text-base">
+              {edu.school}
             </p>
           </div>
-        </StaticGlass>
-      ) : (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
-        >
-          <div className="space-y-6 p-5 md:p-6">
-            {data.items.map((edu, idx) => (
-              <div
-                key={`${edu.school}-${edu.degree}`}
-                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
-                      {edu.degree}
-                    </h3>
-                    <span className="shrink-0 text-sm text-muted tabular-nums">
-                      {edu.period}
-                    </span>
-                  </div>
-                  <p className="text-sm text-pretty text-muted md:text-base">
-                    {edu.school}
-                  </p>
-                </div>
 
-                {edu.details ? (
-                  <div className="mt-3.5 space-y-2 pl-4 sm:pl-5">
-                    <p className="text-sm font-medium text-balance text-text-primary/95 md:text-base">
-                      {edu.details.thesisTitle}
-                    </p>
-                    <BulletList bullets={edu.details.bullets} />
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </StaticGlass>
-      )}
-    </section>
+          {edu.details ? (
+            <div className="mt-3.5 space-y-2 pl-4 sm:pl-5">
+              <p className="text-sm font-medium text-balance text-text-primary/95 md:text-base">
+                {edu.details.thesisTitle}
+              </p>
+              <BulletList bullets={edu.details.bullets} />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </CvSectionCard>
   );
 }
 
@@ -175,57 +182,40 @@ function CvCertificatesSection({
   CvSectionProps<NonNullable<CvDataLanguageSection["certificates"]>>
 >) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
-      {data.items.length === 0 ? (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
+    <CvSectionCard
+      title={data.title}
+      isEmpty={data.items.length === 0}
+      emptyMessage={
+        lang === "sk" ? "Žiadne certifikáty." : "No certificates available."
+      }
+    >
+      {data.items.map((cert, idx) => (
+        <div
+          key={`${cert.issuer}-${cert.name}`}
+          className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
         >
-          <div className="p-5 text-center text-muted md:p-6">
-            <p className="text-sm">
-              {lang === "sk"
-                ? "Žiadne certifikáty."
-                : "No certificates available."}
+          <div className="space-y-1">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+              <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
+                {cert.name}
+              </h3>
+              <span className="shrink-0 text-sm text-muted tabular-nums">
+                {cert.date}
+              </span>
+            </div>
+            <p className="text-sm text-pretty text-muted md:text-base">
+              {cert.issuer}
             </p>
           </div>
-        </StaticGlass>
-      ) : (
-        <StaticGlass
-          roundedClass="rounded-2xl"
-          className="block w-full text-left"
-        >
-          <div className="space-y-6 p-5 md:p-6">
-            {data.items.map((cert, idx) => (
-              <div
-                key={`${cert.issuer}-${cert.name}`}
-                className={idx > 0 ? "border-t border-white/8 pt-6" : ""}
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                    <h3 className="text-base leading-tight font-semibold text-balance text-text-primary md:text-lg">
-                      {cert.name}
-                    </h3>
-                    <span className="shrink-0 text-sm text-muted tabular-nums">
-                      {cert.date}
-                    </span>
-                  </div>
-                  <p className="text-sm text-pretty text-muted md:text-base">
-                    {cert.issuer}
-                  </p>
-                </div>
 
-                {cert.bullets && cert.bullets.length > 0 ? (
-                  <div className="mt-3.5">
-                    <BulletList bullets={cert.bullets} />
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </StaticGlass>
-      )}
-    </section>
+          {cert.bullets && cert.bullets.length > 0 ? (
+            <div className="mt-3.5">
+              <BulletList bullets={cert.bullets} />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </CvSectionCard>
   );
 }
 
@@ -234,55 +224,47 @@ function CvSkillsSection({
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["skills"]>>) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
-      <StaticGlass
-        roundedClass="rounded-2xl"
-        className="block w-full text-left"
-      >
-        <div className="space-y-5 p-5 md:p-6">
-          {data.categories.length === 0 ? (
-            <p className="text-sm text-muted">
-              {lang === "sk" ? "Žiadne zručnosti." : "No skills listed."}
-            </p>
-          ) : (
-            data.categories.map((cat, idx) => (
-              <div
-                key={cat.name}
-                className={cn(
-                  "space-y-2.5",
-                  idx > 0 && "border-t border-white/8 pt-5",
-                )}
-              >
-                <h3 className="text-sm font-semibold tracking-wide text-text-primary">
-                  {cat.name}
-                </h3>
-                <ul className="space-y-2">
-                  {cat.items.map((skill) => {
-                    const { title, subtitle } = parseSkillItem(skill);
-                    return (
-                      <li
-                        key={skill}
-                        className="text-sm leading-relaxed text-pretty text-muted/90 transition-colors duration-150 hover:text-text-primary"
-                      >
-                        <span className="block wrap-anywhere text-text-primary/90">
-                          {title}
-                        </span>
-                        {subtitle ? (
-                          <span className="block text-sm wrap-anywhere text-muted/70">
-                            {subtitle}
-                          </span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))
+    <CvSectionCard
+      title={data.title}
+      isEmpty={data.categories.length === 0}
+      emptyMessage={lang === "sk" ? "Žiadne zručnosti." : "No skills listed."}
+      emptyClassName="space-y-5 p-5 md:p-6"
+      bodyClassName="space-y-5 p-5 md:p-6"
+    >
+      {data.categories.map((cat, idx) => (
+        <div
+          key={cat.name}
+          className={cn(
+            "space-y-2.5",
+            idx > 0 && "border-t border-white/8 pt-5",
           )}
+        >
+          <h3 className="text-sm font-semibold tracking-wide text-text-primary">
+            {cat.name}
+          </h3>
+          <ul className="space-y-2">
+            {cat.items.map((skill) => {
+              const { title, subtitle } = parseSkillItem(skill);
+              return (
+                <li
+                  key={skill}
+                  className="text-sm leading-relaxed text-pretty text-muted/90 transition-colors duration-150 hover:text-text-primary"
+                >
+                  <span className="block wrap-anywhere text-text-primary/90">
+                    {title}
+                  </span>
+                  {subtitle ? (
+                    <span className="block text-sm wrap-anywhere text-muted/70">
+                      {subtitle}
+                    </span>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </StaticGlass>
-    </section>
+      ))}
+    </CvSectionCard>
   );
 }
 
@@ -291,37 +273,29 @@ function CvLanguagesSection({
   lang,
 }: Readonly<CvSectionProps<CvDataLanguageSection["languages"]>>) {
   return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-medium text-muted">{data.title}</h2>
-      <StaticGlass
-        roundedClass="rounded-2xl"
-        className="block w-full text-left"
-      >
-        <div className="p-5 md:p-6">
-          {data.items.length === 0 ? (
-            <p className="text-sm text-muted">
-              {lang === "sk" ? "Žiadne jazyky." : "No languages listed."}
-            </p>
-          ) : (
-            <div className="divide-y divide-white/8">
-              {data.items.map((langItem) => (
-                <div
-                  key={langItem.name}
-                  className="flex items-center justify-between py-3 text-sm first:pt-0 last:pb-0"
-                >
-                  <span className="font-medium text-text-primary">
-                    {langItem.name}
-                  </span>
-                  <span className="font-medium text-accent/90 tabular-nums">
-                    {langItem.level}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </StaticGlass>
-    </section>
+    <CvSectionCard
+      title={data.title}
+      isEmpty={data.items.length === 0}
+      emptyMessage={lang === "sk" ? "Žiadne jazyky." : "No languages listed."}
+      emptyClassName="p-5 md:p-6"
+      bodyClassName="p-5 md:p-6"
+    >
+      <div className="divide-y divide-white/8">
+        {data.items.map((langItem) => (
+          <div
+            key={langItem.name}
+            className="flex items-center justify-between py-3 text-sm first:pt-0 last:pb-0"
+          >
+            <span className="font-medium text-text-primary">
+              {langItem.name}
+            </span>
+            <span className="font-medium text-accent/90 tabular-nums">
+              {langItem.level}
+            </span>
+          </div>
+        ))}
+      </div>
+    </CvSectionCard>
   );
 }
 
@@ -333,7 +307,7 @@ const CV_LANGS = ["en", "sk"] as const;
 interface CvPhoneContactProps {
   phone: string;
   lang: "en" | "sk";
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
 }
 
 function CvPhoneContact({
@@ -367,7 +341,7 @@ function CvPhoneContact({
   if (PHONE_PREFIX_REGEX.test(phone)) {
     return (
       <LiquidGlassButton
-        href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+        href={`tel:${phone.replace(NON_PHONE_CHARS_RE, "")}`}
         className={cn(
           CONTACT_PILL_CLASS,
           "transition-colors hover:text-text-primary",
@@ -395,16 +369,15 @@ function CvPhoneContact({
 }
 
 interface InteractiveCvViewProps {
-  activeCv: CvDataLanguageSection;
   lang: "en" | "sk";
   onLangChange: (lang: "en" | "sk") => void;
 }
 
 export function InteractiveCvView({
-  activeCv,
   lang,
   onLangChange,
 }: Readonly<InteractiveCvViewProps>) {
+  const activeCv = CV_DATA[lang];
   const prefersReducedMotion = usePrefersReducedMotion();
   const [initialLang] = useState(lang);
   const [hasMountedAlternate, setHasMountedAlternate] = useState(false);
@@ -416,10 +389,6 @@ export function InteractiveCvView({
   const visibleLangs = hasMountedAlternate
     ? CV_LANGS
     : ([initialLang] as const);
-
-  const handleLangChange = (val: string | number) => {
-    onLangChange(val as "en" | "sk");
-  };
 
   const directionMultiplier = lang === "sk" ? 1 : -1;
   const roleXOffset = prefersReducedMotion ? 0 : 8 * directionMultiplier;
@@ -435,12 +404,12 @@ export function InteractiveCvView({
         roundedClass="rounded-2xl"
         className="block w-full text-left"
       >
-        <div className="p-6 md:p-8">
+        <div lang={lang} className="p-6 md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="space-y-1.5">
-              <h1 className="font-display text-3xl tracking-tight text-balance wrap-break-word text-text-primary md:text-4xl">
+              <h2 className="font-display text-3xl tracking-tight text-balance wrap-break-word text-text-primary md:text-4xl">
                 {activeCv.title}
-              </h1>
+              </h2>
               <m.p
                 key={activeCv.role}
                 initial={{
@@ -533,7 +502,7 @@ export function InteractiveCvView({
             <div className="flex items-center self-start md:self-auto">
               <Tabs
                 value={lang}
-                onChange={handleLangChange}
+                onChange={onLangChange}
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
@@ -576,6 +545,7 @@ export function InteractiveCvView({
           return (
             <m.div
               key={gridLang}
+              lang={gridLang}
               aria-hidden={!isSelected}
               inert={!isSelected}
               initial={

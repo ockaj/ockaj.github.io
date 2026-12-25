@@ -167,7 +167,7 @@ body {
   font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -180,6 +180,10 @@ h6 {
   font-optical-sizing: auto;
   line-height: 1.15;
   letter-spacing: -0.015em;
+}
+
+.journal-entry-title {
+  line-height: 1.25;
 }
 
 .uppercase {
@@ -374,12 +378,17 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.process-tabs-mask, .badge-scroll-mask),
   *::before,
   *::after {
     animation-delay: -1ms !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  *:not([data-swiping], [data-instant], .motion-reduce\:transition-none),
+  *::before,
+  *::after {
     background-attachment: initial !important;
     scroll-behavior: auto !important;
     transition:
@@ -674,6 +683,17 @@ p {
   pointer-events: none;
 }
 
+.liquid-glass-ripple-gradient {
+  background-image: radial-gradient(
+    circle,
+    rgb(255 255 255 / 1) 0%,
+    rgb(255 255 255 / 1) 60%,
+    rgb(255 255 255 / 0.52) 80%,
+    rgb(255 255 255 / 0.12) 92%,
+    rgb(255 255 255 / 0) 100%
+  );
+}
+
 .liquid-glass-vertical-rim {
   -webkit-mask-image: var(--mask-vertical-rim);
   mask-image: var(--mask-vertical-rim);
@@ -910,6 +930,8 @@ p {
   .backdrop-blur-md,
   .backdrop-blur-xl,
   .backdrop-blur-2xl,
+  .md\:backdrop-blur-sm,
+  .md\:backdrop-blur-lg,
   .backdrop-saturate-150,
   .bg-surface\/35,
   .bg-surface\/40,
@@ -925,6 +947,7 @@ p {
   .liquid-glass-elevated:not(.liquid-glass-surface-tinted),
   .liquid-glass-btn-glass,
   .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:hover:active:not(:disabled, [aria-disabled="true"]),
   .liquid-glass-btn-glass:active:not(:disabled, [aria-disabled="true"]),
   .liquid-glass-btn-glass:is(:disabled, [aria-disabled="true"]),
   .drawer-scroll-edge {
@@ -944,7 +967,10 @@ p {
     -webkit-backdrop-filter: none;
   }
 
-  .liquid-glass-btn-tinted {
+  .liquid-glass-btn-tinted,
+  .liquid-glass-btn-tinted:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-tinted:hover:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-tinted:active:not(:disabled, [aria-disabled="true"]) {
     background-color: color-mix(
       in oklch,
       var(--glass-fill) 32%,
@@ -954,7 +980,10 @@ p {
     -webkit-backdrop-filter: none;
   }
 
-  .liquid-glass-btn-filled {
+  .liquid-glass-btn-filled,
+  .liquid-glass-btn-filled:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-filled:hover:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-filled:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--glass-fill);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -983,6 +1012,8 @@ p {
     .backdrop-blur-lg,
     .backdrop-blur-xl,
     .backdrop-blur-2xl,
+    .md\:backdrop-blur-sm,
+    .md\:backdrop-blur-lg,
     .backdrop-saturate-150
   ) {
   -webkit-backdrop-filter: none;
@@ -1041,12 +1072,15 @@ p {
   .backdrop-blur-md,
   .backdrop-blur-xl,
   .backdrop-blur-2xl,
+  .md\:backdrop-blur-sm,
+  .md\:backdrop-blur-lg,
   .liquid-glass-regular,
   .liquid-glass-clear,
   .liquid-glass-elevated,
   .liquid-glass-surface-tinted,
   .liquid-glass-btn-glass,
   .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-glass:hover:active:not(:disabled, [aria-disabled="true"]),
   .liquid-glass-btn-glass:active:not(:disabled, [aria-disabled="true"]),
   .liquid-glass-btn-glass:is(:disabled, [aria-disabled="true"]) {
     border-color: hsl(var(--text));
@@ -1054,7 +1088,10 @@ p {
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
   }
 
-  .liquid-glass-btn-tinted {
+  .liquid-glass-btn-tinted,
+  .liquid-glass-btn-tinted:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-tinted:hover:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-tinted:active:not(:disabled, [aria-disabled="true"]) {
     background-color: color-mix(
       in oklch,
       var(--glass-fill) 32%,
@@ -1063,7 +1100,10 @@ p {
     outline: 1px solid hsl(var(--text) / 0.5);
   }
 
-  .liquid-glass-btn-filled {
+  .liquid-glass-btn-filled,
+  .liquid-glass-btn-filled:hover:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-filled:hover:active:not(:disabled, [aria-disabled="true"]),
+  .liquid-glass-btn-filled:active:not(:disabled, [aria-disabled="true"]) {
     background-color: var(--glass-fill);
     outline: 1px solid hsl(var(--text));
   }

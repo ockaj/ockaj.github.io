@@ -10,10 +10,11 @@ import {
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
 import { useModal } from "../../hooks/useAppNavigation";
+import { CV_PDF_PATH } from "../../constants/contact";
+import { isConnectionConstrained } from "../../utils/connection";
 import { prefetchAsset } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
 import { pdfActionsVariants } from "../../utils/motionVariants";
-import { CV_DATA } from "../../data/cvData";
 import { InteractiveCvView } from "./InteractiveCvView";
 
 function PdfModalTitle() {
@@ -61,7 +62,7 @@ function PdfModalCloseButton() {
 function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
   return (
     <LiquidGlassButton
-      href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
+      href={CV_PDF_PATH}
       download="Ondrej_Michal_Ockaj_CV.pdf"
       className="size-11 p-0"
       ariaLabel="Download PDF CV"
@@ -110,7 +111,7 @@ function PdfModalDesktopActions({
             <PdfModalDownloadButton size={16} />
 
             <LiquidGlassButton
-              href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
+              href={CV_PDF_PATH}
               target="_blank"
               rel="noopener noreferrer"
               className="size-11 p-0"
@@ -183,12 +184,14 @@ function PdfDocumentPanel({
   };
 
   useEffect(() => {
-    if (isMobile || shouldMountPdf) return;
+    if (isMobile || shouldMountPdf || isConnectionConstrained()) return;
 
     let idleId: number | null = null;
     const timerId = window.setTimeout(() => {
       idleId = requestIdle(() => {
-        setHasDeferredMount(true);
+        if (!isConnectionConstrained()) {
+          setHasDeferredMount(true);
+        }
       });
     }, 350);
 
@@ -217,7 +220,7 @@ function PdfDocumentPanel({
       ) : null}
       {shouldMountPdf ? (
         <object
-          data="/cv/Ondrej_Michal_Ockaj_CV.pdf#toolbar=0&navpanes=0&scrollbar=1"
+          data={`${CV_PDF_PATH}#toolbar=0&navpanes=0&scrollbar=1`}
           type="application/pdf"
           className="relative z-10 size-full border-0"
           title="Ondrej Michal Ockaj CV"
@@ -229,7 +232,7 @@ function PdfDocumentPanel({
               Your browser does not support PDF viewing in-page.
             </p>
             <LiquidGlassButton
-              href="/cv/Ondrej_Michal_Ockaj_CV.pdf"
+              href={CV_PDF_PATH}
               download="Ondrej_Michal_Ockaj_CV.pdf"
               variant="filled"
               ariaLabel="Download CV PDF"
@@ -260,25 +263,20 @@ function PdfModalBody({
 }: Readonly<PdfModalBodyProps>) {
   return (
     <>
-      <PdfDocumentPanel
-        isActive={!isMobile && activeTab === "pdf"}
-        isMobile={isMobile}
-      />
+      {!isMobile ? (
+        <PdfDocumentPanel isActive={activeTab === "pdf"} isMobile={isMobile} />
+      ) : null}
       <div
-        role="tabpanel"
+        role={isMobile ? undefined : "tabpanel"}
         id="tabpanel-interactive"
-        aria-labelledby="tab-interactive"
+        aria-labelledby={isMobile ? undefined : "tab-interactive"}
         className={
           activeTab === "interactive"
             ? "custom-cv-scrollbar absolute inset-0 overflow-y-auto overscroll-contain p-4 pb-safe-6 sm:p-6 md:p-8 md:pb-8 lg:p-12"
             : "hidden"
         }
       >
-        <InteractiveCvView
-          activeCv={CV_DATA[cvLang]}
-          lang={cvLang}
-          onLangChange={onLangChange}
-        />
+        <InteractiveCvView lang={cvLang} onLangChange={onLangChange} />
       </div>
     </>
   );
@@ -295,7 +293,7 @@ function PdfViewerModal() {
 
   useEffect(() => {
     if (isOpen && !isMobile) {
-      void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+      void prefetchAsset(CV_PDF_PATH);
     }
   }, [isOpen, isMobile]);
 
@@ -303,7 +301,6 @@ function PdfViewerModal() {
     <BaseModal
       open={isOpen}
       onClose={close}
-      isMobile={isMobile}
       portalKey="cv-modal-portal"
       viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw items-center justify-center p-0 md:p-6 lg:p-8"
       popupClassName="pointer-events-auto relative z-10 flex size-full flex-col overflow-hidden rounded-none border-0 bg-surface shadow-modal focus:outline-none md:h-85vh md:max-w-5xl md:rounded-3xl md:border md:border-white/10 md:bg-surface/95"

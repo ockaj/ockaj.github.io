@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-import { TabButton, type TabButtonBaseProps } from "./internal/TabButton";
+import { StaticTabButton } from "./internal/StaticTabButton";
+import type { TabButtonBaseProps } from "./internal/tabButtonShared";
 import { TabsProvider, type TabsShellProps } from "./internal/TabsShell";
 import { useTabsShellController } from "./internal/useTabsShell";
 import type { TabValue } from "./internal/tabScaleMath";
@@ -53,7 +54,7 @@ function Tabs<T extends TabValue>({
 Tabs.displayName = "Tabs";
 
 function Tab(props: Readonly<TabProps>) {
-  return <TabButton {...props} />;
+  return <StaticTabButton {...props} />;
 }
 
 Tab.displayName = "Tab";

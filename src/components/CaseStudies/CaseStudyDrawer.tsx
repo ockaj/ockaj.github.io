@@ -18,15 +18,21 @@ function CaseStudyDrawerContent({
   study,
 }: Readonly<{ study: CaseStudyDetail }>) {
   return (
-    <div className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8">
+    <div
+      data-drawer-scroll=""
+      className="flex-1 touch-pan-y space-y-8 overflow-y-auto overscroll-contain px-6 pt-safe-6 pb-safe-6 select-text md:px-8 md:pt-7 md:pb-8"
+    >
       {/* Header */}
       <div className="pr-14">
         <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
           {study.category}
         </p>
-        <h3 className="font-display text-2xl text-balance text-text-primary md:text-3xl">
+        <h2
+          aria-hidden="true"
+          className="font-display text-2xl text-balance text-text-primary md:text-3xl"
+        >
           {study.title}
-        </h3>
+        </h2>
         <p className="mt-0.5 text-sm leading-relaxed text-pretty text-muted md:text-base">
           {study.subtitle}
         </p>

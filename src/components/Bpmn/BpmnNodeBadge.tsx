@@ -13,6 +13,18 @@ type BpmnType =
   | "user-task"
   | "script-task";
 
+const BPMN_LABELS: { readonly [K in BpmnType]: string } = {
+  "start-event-none": "BPMN None Start Event",
+  "end-event-none": "BPMN None End Event",
+  task: "BPMN Task",
+  "gateway-or": "BPMN Inclusive (OR) Gateway",
+  "gateway-parallel": "BPMN Parallel Gateway",
+  "subprocess-collapsed": "BPMN Collapsed Sub-Process",
+  "intermediate-event-catch-message": "BPMN Message Intermediate Catch Event",
+  "user-task": "BPMN User Task",
+  "script-task": "BPMN Script Task",
+};
+
 const BPMN_DESCRIPTIONS: { readonly [K in BpmnType]: string } = {
   "start-event-none": "BPMN None Start Event: Shows where the workflow begins.",
   "end-event-none": "BPMN None End Event: Shows where the workflow finishes.",
@@ -243,10 +255,11 @@ function BpmnNodeBadge({
   className = "",
 }: Readonly<BpmnNodeBadgeProps>) {
   return (
-    <Tooltip content={BPMN_DESCRIPTIONS[type]}>
+    <Tooltip content={BPMN_DESCRIPTIONS[type]} label={BPMN_LABELS[type]}>
       <span
+        translate="no"
         className={cn(
-          "inline-flex -translate-y-subpixel items-center justify-center text-accent",
+          "notranslate inline-flex -translate-y-subpixel items-center justify-center text-accent",
           className,
         )}
         aria-hidden="true"

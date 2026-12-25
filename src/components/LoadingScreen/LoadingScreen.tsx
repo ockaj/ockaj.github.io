@@ -18,6 +18,7 @@ import { TRANSITION } from "../../utils/springConfig";
 const HEADER_INITIAL_MOTION = { opacity: 0, y: -10 };
 const HEADER_INITIAL_REDUCED = { opacity: 0, y: 0 };
 const HEADER_TRANSITION = TRANSITION.loadingHeader;
+const INITIAL_COMPLETED_STEPS: boolean[] = BPMN_STEPS.map(() => false);
 
 interface LoadingScreenProps {
   onComplete: () => void;
@@ -145,7 +146,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
   const lastStepSnapshotRef = useRef<StepSnapshot>({
     idx: -1,
     completedMask: 0,
-    completed: BPMN_STEPS.map(() => false),
+    completed: INITIAL_COMPLETED_STEPS,
   });
 
   useEffect(() => {

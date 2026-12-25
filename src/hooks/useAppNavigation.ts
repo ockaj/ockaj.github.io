@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent, useRef, startTransition } from "react";
 import { useAppStore, selectIsAnyModalOpen } from "../store/useAppStore";
 import {
   SECTION_IDS,
-  SECTION_ID_SET,
   SECTION_INDEX_BY_ID,
+  isSectionId,
+  type SectionId,
 } from "../constants/sections";
 import {
   resolveSectionFromHash,
@@ -17,10 +18,34 @@ import { isMobileViewport, isReducedMotionPreferred } from "./useMediaQuery";
 const LAST_SECTION = SECTION_IDS.at(-1);
 
 let isClosingOverlayViaPopstate = false;
+let popstateFlagTimerId: ReturnType<typeof setTimeout> | null = null;
 
-function resolveSection(target: string): string | null {
+function markPopstateOverlayClose(): void {
+  isClosingOverlayViaPopstate = true;
+  if (popstateFlagTimerId !== null) {
+    clearTimeout(popstateFlagTimerId);
+  }
+  // Clear on the next macrotask so the queued hashchange task sees the flag
+  // (per HTML §7.4.6.4, popstate fires before hashchange is queued).
+  popstateFlagTimerId = setTimeout(() => {
+    isClosingOverlayViaPopstate = false;
+    popstateFlagTimerId = null;
+  }, 0);
+}
+
+function consumePopstateOverlayClose(): boolean {
+  if (!isClosingOverlayViaPopstate) return false;
+  isClosingOverlayViaPopstate = false;
+  if (popstateFlagTimerId !== null) {
+    clearTimeout(popstateFlagTimerId);
+    popstateFlagTimerId = null;
+  }
+  return true;
+}
+
+function resolveSection(target: string): SectionId | null {
   const clean = normalizeHash(target);
-  return SECTION_ID_SET.has(clean) ? clean : null;
+  return isSectionId(clean) ? clean : null;
 }
 
 let isNavigating = false;
@@ -543,8 +568,7 @@ function useScrollSpy(isLoading: boolean) {
  */
 export function setupHashNavigationListener(isMobile?: boolean): () => void {
   const onHashChange = () => {
-    if (isClosingOverlayViaPopstate) {
-      isClosingOverlayViaPopstate = false;
+    if (consumePopstateOverlayClose()) {
       const targetSection = resolveSection(window.location.hash);
       if (
         targetSection &&
@@ -594,23 +618,37 @@ export function useOverlay(
 ) {
   const onOverlayClose = useEffectEvent(onClose);
   const previousHashRef = useRef<string | null>(null);
+  const activeHashRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const targetHash = `#${hashId}`;
+    const prevActiveHash = activeHashRef.current;
 
-    if (window.location.hash !== targetHash) {
-      previousHashRef.current = window.location.hash || "#home";
-      safePushState(targetHash);
+    if (prevActiveHash === null) {
+      if (window.location.hash !== targetHash) {
+        previousHashRef.current = window.location.hash || "#home";
+        safePushState(targetHash);
+      }
+    } else if (prevActiveHash !== targetHash) {
+      if (window.location.hash === prevActiveHash) {
+        safeReplaceState(targetHash);
+      } else if (window.location.hash !== targetHash) {
+        safePushState(targetHash);
+      }
     }
 
+    activeHashRef.current = targetHash;
+  }, [isOpen, hashId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     const handleHashSync = () => {
-      if (window.location.hash !== targetHash) {
-        isClosingOverlayViaPopstate = true;
-        queueMicrotask(() => {
-          isClosingOverlayViaPopstate = false;
-        });
+      const currentTarget = activeHashRef.current;
+      if (currentTarget && window.location.hash !== currentTarget) {
+        markPopstateOverlayClose();
         onOverlayClose();
       }
     };
@@ -619,9 +657,11 @@ export function useOverlay(
 
     return () => {
       window.removeEventListener("popstate", handleHashSync);
+      const lastTarget = activeHashRef.current;
+      activeHashRef.current = null;
 
-      if (window.location.hash === targetHash) {
-        const parentSection = resolveSectionFromHash(hashId);
+      if (lastTarget && window.location.hash === lastTarget) {
+        const parentSection = resolveSectionFromHash(lastTarget);
         const previousSection = previousHashRef.current
           ? resolveSection(previousHashRef.current)
           : null;
@@ -631,7 +671,7 @@ export function useOverlay(
         safeReplaceState(fallbackHash);
       }
     };
-  }, [isOpen, hashId]);
+  }, [isOpen]);
 }
 
 export interface ModalController {

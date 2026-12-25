@@ -148,7 +148,6 @@ function ProcessLightbox({
     <BaseModal
       open={open}
       onClose={onClose}
-      isMobile={isMobile}
       onExitComplete={onExitComplete}
       portalKey="lightbox-portal"
       viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw touch-none items-center justify-center p-0 md:p-6"

@@ -219,6 +219,49 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
 
       engine.destroy();
     });
+
+    it("suppresses synthetic mouse sheen immediately after touch tap and restores mouse hover sheen after compat window", () => {
+      const engine = createGlassGestureEngine({
+        effectiveMagnetic: false,
+        effectiveSpringScale: true,
+        magneticStrength: 0.02,
+      });
+
+      engine.pointerDown({
+        pointerId: 1,
+        pointerType: "touch",
+        button: 0,
+        clientX: 170,
+        clientY: 72,
+        rect,
+      });
+      engine.pointerUpOrCancel({
+        pointerId: 1,
+        clientX: 170,
+        clientY: 72,
+        liveRect: rect,
+      });
+
+      // Synthetic mouseEnter within 500ms compat window stays suppressed
+      const syntheticEnter = engine.mouseEnter({
+        clientX: 175,
+        clientY: 72,
+        rect,
+      });
+      expect(syntheticEnter?.sheenOpacity).toBe(0);
+
+      // Genuine mouseEnter after 500ms restores mouse pointerType and sheen
+      vi.advanceTimersByTime(600);
+      const realMouseEnter = engine.mouseEnter({
+        clientX: 180,
+        clientY: 72,
+        rect,
+      });
+      expect(realMouseEnter?.pointerType).toBe("mouse");
+      expect(realMouseEnter?.sheenOpacity).toBe(1);
+
+      engine.destroy();
+    });
   });
 
   describe("resolveGlassSurfaceProps unified surface seam", () => {

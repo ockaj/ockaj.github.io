@@ -47,13 +47,13 @@ const SECTION_TO_GLYPH: { readonly [K in SectionId]: BpmnGlyphKey } = {
   contact: "end",
 };
 
-function applyFaviconForSection(activeSection: string): void {
+function applyFaviconForSection(activeSection: SectionId): void {
   const link = document.querySelector<HTMLLinkElement>(
     'link[rel="icon"][type="image/svg+xml"]',
   );
   if (!link) return;
 
-  const glyphKey = SECTION_TO_GLYPH[activeSection as SectionId] ?? "start";
+  const glyphKey = SECTION_TO_GLYPH[activeSection] ?? "start";
   const nextHref = getFaviconDataUri(glyphKey);
   if (link.getAttribute("href") !== nextHref) {
     link.setAttribute("href", nextHref);

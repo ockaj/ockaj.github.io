@@ -13,6 +13,7 @@ interface MetricCountUpProps {
 }
 
 const NUMERIC_REGEX = /[-+]?\d[\d,]*(?:\.\d+)?/;
+const COMMA_REGEX = /,/g;
 const WHOLE_FORMATTER = new Intl.NumberFormat(undefined, {
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
@@ -101,16 +102,20 @@ function formatMetric(
 function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const lastTextRef = useRef<string | null>(null);
+  const lastRoundedRef = useRef<number | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
   const count = useMotionValue(0);
 
   const numericPart = NUMERIC_REGEX.exec(value);
-  const cleanedTarget = numericPart ? numericPart[0].replace(/,/g, "") : "";
+  const cleanedTarget = numericPart
+    ? numericPart[0].replace(COMMA_REGEX, "")
+    : "";
   const target = cleanedTarget ? parseFloat(cleanedTarget) : NaN;
   const shouldAnimate =
     Boolean(numericPart) && !Number.isNaN(target) && Math.abs(target) > 2;
 
-  const startIndex = numericPart ? value.indexOf(numericPart[0]) : 0;
+  const startIndex = numericPart ? numericPart.index : 0;
   const prefix = numericPart ? value.substring(0, startIndex) : "";
   const suffix = numericPart
     ? value.substring(startIndex + numericPart[0].length)
@@ -118,14 +123,25 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const isWhole = shouldAnimate && target % 1 === 0;
 
   useMotionValueEvent(count, "change", (latest) => {
-    if (!textRef.current || !shouldAnimate) return;
-    textRef.current.textContent = formatMetric(latest, isWhole, prefix, suffix);
+    const el = textRef.current;
+    if (!el || !shouldAnimate) return;
+    if (isWhole) {
+      const rounded = Math.round(latest);
+      if (rounded === lastRoundedRef.current) return;
+      lastRoundedRef.current = rounded;
+    }
+    const nextText = formatMetric(latest, isWhole, prefix, suffix);
+    if (nextText === lastTextRef.current) return;
+    lastTextRef.current = nextText;
+    el.textContent = nextText;
   });
 
   useEffect(() => {
     if (!shouldAnimate) return;
     if (prefersReducedMotion) {
       count.set(target);
+      lastTextRef.current = value;
+      lastRoundedRef.current = isWhole ? Math.round(target) : null;
       if (textRef.current) {
         textRef.current.textContent = value;
       }
@@ -134,6 +150,10 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
 
     const el = containerRef.current;
     if (!el) return;
+
+    count.set(0);
+    lastTextRef.current = null;
+    lastRoundedRef.current = null;
 
     const countUpSpring =
       Math.abs(target) >= 100 ? SPRING.countUpLarge : SPRING.countUp;
@@ -146,7 +166,7 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
       stopObserving();
       controls?.stop();
     };
-  }, [count, prefersReducedMotion, shouldAnimate, target, value]);
+  }, [count, isWhole, prefersReducedMotion, shouldAnimate, target, value]);
 
   if (!shouldAnimate) {
     return <span ref={containerRef}>{value}</span>;

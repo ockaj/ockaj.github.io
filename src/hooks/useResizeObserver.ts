@@ -3,7 +3,26 @@ import { useEffect, useEffectEvent, type RefObject } from "react";
 type ResizeCallback = (entry: ResizeObserverEntry) => void;
 
 const callbacks = new Map<Element, Set<ResizeCallback>>();
+const pendingEntries = new Map<Element, ResizeObserverEntry>();
 let observerInstance: ResizeObserver | null = null;
+let pendingRafId: number | null = null;
+
+function flushPendingEntries(): void {
+  pendingRafId = null;
+  if (pendingEntries.size === 0) return;
+
+  const batch = Array.from(pendingEntries.values());
+  pendingEntries.clear();
+
+  for (const entry of batch) {
+    const cbs = callbacks.get(entry.target);
+    if (cbs) {
+      for (const cb of cbs) {
+        cb(entry);
+      }
+    }
+  }
+}
 
 function getObserver(): ResizeObserver | null {
   if (typeof window === "undefined" || typeof ResizeObserver === "undefined") {
@@ -11,17 +30,13 @@ function getObserver(): ResizeObserver | null {
   }
   if (!observerInstance) {
     observerInstance = new ResizeObserver((entries) => {
-      // Use requestAnimationFrame to prevent "ResizeObserver loop limit exceeded" errors
-      requestAnimationFrame(() => {
-        for (const entry of entries) {
-          const cbs = callbacks.get(entry.target);
-          if (cbs) {
-            for (const cb of cbs) {
-              cb(entry);
-            }
-          }
-        }
-      });
+      for (const entry of entries) {
+        pendingEntries.set(entry.target, entry);
+      }
+      // Coalesce into one requestAnimationFrame per frame to avoid loop errors
+      if (pendingRafId === null) {
+        pendingRafId = requestAnimationFrame(flushPendingEntries);
+      }
     });
   }
   return observerInstance;
@@ -58,8 +73,17 @@ export function subscribeResizeObserver(
     currentCbs.delete(callback);
     if (currentCbs.size === 0) {
       callbacks.delete(target);
+      pendingEntries.delete(target);
       observer.unobserve(target);
       if (callbacks.size === 0 && observerInstance) {
+        if (
+          pendingRafId !== null &&
+          typeof cancelAnimationFrame === "function"
+        ) {
+          cancelAnimationFrame(pendingRafId);
+        }
+        pendingRafId = null;
+        pendingEntries.clear();
         observerInstance.disconnect();
         observerInstance = null;
       }

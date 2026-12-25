@@ -1,22 +1,27 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { StaticGlass } from "./LiquidGlass/StaticGlass";
 import { cn } from "cn";
 
 interface TooltipProps {
   content: string;
+  label?: string;
   children: ReactNode;
 }
 
-export default function Tooltip({ content, children }: Readonly<TooltipProps>) {
+export default function Tooltip({
+  content,
+  label,
+  children,
+}: Readonly<TooltipProps>) {
   return (
     <BaseTooltip.Root>
       <BaseTooltip.Trigger
         render={
           <button
             type="button"
-            className="m-0 inline-flex cursor-help border-0 bg-transparent p-0 text-left focus-visible:outline-none"
-            aria-label={content}
+            className="m-0 inline-flex cursor-help border-0 bg-transparent p-0 text-left focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
+            aria-label={label}
           />
         }
       >

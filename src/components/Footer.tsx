@@ -1,30 +1,35 @@
+import { startTransition } from "react";
 import { Activity, ArrowUp } from "./Icons";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
-import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
+import { navigateTo } from "../hooks/useAppNavigation";
 import { useAppStore } from "../store/useAppStore";
+import { isConnectionConstrained } from "../utils/connection";
 import { loadBpmnOverlay } from "../lazyComponents";
 
 function scrollToTop(): void {
-  window.scrollTo({
-    top: 0,
-    behavior: isReducedMotionPreferred() ? "auto" : "smooth",
-  });
+  navigateTo("home");
 }
 
 function handleBpmnPreload(): void {
+  if (isConnectionConstrained()) return;
   void loadBpmnOverlay();
 }
 
 function handleOpenBpmn(): void {
   void loadBpmnOverlay();
-  useAppStore.getState().openModal("bpmn");
+  startTransition(() => {
+    useAppStore.getState().openModal("bpmn");
+  });
 }
 
 const CURRENT_YEAR = new Date().getFullYear();
 
-function Footer() {
+function Footer({ inert }: Readonly<{ inert?: boolean }>) {
   return (
-    <footer className="relative z-10 mx-auto w-full max-w-300 px-6 pb-safe-5 md:px-10 md:pb-safe-8 lg:px-16">
+    <footer
+      inert={inert}
+      className="relative z-10 mx-auto w-full max-w-300 px-6 pb-safe-5 md:px-10 md:pb-safe-8 lg:px-16"
+    >
       <div className="mb-4 h-px w-full bg-white/8 md:mb-5" />
       <div className="flex flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4">
         {/* Copyright */}

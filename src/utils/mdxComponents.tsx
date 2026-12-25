@@ -1,5 +1,7 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 
+const EXTERNAL_HTTP_RE = /^https?:\/\//i;
+
 export interface MdxComponentsMap {
   readonly table?: (props: ComponentProps<"table">) => JSX.Element;
   readonly td?: (props: ComponentProps<"td">) => JSX.Element;
@@ -56,13 +58,13 @@ export const mdxComponents: MdxComponentsMap = {
     return <td {...props}>{indicator ?? children}</td>;
   },
   a: ({ href, children, ...props }: ComponentProps<"a">) => {
-    const isExternal = href?.startsWith("http");
+    const isExternal = Boolean(href && EXTERNAL_HTTP_RE.test(href));
     return (
       <a
-        href={href}
-        target={isExternal ? "_blank" : undefined}
-        rel={isExternal ? "noopener noreferrer" : undefined}
         {...props}
+        href={href}
+        target={isExternal ? "_blank" : props.target}
+        rel={isExternal ? "noopener noreferrer" : props.rel}
       >
         {children}
       </a>

@@ -1,3 +1,4 @@
+import type { ComponentType } from "react";
 import { m } from "motion/react";
 import {
   BoxIcon,
@@ -194,7 +195,7 @@ function Skills() {
 interface Category {
   title: string;
   summary: string;
-  icon: React.ElementType;
+  icon: ComponentType<{ size?: number; className?: string }>;
   skills: string[];
   gridSpan: string;
   isWide: boolean;

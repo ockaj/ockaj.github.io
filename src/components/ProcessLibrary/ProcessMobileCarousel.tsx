@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   m,
   useMotionValue,
@@ -29,7 +29,7 @@ interface ProcessMobileSlideProps {
   idx: number;
   prefersReducedMotion: boolean;
   setLightboxItem: (item: ProcessItem) => void;
-  slideRef: (node: HTMLDivElement | null) => void;
+  slidesByTopicId: Map<number, HTMLDivElement>;
   nudgeX?: MotionValue<number>;
 }
 
@@ -42,13 +42,21 @@ function ProcessMobileSlide({
   idx,
   prefersReducedMotion,
   setLightboxItem,
-  slideRef,
+  slidesByTopicId,
   nudgeX,
 }: Readonly<ProcessMobileSlideProps>) {
   const isActive = useProcessStore((state) => state.activeTopicId === topic.id);
   const cardViewMode = useProcessStore(
     (state) => state.viewModes[topic.id] ?? "source",
   );
+
+  const attachSlideRef = (node: HTMLDivElement | null) => {
+    if (node) {
+      slidesByTopicId.set(topic.id, node);
+    } else {
+      slidesByTopicId.delete(topic.id);
+    }
+  };
 
   let motionClass = "opacity-100 scale-100";
   if (!isActive) {
@@ -83,7 +91,7 @@ function ProcessMobileSlide({
 
   return (
     <div
-      ref={slideRef}
+      ref={attachSlideRef}
       data-topic-id={topic.id}
       data-no-skeleton={idx > 0 ? "" : undefined}
       className={cn(
@@ -151,16 +159,16 @@ function findClosestTopicId(
 
 function useMobileCarouselScrollTracking({
   containerRef,
-  slidesByTopicIdRef,
-  slideCentersRef,
+  slidesByTopicId,
+  slideCenters,
   isProgrammaticScrollRef,
   scrollEndTimeoutRef,
   isUserScrollingRef,
   interruptNudge,
 }: Readonly<{
   containerRef: React.RefObject<HTMLDivElement | null>;
-  slidesByTopicIdRef: React.RefObject<Map<number, HTMLDivElement>>;
-  slideCentersRef: React.RefObject<Map<number, number>>;
+  slidesByTopicId: Map<number, HTMLDivElement>;
+  slideCenters: Map<number, number>;
   isProgrammaticScrollRef: React.RefObject<boolean>;
   scrollEndTimeoutRef: React.RefObject<number | null>;
   isUserScrollingRef: React.RefObject<boolean>;
@@ -175,7 +183,7 @@ function useMobileCarouselScrollTracking({
     if (!container) return;
 
     const supportsScrollEnd = "onscrollend" in window;
-    syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+    syncSlideCenters(slidesByTopicId, slideCenters);
 
     const resetProgrammaticScroll = () => {
       isProgrammaticScrollRef.current = false;
@@ -195,11 +203,11 @@ function useMobileCarouselScrollTracking({
     const updateActiveTopic = () => {
       const viewportWidth = container.clientWidth;
       if (viewportWidth === 0) return;
-      if (slideCentersRef.current.size === 0) {
-        syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+      if (slideCenters.size === 0) {
+        syncSlideCenters(slidesByTopicId, slideCenters);
       }
       const closestTopicId = findClosestTopicId(
-        slideCentersRef.current,
+        slideCenters,
         container.scrollLeft + viewportWidth / 2,
       );
 
@@ -285,12 +293,78 @@ function useMobileCarouselScrollTracking({
     };
   }, [
     containerRef,
-    slidesByTopicIdRef,
-    slideCentersRef,
+    slidesByTopicId,
+    slideCenters,
     isProgrammaticScrollRef,
     scrollEndTimeoutRef,
     isUserScrollingRef,
   ]);
+}
+
+function alignCarouselToTopic(params: {
+  container: HTMLDivElement | null;
+  slidesByTopicId: ReadonlyMap<number, HTMLDivElement>;
+  topicId: number;
+  isInitial: boolean;
+  prefersReducedMotion: boolean;
+  isProgrammaticScrollRef: React.RefObject<boolean>;
+  isUserScrollingRef: React.RefObject<boolean>;
+  scrollEndTimeoutRef: React.RefObject<number | null>;
+  onInterruptNudge: () => void;
+}): void {
+  const {
+    container,
+    slidesByTopicId,
+    topicId,
+    isInitial,
+    prefersReducedMotion,
+    isProgrammaticScrollRef,
+    isUserScrollingRef,
+    scrollEndTimeoutRef,
+    onInterruptNudge,
+  } = params;
+
+  if (topicId !== PROCESS_TOPICS[0].id) {
+    onInterruptNudge();
+  }
+
+  if (
+    !isInitial &&
+    (isProgrammaticScrollRef.current || isUserScrollingRef.current)
+  ) {
+    return;
+  }
+
+  if (!container) return;
+
+  const targetOffset = getTargetScrollOffset(
+    container,
+    slidesByTopicId,
+    topicId,
+  );
+  if (
+    targetOffset === null ||
+    Math.abs(container.scrollLeft - targetOffset) <= 2
+  ) {
+    return;
+  }
+
+  isProgrammaticScrollRef.current = true;
+  container.scrollTo({
+    left: targetOffset,
+    behavior: isInitial || prefersReducedMotion ? "instant" : "smooth",
+  });
+
+  if (scrollEndTimeoutRef.current !== null) {
+    window.clearTimeout(scrollEndTimeoutRef.current);
+  }
+  scrollEndTimeoutRef.current = window.setTimeout(
+    () => {
+      isProgrammaticScrollRef.current = false;
+      scrollEndTimeoutRef.current = null;
+    },
+    isInitial ? 50 : 500,
+  );
 }
 
 interface ProcessMobileCarouselProps {
@@ -300,15 +374,13 @@ interface ProcessMobileCarouselProps {
 function ProcessMobileCarousel({
   onOpenLightbox,
 }: Readonly<ProcessMobileCarouselProps>) {
-  const activeTopicId = useProcessStore((state) => state.activeTopicId);
   const prefersReducedMotion = usePrefersReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const slidesByTopicIdRef = useRef(new Map<number, HTMLDivElement>());
-  const slideCentersRef = useRef(new Map<number, number>());
+  const [slidesByTopicId] = useState(() => new Map<number, HTMLDivElement>());
+  const [slideCenters] = useState(() => new Map<number, number>());
   const isProgrammaticScrollRef = useRef(false);
   const scrollEndTimeoutRef = useRef<number | null>(null);
   const isUserScrollingRef = useRef(false);
-  const isInitialMountRef = useRef(true);
 
   // Initial swipe affordance entrance nudge
   const nudgeX = useMotionValue(0);
@@ -328,7 +400,7 @@ function ProcessMobileCarousel({
   const onInterruptNudge = useEffectEvent(interruptNudge);
 
   useEffect(() => {
-    if (activeTopicId !== PROCESS_TOPICS[0].id) {
+    if (useProcessStore.getState().activeTopicId !== PROCESS_TOPICS[0].id) {
       onInterruptNudge();
       return;
     }
@@ -346,6 +418,7 @@ function ProcessMobileCarousel({
       if (
         cancelled ||
         hasNudgedRef.current ||
+        useProcessStore.getState().activeTopicId !== PROCESS_TOPICS[0].id ||
         (containerRef.current && containerRef.current.scrollLeft > 2)
       ) {
         return;
@@ -370,60 +443,40 @@ function ProcessMobileCarousel({
         nudgeX.set(0);
       }
     };
-  }, [activeTopicId, isInView, prefersReducedMotion, nudgeX]);
+  }, [isInView, prefersReducedMotion, nudgeX]);
 
   // Smoothly scroll the snap container when activeTopicId changes externally
   useEffect(() => {
-    const isInitial = isInitialMountRef.current;
-    isInitialMountRef.current = false;
+    const syncTopic = (topicId: number, isInitial: boolean) => {
+      alignCarouselToTopic({
+        container: containerRef.current,
+        slidesByTopicId,
+        topicId,
+        isInitial,
+        prefersReducedMotion,
+        isProgrammaticScrollRef,
+        isUserScrollingRef,
+        scrollEndTimeoutRef,
+        onInterruptNudge,
+      });
+    };
 
-    // Ignore topic changes that were reported internally by carousel scrolling
-    if (
-      !isInitial &&
-      (isProgrammaticScrollRef.current || isUserScrollingRef.current)
-    ) {
-      return;
-    }
+    syncTopic(useProcessStore.getState().activeTopicId, true);
 
-    const container = containerRef.current;
-    if (!container) return;
-
-    const targetOffset = getTargetScrollOffset(
-      container,
-      slidesByTopicIdRef.current,
-      activeTopicId,
-    );
-    if (
-      targetOffset === null ||
-      Math.abs(container.scrollLeft - targetOffset) <= 2
-    ) {
-      return;
-    }
-
-    isProgrammaticScrollRef.current = true;
-    container.scrollTo({
-      left: targetOffset,
-      behavior: isInitial || prefersReducedMotion ? "instant" : "smooth",
+    const unsubscribe = useProcessStore.subscribe((state, prevState) => {
+      if (state.activeTopicId !== prevState.activeTopicId) {
+        syncTopic(state.activeTopicId, false);
+      }
     });
 
-    if (scrollEndTimeoutRef.current !== null) {
-      window.clearTimeout(scrollEndTimeoutRef.current);
-    }
-    scrollEndTimeoutRef.current = window.setTimeout(
-      () => {
-        isProgrammaticScrollRef.current = false;
-        scrollEndTimeoutRef.current = null;
-      },
-      isInitial ? 50 : 500,
-    );
-
     return () => {
+      unsubscribe();
       if (scrollEndTimeoutRef.current !== null) {
         window.clearTimeout(scrollEndTimeoutRef.current);
         scrollEndTimeoutRef.current = null;
       }
     };
-  }, [activeTopicId, prefersReducedMotion]);
+  }, [prefersReducedMotion, slidesByTopicId]);
 
   // Re-align active topic when container width changes (e.g. window resize or becoming visible)
   useResizeObserver(containerRef, (entry) => {
@@ -431,12 +484,12 @@ function ProcessMobileCarousel({
     const container = containerRef.current;
     if (!container) return;
 
-    syncSlideCenters(slidesByTopicIdRef.current, slideCentersRef.current);
+    syncSlideCenters(slidesByTopicId, slideCenters);
 
     const currentTopicId = useProcessStore.getState().activeTopicId;
     const targetOffset = getTargetScrollOffset(
       container,
-      slidesByTopicIdRef.current,
+      slidesByTopicId,
       currentTopicId,
     );
     if (
@@ -452,8 +505,8 @@ function ProcessMobileCarousel({
 
   useMobileCarouselScrollTracking({
     containerRef,
-    slidesByTopicIdRef,
-    slideCentersRef,
+    slidesByTopicId,
+    slideCenters,
     isProgrammaticScrollRef,
     scrollEndTimeoutRef,
     isUserScrollingRef,
@@ -465,7 +518,7 @@ function ProcessMobileCarousel({
       <div className="flex w-full flex-col">
         <div
           ref={containerRef}
-          className="-webkit-overflow-scrolling-touch no-scrollbar relative -mx-6 flex touch-pan-xy snap-x snap-mandatory gap-4 overflow-x-auto px-9 py-2 sm:-mx-10 sm:gap-6 sm:px-14"
+          className="no-scrollbar relative -mx-6 flex touch-pan-xy snap-x snap-mandatory gap-4 overflow-x-auto px-9 py-2 sm:-mx-10 sm:gap-6 sm:px-14"
         >
           {PROCESS_TOPICS.map((topic, idx) => (
             <ProcessMobileSlide
@@ -474,13 +527,7 @@ function ProcessMobileCarousel({
               idx={idx}
               setLightboxItem={onOpenLightbox}
               prefersReducedMotion={prefersReducedMotion}
-              slideRef={(node) => {
-                if (node) {
-                  slidesByTopicIdRef.current.set(topic.id, node);
-                } else {
-                  slidesByTopicIdRef.current.delete(topic.id);
-                }
-              }}
+              slidesByTopicId={slidesByTopicId}
               nudgeX={!prefersReducedMotion && idx <= 1 ? nudgeX : undefined}
             />
           ))}

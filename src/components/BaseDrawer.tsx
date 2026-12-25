@@ -1,11 +1,13 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Drawer } from "@base-ui/react/drawer";
 import {
+  cancelFrame,
   frame,
   m,
   useMotionValue,
   useTransform,
   type MotionValue,
+  type Process,
 } from "motion/react";
 import { X } from "./Icons";
 import { SurfaceSheenOverlay } from "./SurfaceSheenOverlay";
@@ -109,21 +111,38 @@ function BaseDrawer({
   const scrollTopMV = useMotionValue(0);
   const progressMV = useMotionValue(0);
   const pendingScrollTargetRef = useRef<HTMLElement | null>(null);
-  const scrollFrameScheduledRef = useRef(false);
+  const scrollFrameProcessRef = useRef<Process | null>(null);
 
   useEffect(() => {
     scrollTopMV.set(0);
     progressMV.set(0);
     pendingScrollTargetRef.current = null;
-    scrollFrameScheduledRef.current = false;
+    if (scrollFrameProcessRef.current) {
+      cancelFrame(scrollFrameProcessRef.current);
+      scrollFrameProcessRef.current = null;
+    }
+
+    return () => {
+      pendingScrollTargetRef.current = null;
+      if (scrollFrameProcessRef.current) {
+        cancelFrame(scrollFrameProcessRef.current);
+        scrollFrameProcessRef.current = null;
+      }
+    };
   }, [open, title, scrollTopMV, progressMV]);
 
   const handleScrollCapture = (e: React.UIEvent<HTMLDivElement>) => {
-    pendingScrollTargetRef.current = e.target as HTMLElement;
-    if (scrollFrameScheduledRef.current) return;
-    scrollFrameScheduledRef.current = true;
-    frame.read(() => {
-      scrollFrameScheduledRef.current = false;
+    const rawTarget = e.target;
+    if (
+      !(rawTarget instanceof HTMLElement) ||
+      !rawTarget.hasAttribute("data-drawer-scroll")
+    ) {
+      return;
+    }
+    pendingScrollTargetRef.current = rawTarget;
+    if (scrollFrameProcessRef.current) return;
+    scrollFrameProcessRef.current = frame.read(() => {
+      scrollFrameProcessRef.current = null;
       const target = pendingScrollTargetRef.current;
       pendingScrollTargetRef.current = null;
       if (!target) return;
@@ -178,7 +197,7 @@ function BaseDrawer({
                 icon={icon}
                 scrollTopMV={scrollTopMV}
                 progressMV={progressMV}
-                prefersReducedMotion={!!prefersReducedMotion}
+                prefersReducedMotion={prefersReducedMotion}
               />
 
               {children}

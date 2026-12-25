@@ -192,7 +192,7 @@ interface UseDraggableTabsOptions {
   controller: TabsPhysicsController;
   containerRef: RefObject<HTMLDivElement | null>;
   isTouchDevice: boolean;
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
   onChange?: (value: TabValue) => void;
   triggerRippleAt: (
     x: number,
@@ -210,7 +210,7 @@ export function useDraggableTabs({
   onChange,
   triggerRippleAt,
 }: Readonly<UseDraggableTabsOptions>) {
-  const isMotionReduced = Boolean(prefersReducedMotion);
+  const isMotionReduced = prefersReducedMotion;
 
   const pillCenterX = useMotionValue(0);
   const targetPillWidth = useMotionValue(BASE_PILL_WIDTH);
@@ -633,6 +633,7 @@ export function useDraggableTabs({
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerup", onWindowPointerEnd);
       window.removeEventListener("pointercancel", onWindowPointerEnd);
+      window.removeEventListener("blur", onWindowBlur);
       cleanupListenersRef.current = null;
       try {
         if (containerEl.hasPointerCapture(session.pointerId)) {
@@ -756,6 +757,13 @@ export function useDraggableTabs({
       onChange?.(targetTab);
     };
 
+    const onWindowBlur = () => {
+      cleanupSession();
+      wallPinSide.set(0);
+      controller.cancelDrag();
+      animateSquishToRest(isMotionReduced);
+    };
+
     cleanupListenersRef.current?.();
     cleanupListenersRef.current = cleanupSession;
     window.addEventListener("pointermove", onWindowPointerMove, {
@@ -763,6 +771,7 @@ export function useDraggableTabs({
     });
     window.addEventListener("pointerup", onWindowPointerEnd);
     window.addEventListener("pointercancel", onWindowPointerEnd);
+    window.addEventListener("blur", onWindowBlur);
     return true;
   };
 

@@ -11,7 +11,11 @@ export const SECTION_IDS = [
   "contact",
 ] as const satisfies readonly SectionId[];
 
-export const SECTION_ID_SET: ReadonlySet<string> = new Set<string>(SECTION_IDS);
+const SECTION_ID_SET: ReadonlySet<string> = new Set<string>(SECTION_IDS);
+
+export function isSectionId(value: string): value is SectionId {
+  return SECTION_ID_SET.has(value);
+}
 
 export const SECTION_INDEX_BY_ID: ReadonlyMap<string, number> = new Map(
   SECTION_IDS.map((id, index) => [id, index]),

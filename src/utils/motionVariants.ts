@@ -1,5 +1,5 @@
 import type { Transition, Variants } from "motion/react";
-import { EASE, SPRING } from "./springConfig";
+import { EASE, SPRING, TRANSITION } from "./springConfig";
 import { isBoneyardBuild } from "./boneyard";
 
 /** Standardized Motion Stagger & Viewport animation variants across section components */
@@ -38,7 +38,7 @@ export function createDirectionalFadeVariants(
 
 export const containerStaggerVariants = (staggerDelay = 0.045): Variants => ({
   hidden: {},
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     transition: {
       staggerChildren: prefersReducedMotion ? 0 : staggerDelay,
     },
@@ -46,11 +46,11 @@ export const containerStaggerVariants = (staggerDelay = 0.045): Variants => ({
 });
 
 export const cardStaggerVariants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
+  hidden: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     y: prefersReducedMotion ? 0 : 16,
   }),
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     y: 0,
     transition: prefersReducedMotion
@@ -60,23 +60,19 @@ export const cardStaggerVariants = {
 };
 
 export const modalVariants: Variants = {
-  hidden: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => ({
+  hidden: (prefersReducedMotion: boolean) => ({
     opacity: 0,
-    scale: custom.prefersReducedMotion ? 1 : 0.98,
+    scale: prefersReducedMotion ? 1 : 0.98,
     y: 0,
     pointerEvents: "none",
-    transition: custom.prefersReducedMotion
-      ? REDUCED_MOTION_TRANSITION
-      : SPRING.exit,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
   }),
-  visible: (custom: { prefersReducedMotion: boolean; isMobile: boolean }) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     scale: 1,
     y: 0,
     pointerEvents: "auto",
-    transition: custom.prefersReducedMotion
-      ? REDUCED_MOTION_TRANSITION
-      : SPRING.modal,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.modal,
   }),
 };
 
@@ -95,22 +91,22 @@ export function getSectionRevealProps() {
   };
 }
 
-export const getBackdropTransition = (prefersReducedMotion: boolean | null) =>
+export const getBackdropTransition = (prefersReducedMotion: boolean) =>
   prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
     : { duration: 0.2, ease: "easeOut" as const };
 
-export const mobileMenuBackdropVariants: Variants = {
+export const backdropVariants: Variants = {
   hidden: {
     opacity: 0,
     pointerEvents: "none",
   },
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     pointerEvents: "auto",
     transition: getBackdropTransition(prefersReducedMotion),
   }),
-  exit: (prefersReducedMotion: boolean | null) => ({
+  exit: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     pointerEvents: "none",
     transition: getBackdropTransition(prefersReducedMotion),
@@ -118,7 +114,7 @@ export const mobileMenuBackdropVariants: Variants = {
 };
 
 export const mobileMenuPanelVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) =>
+  hidden: (prefersReducedMotion: boolean) =>
     prefersReducedMotion
       ? { opacity: 0, pointerEvents: "none" }
       : {
@@ -127,7 +123,7 @@ export const mobileMenuPanelVariants: Variants = {
           opacity: 0,
           pointerEvents: "none",
         },
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     y: 0,
     scale: 1,
     opacity: 1,
@@ -136,7 +132,7 @@ export const mobileMenuPanelVariants: Variants = {
       ? REDUCED_MOTION_TRANSITION
       : SPRING.snappyMenu,
   }),
-  exit: (prefersReducedMotion: boolean | null) =>
+  exit: (prefersReducedMotion: boolean) =>
     prefersReducedMotion
       ? {
           opacity: 0,
@@ -154,7 +150,7 @@ export const mobileMenuPanelVariants: Variants = {
 
 export const heroContainerVariants: Variants = {
   hidden: { opacity: 1 },
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     transition: {
       staggerChildren: prefersReducedMotion ? 0 : 0.06,
@@ -164,12 +160,12 @@ export const heroContainerVariants: Variants = {
 };
 
 export const heroNameVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
+  hidden: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     y: prefersReducedMotion ? 0 : 24,
     scale: prefersReducedMotion ? 1 : 0.98,
   }),
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     y: 0,
     scale: 1,
@@ -180,11 +176,11 @@ export const heroNameVariants: Variants = {
 };
 
 export const heroItemVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
+  hidden: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     y: prefersReducedMotion ? 0 : 20,
   }),
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     y: 0,
     transition: prefersReducedMotion
@@ -284,39 +280,43 @@ export const heroScrollArrowVariants: Variants = {
 export const loadingNodeOpacityAnimate = (active: boolean) => ({
   opacity: active ? 1 : 0,
 });
-export const loadingNodeOpacityTransition = { duration: 0.4 };
+export const loadingNodeOpacityTransition = TRANSITION.loadingNodeOpacity;
 
-export const loadingNodePulseAnimate = (active: boolean) => ({
-  opacity: active ? [0.7, 1, 0.7] : 0,
-});
-export const loadingNodePulseTransition = (active: boolean) => ({
-  opacity: {
-    duration: 1.8,
-    repeat: active ? Infinity : 0,
-    repeatType: "reverse" as const,
-    ease: EASE.inOut,
-  },
-});
+export const loadingNodePulseAnimate = (active: boolean, reduced = false) => {
+  if (!active) return { opacity: 0 };
+  return { opacity: reduced ? 1 : [0.7, 1, 0.7] };
+};
+export const loadingNodePulseTransition = (active: boolean, reduced = false) =>
+  reduced
+    ? REDUCED_MOTION_TRANSITION
+    : {
+        opacity: {
+          duration: 1.8,
+          repeat: active ? Infinity : 0,
+          repeatType: "reverse" as const,
+          ease: EASE.inOut,
+        },
+      };
 
 export const loadingScreenVariants: Variants = {
   visible: { opacity: 1 },
-  exit: (prefersReducedMotion: boolean | null) => ({
+  exit: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
   }),
 };
 
 export const pdfActionsVariants: Variants = {
-  hidden: (prefersReducedMotion: boolean | null) => ({
+  hidden: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     scale: prefersReducedMotion ? 1 : 0.92,
   }),
-  visible: (prefersReducedMotion: boolean | null) => ({
+  visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     scale: 1,
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.stage,
   }),
-  exit: (prefersReducedMotion: boolean | null) => ({
+  exit: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     scale: prefersReducedMotion ? 1 : 0.92,
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,

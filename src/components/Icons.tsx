@@ -23,6 +23,7 @@ function IconBase({
       fill="none"
       aria-hidden={ariaLabel ? ariaHidden : (ariaHidden ?? true)}
       aria-label={ariaLabel}
+      role={ariaLabel ? (props.role ?? "img") : props.role}
       {...props}
     >
       {children}

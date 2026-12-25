@@ -58,7 +58,7 @@ interface DraggableTabHighlightProps {
   effectiveRoundedClass: string;
   contextHighlightClass: string;
   contextHighlightStyle?: CSSProperties;
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
   rippleX: MotionValue<number>;
   rippleY: MotionValue<number>;
   rippleScale: MotionValue<number>;

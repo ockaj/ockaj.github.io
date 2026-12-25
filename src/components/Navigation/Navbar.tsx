@@ -37,7 +37,7 @@ function getMenuIconAnim(isOpen: boolean, isMotionReduced: boolean) {
   };
 }
 
-export default function Navbar() {
+export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
   const isMobile = useIsMobile();
   const isMotionReduced = usePrefersReducedMotion();
   const localSentinelRef = useRef<HTMLDivElement>(null);
@@ -133,6 +133,7 @@ export default function Navbar() {
       />
       <nav
         aria-label="Main Navigation"
+        inert={inert}
         className="pointer-events-none fixed inset-x-0 top-0 z-50 flex flex-col items-center px-4 pt-safe-4 md:pt-6"
       >
         <div
@@ -158,10 +159,13 @@ export default function Navbar() {
               activeClassName="text-text-primary"
               aria-label="Ondrej Michal Očkaj, Home"
             >
-              <Avatar.Root className="relative z-10 flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/5 bg-bg">
+              <Avatar.Root
+                aria-hidden="true"
+                className="relative z-10 flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/5 bg-bg"
+              >
                 <Avatar.Image
                   src="https://avatars.githubusercontent.com/u/36997301?v=4&s=24"
-                  alt="Ondrej Michal Ockaj"
+                  alt=""
                   width={24}
                   height={24}
                   className="size-full object-cover"

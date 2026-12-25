@@ -29,6 +29,7 @@ import { useAppStore } from "./store/useAppStore";
 import { isConnectionConstrained } from "./utils/connection";
 import { requestIdle, cancelIdle } from "./utils/idleCallback";
 import { prefetchAsset } from "./utils/quicklink";
+import { CV_PDF_PATH } from "./constants/contact";
 import {
   CaseStudies,
   Skills,
@@ -93,9 +94,10 @@ const completeLoading = () => {
   useAppStore.getState().completeLoading();
 };
 
-function DesktopBpmnOverlay() {
+function DesktopBpmnOverlay({
+  isPageLoaded,
+}: Readonly<{ isPageLoaded: boolean }>) {
   const isMobile = useIsMobile();
-  const isPageLoaded = usePageLoaded();
   const isBpmnOpen = useAppStore((state) => state.activeModal === "bpmn");
   const [hasMounted, setHasMounted] = useState(isBpmnOpen);
 
@@ -127,13 +129,17 @@ function DesktopBpmnOverlay() {
       const key = e.key.toLowerCase();
       if (key === "b" || key === "p" || key === "m" || key === "n") {
         typed = (typed + key).slice(-4);
-        if (key === "b") {
+        if (key === "b" && !isConnectionConstrained()) {
           void loadBpmnOverlay();
           setHasMounted(true);
         }
         if (typed === "bpmn") {
           typed = "";
-          useAppStore.getState().openModal("bpmn");
+          void loadBpmnOverlay();
+          setHasMounted(true);
+          startTransition(() => {
+            useAppStore.getState().openModal("bpmn");
+          });
         }
       } else {
         typed = "";
@@ -183,43 +189,39 @@ function DesktopBpmnOverlay() {
   );
 }
 
-function CvModalBoundary() {
+function CvModalBoundary({
+  isPageLoaded,
+}: Readonly<{ isPageLoaded: boolean }>) {
   const hasCvMounted = useAppStore((state) => state.hasCvMounted);
   const isLoading = useAppStore((state) => state.isLoading);
 
   useEffect(() => {
-    if (isLoading || hasCvMounted || isConnectionConstrained()) return;
-
-    let idleId: number | null = null;
-
-    const scheduleWarmup = () => {
-      idleId = requestIdle(
-        () => {
-          void loadPdfViewerModal();
-          startTransition(() => {
-            useAppStore.getState().mountCv();
-          });
-          if (!isMobileViewport()) {
-            void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
-          }
-        },
-        { timeout: 2500 },
-      );
-    };
-
-    if (document.readyState === "complete") {
-      scheduleWarmup();
-    } else {
-      window.addEventListener("load", scheduleWarmup, { once: true });
+    if (
+      !isPageLoaded ||
+      isLoading ||
+      hasCvMounted ||
+      isConnectionConstrained()
+    ) {
+      return;
     }
 
+    const idleId = requestIdle(
+      () => {
+        void loadPdfViewerModal();
+        startTransition(() => {
+          useAppStore.getState().mountCv();
+        });
+        if (!isMobileViewport()) {
+          void prefetchAsset(CV_PDF_PATH);
+        }
+      },
+      { timeout: 2500 },
+    );
+
     return () => {
-      window.removeEventListener("load", scheduleWarmup);
-      if (idleId !== null) {
-        cancelIdle(idleId);
-      }
+      cancelIdle(idleId);
     };
-  }, [isLoading, hasCvMounted]);
+  }, [isPageLoaded, isLoading, hasCvMounted]);
 
   if (!hasCvMounted) return null;
 
@@ -258,9 +260,9 @@ function AuroraLayer() {
   return <Aurora paused={paused} />;
 }
 
-function useSectionChunkWarmup(isLoading: boolean) {
+function useSectionChunkWarmup(isLoading: boolean, isPageLoaded: boolean) {
   useEffect(() => {
-    if (isLoading || isConnectionConstrained()) return;
+    if (!isPageLoaded || isLoading || isConnectionConstrained()) return;
 
     let cancelled = false;
     let idleId: number | null = null;
@@ -287,33 +289,25 @@ function useSectionChunkWarmup(isLoading: boolean) {
       );
     };
 
-    const startWarmup = () => {
-      scheduleNext(0);
-    };
-
-    if (document.readyState === "complete") {
-      startWarmup();
-    } else {
-      window.addEventListener("load", startWarmup, { once: true });
-    }
+    scheduleNext(0);
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", startWarmup);
       if (idleId !== null) {
         cancelIdle(idleId);
       }
     };
-  }, [isLoading]);
+  }, [isLoading, isPageLoaded]);
 }
 
 function App() {
   const isLoading = useAppStore((state) => state.isLoading);
+  const isPageLoaded = usePageLoaded();
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useNavigation(isLoading);
   useDynamicFavicon();
-  useSectionChunkWarmup(isLoading);
+  useSectionChunkWarmup(isLoading, isPageLoaded);
 
   return (
     <LazyMotion features={domMax} strict>
@@ -326,98 +320,99 @@ function App() {
       <AuroraLayer />
 
       <BaseTooltip.Provider delay={0} timeout={300}>
-        <main
-          id="main-content"
-          inert={isLoading}
-          className="relative z-10 font-body text-text-primary"
-        >
-          <Navbar />
+        <div className="relative z-10 font-body text-text-primary">
+          <Navbar inert={isLoading} />
 
-          <div id="home">
-            <Hero />
-          </div>
+          <main id="main-content" inert={isLoading}>
+            <div id="home">
+              <Hero />
+            </div>
 
-          <LazySection
-            id="work"
-            bonesName="case-studies"
-            headerClassName="mb-10 md:mb-14"
-            header={
-              <AppSectionHeader
-                badgeType="task"
-                title="Case studies"
-                subtitle="Mapping, auditing, and correcting institutional workflows into valid BPMN 2.0 models in ADONIS."
-              />
-            }
-          >
-            <CaseStudies />
-          </LazySection>
+            <LazySection
+              id="work"
+              bonesName="case-studies"
+              headerClassName="mb-10 md:mb-14"
+              header={
+                <AppSectionHeader
+                  badgeType="task"
+                  title="Case studies"
+                  subtitle="Mapping, auditing, and correcting institutional workflows into valid BPMN 2.0 models in ADONIS."
+                />
+              }
+            >
+              <CaseStudies />
+            </LazySection>
 
-          <LazySection
-            id="skills"
-            bonesName="skills"
-            headerClassName="mb-10 md:mb-14"
-            header={
-              <AppSectionHeader
-                badgeType="gateway-or"
-                title="Skills & competencies"
-                subtitle="Modeling notations, enterprise tools, and analytical methods used across my projects."
-              />
-            }
-          >
-            <Skills />
-          </LazySection>
+            <LazySection
+              id="skills"
+              bonesName="skills"
+              headerClassName="mb-10 md:mb-14"
+              header={
+                <AppSectionHeader
+                  badgeType="gateway-or"
+                  title="Skills & competencies"
+                  subtitle="Modeling notations, enterprise tools, and analytical methods used across my projects."
+                />
+              }
+            >
+              <Skills />
+            </LazySection>
 
-          <LazySection
-            id="processes"
-            bonesName="processes"
-            headerClassName="mb-10 md:mb-14"
-            header={
-              <AppSectionHeader
-                badgeType="subprocess-collapsed"
-                title="BPMN & Process models"
-                subtitle="Interactive AS-IS and TO-BE BPMN 2.0 diagrams comparing baseline and target workflows."
-              />
-            }
-          >
-            <ProcessLibrary />
-          </LazySection>
+            <LazySection
+              id="processes"
+              bonesName="processes"
+              headerClassName="mb-10 md:mb-14"
+              header={
+                <AppSectionHeader
+                  badgeType="subprocess-collapsed"
+                  title="BPMN & Process models"
+                  subtitle="Interactive AS-IS and TO-BE BPMN 2.0 diagrams comparing baseline and target workflows."
+                />
+              }
+            >
+              <ProcessLibrary />
+            </LazySection>
 
-          <LazySection
-            id="journal"
-            bonesName="journal"
-            headerClassName="mb-10 md:mb-14"
-            header={
-              <AppSectionHeader
-                badgeType="intermediate-event-catch-message"
-                title="Articles"
-                subtitle="Technical notes on BPMN 2.0 modeling in ADONIS and process notation standards."
-              />
-            }
-          >
-            <Journal />
-          </LazySection>
+            <LazySection
+              id="journal"
+              bonesName="journal"
+              headerClassName="mb-10 md:mb-14"
+              header={
+                <AppSectionHeader
+                  badgeType="intermediate-event-catch-message"
+                  title="Articles"
+                  subtitle="Technical notes on BPMN 2.0 modeling in ADONIS and process notation standards."
+                />
+              }
+            >
+              <Journal />
+            </LazySection>
 
-          <LazySection
-            id="faq"
-            bonesName="faq"
-            headerClassName="mb-10 md:mb-14"
-            header={
-              <AppSectionHeader
-                badgeType="user-task"
-                title="Frequently asked questions"
-                subtitle="Key screening information on process projects, analysis methods, and roles."
-              />
-            }
-          >
-            <Faq />
-          </LazySection>
+            <LazySection
+              id="faq"
+              bonesName="faq"
+              headerClassName="mb-10 md:mb-14"
+              header={
+                <AppSectionHeader
+                  badgeType="user-task"
+                  title="Frequently asked questions"
+                  subtitle="Key screening information on process projects, analysis methods, and roles."
+                />
+              }
+            >
+              <Faq />
+            </LazySection>
 
-          <ContactSection />
-          <Footer />
+            <ContactSection />
+          </main>
 
-          <CvModalBoundary />
+          <Footer inert={isLoading} />
 
-          {!isLoading ? <DesktopBpmnOverlay /> : null}
+          <CvModalBoundary isPageLoaded={isPageLoaded} />
+
+          {!isLoading ? (
+            <DesktopBpmnOverlay isPageLoaded={isPageLoaded} />
+          ) : null}
 
           <EasterEggOverlay />
           <div
@@ -425,7 +420,7 @@ function App() {
             aria-hidden="true"
             className="pointer-events-none h-px w-full"
           />
-        </main>
+        </div>
       </BaseTooltip.Provider>
     </LazyMotion>
   );

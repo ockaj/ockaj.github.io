@@ -1,14 +1,25 @@
+import type { CSSProperties } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "../Icons";
 import { BaseModal } from "../BaseModal";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import BpmnDiagram from "./BpmnDiagram";
 import { navigateTo, useModal } from "../../hooks/useAppNavigation";
+import type { SectionId } from "../../constants/sections";
+
+const BLUEPRINT_GRID_STYLE: CSSProperties = {
+  backgroundImage: `
+    url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 33 L 40 47 M 33 40 L 47 40' stroke='hsla(244, 75%25, 76%25, 0.12)' stroke-width='1'/%3E%3C/svg%3E"),
+    radial-gradient(circle, hsl(var(--text) / 0.035) 0.75px, transparent 0.75px)
+  `,
+  backgroundSize: "80px 80px, 20px 20px",
+  backgroundPosition: "center, center",
+};
 
 export default function BpmnOverlay() {
   const { isOpen, close } = useModal("bpmn");
 
-  const handleTaskClick = (sectionId: string) => {
+  const handleTaskClick = (sectionId: SectionId) => {
     close();
     navigateTo(sectionId);
   };
@@ -48,14 +59,7 @@ export default function BpmnOverlay() {
         {/* Part 2: BPMN Diagram Core with Blueprint Grid */}
         <div
           className="custom-cv-scrollbar flex w-full flex-1 items-center justify-center overflow-auto p-4 select-none md:p-8"
-          style={{
-            backgroundImage: `
-                url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 40 33 L 40 47 M 33 40 L 47 40' stroke='hsla(244, 75%25, 76%25, 0.12)' stroke-width='1'/%3E%3C/svg%3E"),
-                radial-gradient(circle, hsl(var(--text) / 0.035) 0.75px, transparent 0.75px)
-              `,
-            backgroundSize: "80px 80px, 20px 20px",
-            backgroundPosition: "center, center",
-          }}
+          style={BLUEPRINT_GRID_STYLE}
         >
           <div
             className="notranslate mx-auto flex w-full max-w-7xl items-center justify-center"

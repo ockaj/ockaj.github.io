@@ -37,7 +37,7 @@ async function inflate(b64: string): Promise<Uint8Array> {
     bytes[i] = bin.charCodeAt(i);
   }
   if (!("DecompressionStream" in window)) {
-    return bytes;
+    throw new Error("DecompressionStream is unavailable in this browser.");
   }
   const stream = new Blob([bytes])
     .stream()
@@ -62,10 +62,7 @@ function measureCharRatio(fontFamily: string): number {
 
 function loadTulipData(): Promise<DecodedTulipCache> {
   if (!decodedTulipPromise) {
-    decodedTulipPromise = Promise.all([
-      inflate(TULIP_B64),
-      inflate(TULIP_CB64),
-    ])
+    decodedTulipPromise = Promise.all([inflate(TULIP_B64), inflate(TULIP_CB64)])
       .then(([asciiBytes, tintBytes]) => {
         const text = new TextDecoder().decode(asciiBytes);
         const frames = text.split(String.fromCharCode(30));
@@ -249,8 +246,8 @@ export default function TulipAsciiPlayer({
     >
       {isLoading ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-text-primary">
-          <div className="border-primary size-8 animate-spin rounded-full border-2 border-t-transparent" />
-          <span className="font-sans text-sm font-medium tracking-wide text-muted">
+          <div className="size-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+          <span className="font-body text-sm font-medium tracking-wide text-muted">
             Pripravujem kytičku...
           </span>
         </div>
@@ -258,7 +255,7 @@ export default function TulipAsciiPlayer({
 
       {hasError ? (
         <div className="absolute inset-0 flex items-center justify-center px-6 text-center">
-          <span className="font-sans text-sm text-muted">
+          <span className="font-body text-sm text-muted">
             Nepodarilo sa načítať animáciu.
           </span>
         </div>
@@ -266,7 +263,7 @@ export default function TulipAsciiPlayer({
 
       <div
         className={cn(
-          "relative isolate flex items-end justify-center bg-black contain-layout transition-opacity duration-300",
+          "relative isolate flex items-end justify-center bg-black transition-opacity duration-300 contain-layout",
           isLoading || hasError ? "opacity-0" : "opacity-100",
         )}
       >

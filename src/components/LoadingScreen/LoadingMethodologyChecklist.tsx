@@ -5,6 +5,8 @@ import { TRANSITION } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { BPMN_STEPS } from "./loadingData";
 
+const CHECKLIST_SLOT_HEIGHT_PX = 50;
+
 function getStepColorClass(isActive: boolean, isCompleted: boolean) {
   if (isActive) return "text-text-primary font-semibold";
   if (isCompleted) return "text-muted/70";
@@ -117,7 +119,7 @@ export default function LoadingMethodologyChecklist({
             </span>
             <div className="relative h-checklist-slot min-w-0 flex-1 overflow-hidden">
               <m.div
-                animate={{ y: -mobileDisplayIdx * 50 }}
+                animate={{ y: -mobileDisplayIdx * CHECKLIST_SLOT_HEIGHT_PX }}
                 transition={mobileTickerTransition}
                 className="flex w-full flex-col"
               >
@@ -127,7 +129,7 @@ export default function LoadingMethodologyChecklist({
                     className="flex h-checklist-slot flex-col justify-center pr-2"
                   >
                     <span className="mb-0.5 text-sm font-medium text-accent/90 tabular-nums">
-                      Phase {idx + 1} of 7
+                      Phase {idx + 1} of {BPMN_STEPS.length}
                     </span>
                     <span className="block text-sm leading-snug font-semibold text-pretty text-text-primary">
                       {step.label}

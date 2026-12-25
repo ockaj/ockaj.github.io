@@ -36,9 +36,9 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
             ) : null}
           </Avatar.Root>
           <div className="min-w-0 flex-1">
-            <span className="block font-display text-xl leading-tight text-balance wrap-anywhere text-text-primary md:text-2xl">
+            <h3 className="journal-entry-title block font-display text-xl leading-tight text-balance wrap-anywhere text-text-primary md:text-2xl">
               {article.title}
-            </span>
+            </h3>
           </div>
         </div>
 
@@ -61,7 +61,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
               onOpen(article);
             }}
             aria-label={`Read article: ${article.title}`}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:underline focus-visible:outline-none"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:rounded-md focus-visible:underline focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
           >
             <span>Read</span>
             <ChevronRight

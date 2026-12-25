@@ -1,9 +1,12 @@
+import { startTransition } from "react";
 import { Activity, Briefcase, ChevronRight, FileText, Mail } from "../Icons";
 import { Accordion } from "@base-ui/react/accordion";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { useAppStore } from "../../store/useAppStore";
 import { navigateTo } from "../../hooks/useAppNavigation";
+import { loadPdfViewerModal } from "../../lazyComponents";
+import { isConnectionConstrained } from "../../utils/connection";
 import { cn } from "cn";
 import type { FaqItem as FaqItemType } from "../../data/faqData";
 
@@ -18,20 +21,27 @@ interface FaqItemProps {
   item: FaqItemType;
 }
 
+type FaqAction = NonNullable<FaqItemType["actionLink"]>["action"];
+
 export function FaqItem({ item }: Readonly<FaqItemProps>) {
   const ActionIcon = item.actionLink
     ? ACTION_ICONS[item.actionLink.action]
     : null;
 
-  const handleAction = (action?: string) => {
+  const handlePreloadAction = (action?: FaqAction) => {
+    if (action === "cv" && !isConnectionConstrained()) {
+      void loadPdfViewerModal();
+    }
+  };
+
+  const handleAction = (action?: FaqAction) => {
     if (!action) return;
     if (action === "cv") {
-      useAppStore.getState().openModal("cv");
-    } else if (
-      action === "work" ||
-      action === "processes" ||
-      action === "contact"
-    ) {
+      void loadPdfViewerModal();
+      startTransition(() => {
+        useAppStore.getState().openModal("cv");
+      });
+    } else {
       navigateTo(action);
     }
   };
@@ -71,6 +81,10 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                   <LiquidGlassButton
                     type="button"
                     onClick={() => handleAction(item.actionLink?.action)}
+                    onPointerEnter={() =>
+                      handlePreloadAction(item.actionLink?.action)
+                    }
+                    onFocus={() => handlePreloadAction(item.actionLink?.action)}
                     roundedClass="rounded-full"
                     className="group/action-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary transition-colors pill-icon-start"
                     ariaLabel={item.actionLink.label}

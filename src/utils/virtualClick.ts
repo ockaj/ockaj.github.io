@@ -13,8 +13,10 @@ export function isAndroid(): boolean {
  * or is a physical release click.
  */
 export function isVirtualClick(event: MouseEvent): boolean {
-  const pointerType = (event as unknown as { pointerType?: string })
-    .pointerType;
+  const pointerType =
+    "pointerType" in event && typeof event.pointerType === "string"
+      ? event.pointerType
+      : undefined;
   if (pointerType === "" && event.isTrusted) {
     return true;
   }

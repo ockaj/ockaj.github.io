@@ -3,7 +3,7 @@
  * Complies with ASD-STE100 Simplified Technical English.
  */
 
-import { SECTION_ID_SET } from "../constants/sections";
+import { isSectionId, type SectionId } from "../constants/sections";
 
 const PERCENT_ENCODED_RE = /(?:%[0-9a-fA-F]{2})+/g;
 const CSS_ESCAPE_SPECIAL_RE = /(["\\])/g;
@@ -76,11 +76,11 @@ export function normalizeHash(rawHash: string): string {
  * Resolve the parent section identifier from a URL hash string.
  * Maps modal hashes to their parent section (e.g. #case-study-1 -> work).
  */
-export function resolveSectionFromHash(hash: string): string {
+export function resolveSectionFromHash(hash: string): SectionId {
   const clean = normalizeHash(hash);
   if (!clean) return "home";
 
-  if (SECTION_ID_SET.has(clean)) {
+  if (isSectionId(clean)) {
     return clean;
   }
 

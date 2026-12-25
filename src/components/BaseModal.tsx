@@ -17,7 +17,6 @@ interface BaseModalProps {
   portalKey: string;
   viewportClassName: string;
   popupClassName: string;
-  isMobile?: boolean;
   onExitComplete?: () => void;
   children: ReactNode;
 }
@@ -28,7 +27,6 @@ export function BaseModal({
   portalKey,
   viewportClassName,
   popupClassName,
-  isMobile = false,
   onExitComplete,
   children,
 }: Readonly<BaseModalProps>) {
@@ -49,7 +47,7 @@ export function BaseModal({
       }}
     >
       <AnimatePresence
-        custom={{ prefersReducedMotion, isMobile }}
+        custom={prefersReducedMotion}
         onExitComplete={onExitComplete}
       >
         {open ? (
@@ -62,7 +60,7 @@ export function BaseModal({
                 initialFocus={popupRef}
                 render={
                   <m.div
-                    custom={{ prefersReducedMotion, isMobile }}
+                    custom={prefersReducedMotion}
                     initial="hidden"
                     animate="visible"
                     exit="hidden"

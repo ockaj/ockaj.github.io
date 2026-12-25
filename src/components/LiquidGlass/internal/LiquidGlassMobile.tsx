@@ -1,4 +1,9 @@
-import { useRef, useLayoutEffect, useEffectEvent } from "react";
+import {
+  useRef,
+  useLayoutEffect,
+  useEffectEvent,
+  type ElementType,
+} from "react";
 import {
   animate,
   m,
@@ -159,9 +164,7 @@ function buildMobileAnimationProps(
   };
 }
 
-export default function LiquidGlassMobile(
-  props: Readonly<LiquidGlassMobileProps>,
-) {
+function LiquidGlassMobileStatic(props: Readonly<LiquidGlassMobileProps>) {
   const {
     children,
     as = "div",
@@ -174,22 +177,85 @@ export default function LiquidGlassMobile(
     className = "",
     innerClassName = "",
     style = DEFAULT_STYLE,
-    springScale = false,
     roundedClass = "rounded-full",
     variant,
     tint,
     ref,
+    springScale: _springScale,
     ...domProps
   } = props;
 
-  const isMotionReduced = usePrefersReducedMotion();
-  const { enableTapGestures, rendersRipple } = resolveMobileGestureFlags(
+  const handleKeyDown = createKeyboardClickHandler(onClick);
+
+  const {
+    isInline,
+    tagProps,
+    contentClasses,
+    borderActiveClasses,
+    innerGlassStyle,
+  } = resolveGlassSurfaceProps({
     as,
-    springScale,
-    isMotionReduced,
-    domProps.disabled,
-    domProps["aria-disabled"],
+    href,
+    download,
+    target,
+    rel,
+    ariaLabel,
+    onClick,
+    onKeyDown: handleKeyDown,
+    className,
+    innerClassName,
+    roundedClass,
+    variant,
+    tint,
+    tagStyle: style,
+    domProps,
+  });
+
+  const ContentTag = isInline ? "span" : "div";
+  const Tag = (href ? "a" : as) as ElementType;
+
+  return (
+    <Tag ref={ref} {...tagProps}>
+      {variant !== "filled" ? (
+        <InnerBorderOverlay
+          borderActiveClasses={borderActiveClasses}
+          roundedClass={roundedClass}
+          style={innerGlassStyle}
+        />
+      ) : null}
+      <ContentTag className={contentClasses}>{children}</ContentTag>
+    </Tag>
   );
+}
+
+function LiquidGlassMobileInteractive({
+  props,
+  enableTapGestures,
+  rendersRipple,
+}: Readonly<{
+  props: Readonly<LiquidGlassMobileProps>;
+  enableTapGestures: boolean;
+  rendersRipple: boolean;
+}>) {
+  const {
+    children,
+    as = "div",
+    href,
+    download,
+    target,
+    rel,
+    ariaLabel,
+    onClick,
+    className = "",
+    innerClassName = "",
+    style = DEFAULT_STYLE,
+    roundedClass = "rounded-full",
+    variant,
+    tint,
+    ref,
+    springScale: _springScale,
+    ...domProps
+  } = props;
 
   const elementRef = useRef<HTMLElement | null>(null);
   const handleRef = useComposedRefs(elementRef, ref);
@@ -270,6 +336,37 @@ export default function LiquidGlassMobile(
       ) : null}
       <ContentTag className={contentClasses}>{children}</ContentTag>
     </Tag>
+  );
+}
+
+export default function LiquidGlassMobile(
+  props: Readonly<LiquidGlassMobileProps>,
+) {
+  const {
+    as = "div",
+    springScale = false,
+    disabled,
+    "aria-disabled": ariaDisabled,
+  } = props;
+  const isMotionReduced = usePrefersReducedMotion();
+  const { enableTapGestures, rendersRipple } = resolveMobileGestureFlags(
+    as,
+    springScale,
+    isMotionReduced,
+    disabled,
+    ariaDisabled,
+  );
+
+  if (!enableTapGestures && !rendersRipple) {
+    return <LiquidGlassMobileStatic {...props} />;
+  }
+
+  return (
+    <LiquidGlassMobileInteractive
+      props={props}
+      enableTapGestures={enableTapGestures}
+      rendersRipple={rendersRipple}
+    />
   );
 }
 

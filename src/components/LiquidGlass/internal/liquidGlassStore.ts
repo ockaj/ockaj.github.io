@@ -107,7 +107,8 @@ export function createTabsController({
   let suppressHoverUntilMouseMove = false;
 
   let mouseVelocity = 0;
-  let lastMousePos: { x: number; y: number; time: number } | null = null;
+  const lastMousePos = { x: 0, y: 0, time: 0 };
+  let hasLastMousePos = false;
 
   let flightTimer: ReturnType<typeof setTimeout> | null = null;
   let landingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -276,7 +277,7 @@ export function createTabsController({
       clearHoverTimer();
       suppressHoverUntilMouseMove = false;
       mouseVelocity = 0;
-      lastMousePos = null;
+      hasLastMousePos = false;
       updateState((state) => {
         if (
           state.activePhase === "idle" &&
@@ -315,7 +316,7 @@ export function createTabsController({
       clearHoverTimer();
       suppressHoverUntilMouseMove = false;
       mouseVelocity = 0;
-      lastMousePos = null;
+      hasLastMousePos = false;
     },
 
     getPillTargetValue: () =>
@@ -328,7 +329,9 @@ export function createTabsController({
 
       clearActiveTimers();
       const hoverPatch = computeHoverPatch(state, null, 0);
-      const distance = getTabDistance(state.activeValue, val);
+      const distance = prefersReducedMotion
+        ? 0
+        : getTabDistance(state.activeValue, val);
 
       if (distance > 0) {
         flightTimer = setTimeout(() => {
@@ -432,7 +435,7 @@ export function createTabsController({
       if (store.getState().isDragging) return;
       suppressHoverUntilMouseMove = false;
       mouseVelocity = 0;
-      lastMousePos = null;
+      hasLastMousePos = false;
       updateState((state) =>
         state.hoveredValue !== null
           ? (computeHoverPatch(state, null, 0) ?? state)
@@ -443,7 +446,8 @@ export function createTabsController({
     recordPointerMove: (clientX, clientY, nowMs) => {
       if (destroyed) return;
       suppressHoverUntilMouseMove = false;
-      if (lastMousePos) {
+      if (prefersReducedMotion || isTouchDevice) return;
+      if (hasLastMousePos) {
         const dt = nowMs - lastMousePos.time;
         if (dt > 8 && dt < 200) {
           const dx = clientX - lastMousePos.x;
@@ -452,7 +456,10 @@ export function createTabsController({
           mouseVelocity = 0.7 * instantVelocity + 0.3 * mouseVelocity;
         }
       }
-      lastMousePos = { x: clientX, y: clientY, time: nowMs };
+      lastMousePos.x = clientX;
+      lastMousePos.y = clientY;
+      lastMousePos.time = nowMs;
+      hasLastMousePos = true;
     },
 
     notifyLayoutComplete: () => {
@@ -506,8 +513,9 @@ export function createTabsController({
       clearHoverTimer();
       suppressHoverUntilMouseMove = true;
       const state = store.getState();
-      const distance =
-        explicitDistance ?? getTabDistance(state.activeValue, val);
+      const distance = prefersReducedMotion
+        ? 0
+        : (explicitDistance ?? getTabDistance(state.activeValue, val));
 
       if (distance > 0) {
         flightTimer = setTimeout(() => {

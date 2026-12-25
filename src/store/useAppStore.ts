@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { SectionId } from "../constants/sections";
 import { isBoneyardBuild } from "../utils/boneyard";
 import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
 import {
@@ -11,13 +12,13 @@ import {
 export interface AppState {
   isLoading: boolean;
   hasCvMounted: boolean;
-  activeSection: string;
+  activeSection: SectionId;
   activeModal: string | null;
   completeLoading: () => void;
   mountCv: () => void;
   openModal: (id: string) => void;
   closeModal: () => void;
-  setActiveSection: (section: string) => void;
+  setActiveSection: (section: SectionId) => void;
 }
 
 export const selectIsAnyModalOpen = (state: AppState): boolean =>
@@ -38,7 +39,7 @@ const getInitialLoading = (): boolean => {
   }
 };
 
-const getInitialActiveSection = (): string => {
+const getInitialActiveSection = (): SectionId => {
   if (typeof window === "undefined") {
     return "home";
   }
@@ -84,15 +85,21 @@ export const useAppStore = create<AppState>((set) => ({
   mountCv: () =>
     set((state) => (state.hasCvMounted ? state : { hasCvMounted: true })),
   openModal: (id: string) =>
-    set((state) => ({
-      activeModal: id,
-      hasCvMounted: id === "cv" ? true : state.hasCvMounted,
-    })),
+    set((state) => {
+      const nextHasCvMounted = id === "cv" ? true : state.hasCvMounted;
+      if (state.activeModal === id && state.hasCvMounted === nextHasCvMounted) {
+        return state;
+      }
+      return {
+        activeModal: id,
+        hasCvMounted: nextHasCvMounted,
+      };
+    }),
   closeModal: () =>
     set((state) =>
       state.activeModal === null ? state : { activeModal: null },
     ),
-  setActiveSection: (section: string) =>
+  setActiveSection: (section: SectionId) =>
     set((state) =>
       state.activeSection === section ? state : { activeSection: section },
     ),

@@ -1,18 +1,22 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentPropsWithoutRef,
-  type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
-  type RefObject,
 } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { animate, type MotionValue, type Transition } from "motion/react";
+import {
+  animate,
+  cancelFrame,
+  frame,
+  type MotionValue,
+  type Process,
+  type Transition,
+} from "motion/react";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
@@ -24,141 +28,25 @@ import {
 } from "./liquidGlassUtils";
 import {
   computeTabSnapshotFromSlice,
-  selectDraggableTabSnapshotSlice,
   selectTabSnapshotSlice,
-  type TabValue,
 } from "./tabScaleMath";
 import { TabHighlight } from "./TabHighlight";
 import { useTabsContext } from "./useTabsShell";
-
-export interface DraggableTabBridge {
-  registerTabElement: (val: TabValue, el: HTMLButtonElement | null) => void;
-  measureTabs: () => void;
-  handleTabPointerDown: (
-    val: TabValue,
-    e: PointerEvent<HTMLButtonElement>,
-  ) => boolean;
-  consumeDragClickSuppression: () => boolean;
-  isGrabActive: () => boolean;
-}
-
-export interface TabButtonBaseProps extends Omit<
-  ComponentPropsWithoutRef<"button">,
-  "value" | "children"
-> {
-  value: TabValue;
-  children?: ReactNode;
-  activeClassName?: string;
-  roundedClass?: string;
-  highlightClassName?: string;
-}
-
-interface TabButtonProps extends TabButtonBaseProps {
-  isDraggable?: boolean;
-  dragBridge?: DraggableTabBridge;
-}
-
-const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-  const tabs = Array.from(
-    e.currentTarget
-      .closest('[role="tablist"]')
-      ?.querySelectorAll('[role="tab"]:not(:disabled)') ?? [],
-  );
-  if (tabs.length === 0) return;
-  const idx = tabs.indexOf(e.currentTarget);
-  if (idx === -1) return;
-  let nextIdx: number;
-
-  if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-    nextIdx = (idx + 1) % tabs.length;
-  } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-    nextIdx = (idx - 1 + tabs.length) % tabs.length;
-  } else if (e.key === "Home") {
-    nextIdx = 0;
-  } else if (e.key === "End") {
-    nextIdx = tabs.length - 1;
-  } else {
-    return;
-  }
-
-  e.preventDefault();
-  const nextTab = tabs[nextIdx] as HTMLButtonElement;
-  nextTab.focus();
-  nextTab.click();
-};
-
-function computeTabAriaProps(
-  restAriaSelected: boolean | undefined,
-  restTabIndex: number | undefined,
-  restAriaCurrent: ComponentPropsWithoutRef<"button">["aria-current"],
-  isTabRole: boolean,
-  isActive: boolean,
-) {
-  let computedAriaSelected = restAriaSelected;
-  if (computedAriaSelected === undefined && isTabRole) {
-    computedAriaSelected = isActive;
-  }
-
-  let computedTabIndex = restTabIndex;
-  if (computedTabIndex === undefined && isTabRole) {
-    computedTabIndex = isActive ? 0 : -1;
-  }
-
-  let computedAriaCurrent = restAriaCurrent;
-  if (computedAriaCurrent === undefined && !isTabRole && isActive) {
-    computedAriaCurrent = "page";
-  }
-
-  return {
-    computedAriaSelected,
-    computedTabIndex,
-    computedAriaCurrent,
-  };
-}
-
-function resolveTabRole(
-  explicitRole: string | null | undefined,
-  parentRole: string | null | undefined,
-): string | undefined {
-  if (explicitRole !== undefined) {
-    return explicitRole ?? undefined;
-  }
-  if (parentRole === null) {
-    return undefined;
-  }
-  return "tab";
-}
+import {
+  TAB_BUTTON_BASE_CLASS,
+  computeTabAriaProps,
+  handleOrientedTabKeyDown,
+  resolveTabLabelClass,
+  resolveTabRole,
+  type TabButtonBaseProps,
+} from "./tabButtonShared";
 
 const HIGHLIGHT_TRANSITION = { layout: SPRING.highlight } as const;
 const REDUCED_LAYOUT_TRANSITION = { layout: { duration: 0 } } as const;
 
-function useTabDimensionsObserver(
-  buttonRef: RefObject<HTMLButtonElement | null>,
-  shouldObserve: boolean,
-  trackState: boolean,
-  setDimensions: React.Dispatch<
-    React.SetStateAction<{ width: number; height: number }>
-  >,
-  onLayoutChange?: () => void,
-) {
-  useResizeObserver(shouldObserve ? buttonRef : null, (entry) => {
-    const { width, height } = getEntryDimensions(entry);
-    if (width > 0 && height > 0) {
-      if (trackState) {
-        setDimensions((prev) =>
-          prev.width === width && prev.height === height
-            ? prev
-            : { width, height },
-        );
-      }
-      onLayoutChange?.();
-    }
-  });
-}
-
 function useTabScaleAnimation(
   showHighlight: boolean,
-  prefersReducedMotion: boolean | null,
+  prefersReducedMotion: boolean,
   scaleX: MotionValue<number>,
   scaleY: MotionValue<number>,
   targetScaleX: number,
@@ -203,27 +91,42 @@ function useTabScaleAnimation(
   ]);
 }
 
-function resolveTabLabelClass(
-  hasDragPreview: boolean,
-  isDragPreview: boolean,
-  isActive: boolean,
-  activeClassName: string,
-): string {
-  if (hasDragPreview) {
-    return isDragPreview ? "text-text-primary" : "";
-  }
-  return isActive ? activeClassName : "";
+function useTabFrameMeasure(
+  setDimensions: React.Dispatch<
+    React.SetStateAction<{ width: number; height: number }>
+  >,
+) {
+  const measureProcessRef = useRef<Process | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (measureProcessRef.current) {
+        cancelFrame(measureProcessRef.current);
+        measureProcessRef.current = null;
+      }
+    };
+  }, []);
+
+  return (el: HTMLButtonElement) => {
+    if (measureProcessRef.current) {
+      cancelFrame(measureProcessRef.current);
+    }
+    measureProcessRef.current = frame.read(() => {
+      measureProcessRef.current = null;
+      const width = el.offsetWidth;
+      const height = el.offsetHeight;
+      if (width > 0 && height > 0) {
+        setDimensions((prev) =>
+          prev.width === width && prev.height === height
+            ? prev
+            : { width, height },
+        );
+      }
+    });
+  };
 }
 
-function resolveTabTouchClass(
-  isDraggable: boolean,
-  showHighlight: boolean,
-): string {
-  if (!isDraggable) return "";
-  return showHighlight ? "touch-none" : "touch-pan-y";
-}
-
-export function TabButton({
+export function StaticTabButton({
   value,
   children,
   className = "",
@@ -232,10 +135,8 @@ export function TabButton({
   highlightClassName = "",
   onClick,
   disabled = false,
-  isDraggable = false,
-  dragBridge,
   ...rest
-}: Readonly<TabButtonProps>) {
+}: Readonly<TabButtonBaseProps>) {
   const { state, actions, meta } = useTabsContext();
   const {
     orientation,
@@ -266,18 +167,14 @@ export function TabButton({
 
   const snapshotSlice = useStore(
     store,
-    useShallow((s) =>
-      isDraggable
-        ? selectDraggableTabSnapshotSlice(s, value, isTouchDevice)
-        : selectTabSnapshotSlice(s, value, isTouchDevice),
-    ),
+    useShallow((s) => selectTabSnapshotSlice(s, value, isTouchDevice)),
   );
 
   const effectiveRoundedClass = tabRoundedClass ?? contextRoundedClass;
   const rendersRipple = !prefersReducedMotion;
 
   const { rippleX, rippleY, rippleScale, rippleOpacity, onPointerDown } =
-    useRipple(rendersRipple && !isDraggable);
+    useRipple(rendersRipple);
 
   const layoutTransition = prefersReducedMotion
     ? REDUCED_LAYOUT_TRANSITION
@@ -285,28 +182,7 @@ export function TabButton({
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 120, height: 36 });
-
-  const syncFromElement = (el: HTMLButtonElement) => {
-    if (isDraggable) return;
-    const width = el.offsetWidth;
-    const height = el.offsetHeight;
-    if (width > 0 && height > 0) {
-      setDimensions((prev) =>
-        prev.width === width && prev.height === height
-          ? prev
-          : { width, height },
-      );
-    }
-  };
-
-  useLayoutEffect(() => {
-    if (!isDraggable || !dragBridge) return;
-    dragBridge.registerTabElement(value, buttonRef.current);
-    dragBridge.measureTabs();
-    return () => {
-      dragBridge.registerTabElement(value, null);
-    };
-  }, [dragBridge, isDraggable, value]);
+  const scheduleMeasureFromElement = useTabFrameMeasure(setDimensions);
 
   const {
     isActive,
@@ -322,21 +198,22 @@ export function TabButton({
   } = computeTabSnapshotFromSlice(snapshotSlice, dimensions, {
     orientation,
     isMobileNav,
-    prefersReducedMotion: Boolean(prefersReducedMotion),
+    prefersReducedMotion,
   });
 
-  const shouldRenderTabHighlight = showHighlight && !isDraggable;
-
-  useTabDimensionsObserver(
-    buttonRef,
-    shouldRenderTabHighlight || isDraggable,
-    !isDraggable,
-    setDimensions,
-    dragBridge?.measureTabs,
-  );
+  useResizeObserver(showHighlight ? buttonRef : null, (entry) => {
+    const { width, height } = getEntryDimensions(entry);
+    if (width > 0 && height > 0) {
+      setDimensions((prev) =>
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height },
+      );
+    }
+  });
 
   useTabScaleAnimation(
-    shouldRenderTabHighlight,
+    showHighlight,
     prefersReducedMotion,
     scaleX,
     scaleY,
@@ -348,22 +225,16 @@ export function TabButton({
 
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    if (isDraggable && dragBridge) {
-      dragBridge.handleTabPointerDown(value, e);
-      return;
-    }
-    syncFromElement(e.currentTarget);
+    scheduleMeasureFromElement(e.currentTarget);
     onPointerDown(e);
     pressTab(value, e.pointerType);
   };
 
   const handlePointerUp = (e: PointerEvent<HTMLButtonElement>) => {
-    if (isDraggable && dragBridge?.isGrabActive()) return;
     releaseTab(value, e.pointerType);
   };
 
   const handleMouseLeave = () => {
-    if (isDraggable && dragBridge?.isGrabActive()) return;
     leaveTab(value);
   };
 
@@ -374,13 +245,7 @@ export function TabButton({
 
   const selectOption = (e: MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    if (isDraggable && dragBridge?.consumeDragClickSuppression()) {
-      e.preventDefault();
-      return;
-    }
-    if (!isDraggable) {
-      syncFromElement(e.currentTarget);
-    }
+    scheduleMeasureFromElement(e.currentTarget);
     selectTab(value);
     onChange?.(value);
     onClick?.(e);
@@ -392,7 +257,7 @@ export function TabButton({
   const outerHighlightClass =
     `absolute inset-0 z-[-1] pointer-events-none ${effectiveRoundedClass}`.trim();
 
-  const outerHighlightStyle = shouldRenderTabHighlight
+  const outerHighlightStyle = showHighlight
     ? computeOuterHighlightStyle(
         effectiveRoundedClass,
         dimensions.width,
@@ -438,18 +303,15 @@ export function TabButton({
     onPointerCancel: cancelTabPress,
     onMouseLeave: handleMouseLeave,
     onMouseEnter: handleMouseEnter,
-    className: cn(
-      "relative z-10 transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none",
-      resolveTabTouchClass(isDraggable, showHighlight),
-      className,
-      resolvedLabelClass,
-    ),
+    className: cn(TAB_BUTTON_BASE_CLASS, className, resolvedLabelClass),
     role: tabRole,
     "aria-selected": computedAriaSelected,
     "aria-current": computedAriaCurrent,
     id: isTabRole ? (rest.id ?? `tab-${value}`) : rest.id,
     tabIndex: computedTabIndex,
-    onKeyDown: isTabRole ? handleTabKeyDown : undefined,
+    onKeyDown: isTabRole
+      ? (e) => handleOrientedTabKeyDown(e, orientation)
+      : undefined,
   });
 
   return (
@@ -477,4 +339,4 @@ export function TabButton({
     </button>
   );
 }
-TabButton.displayName = "TabButton";
+StaticTabButton.displayName = "StaticTabButton";

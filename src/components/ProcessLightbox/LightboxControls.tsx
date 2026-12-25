@@ -23,14 +23,10 @@ export function LightboxModeSwitch({
   viewMode,
   onViewModeChange,
 }: Readonly<LightboxModeSwitchProps>) {
-  const handleModeChange = (val: string | number) => {
-    onViewModeChange(val as ProcessViewMode);
-  };
-
   return (
     <Tabs
       value={viewMode}
-      onChange={handleModeChange}
+      onChange={onViewModeChange}
       layoutId="lightbox-view-mode-pill"
       variant="segmented"
       aria-label="Diagram view mode"
@@ -138,6 +134,7 @@ function LightboxControls({
         >
           <LiquidGlassButton
             disabled={!canZoomOut}
+            ariaLabel={canZoomOut ? "Reset zoom" : undefined}
             roundedClass="rounded-full"
             springScale
             className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"

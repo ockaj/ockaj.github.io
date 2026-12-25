@@ -18,6 +18,7 @@ import { useAppStore } from "../store/useAppStore";
 import { navigateTo } from "../hooks/useAppNavigation";
 
 import { loadPdfViewerModal } from "../lazyComponents";
+import { CV_PDF_PATH } from "../constants/contact";
 import { isConnectionConstrained } from "../utils/connection";
 import { prefetchAsset } from "../utils/quicklink";
 import { SPRING } from "../utils/springConfig";
@@ -38,7 +39,7 @@ const EYEBROW_BADGE = <BpmnNodeBadge type="start-event-none" />;
 function HeroScrollIndicatorDesktop({
   prefersReducedMotion,
 }: {
-  readonly prefersReducedMotion: boolean | null;
+  readonly prefersReducedMotion: boolean;
 }) {
   const { scrollY } = useScroll();
   const scrollOpacity = useTransform(scrollY, [0, 150], [1, 0]);
@@ -149,13 +150,15 @@ function Hero() {
     });
     void loadPdfViewerModal();
     if (!isMobile) {
-      void prefetchAsset("/cv/Ondrej_Michal_Ockaj_CV.pdf");
+      void prefetchAsset(CV_PDF_PATH);
     }
   };
 
   const handleViewCv = () => {
     void loadPdfViewerModal();
-    useAppStore.getState().openModal("cv");
+    startTransition(() => {
+      useAppStore.getState().openModal("cv");
+    });
   };
 
   const handleViewWork = (e: MouseEvent<HTMLElement>) => {

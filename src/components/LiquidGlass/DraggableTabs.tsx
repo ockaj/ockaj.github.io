@@ -17,11 +17,12 @@ import type { TabValue } from "./internal/tabScaleMath";
 import { TabsProvider, type TabsShellProps } from "./internal/TabsShell";
 import { useTabsShellController } from "./internal/useTabsShell";
 import { getDefaultTabRadius } from "./internal/liquidGlassUtils";
-import {
-  TabButton,
-  type DraggableTabBridge,
-  type TabButtonBaseProps,
-} from "./internal/TabButton";
+import { StaticTabButton } from "./internal/StaticTabButton";
+import { DraggableTabButton } from "./internal/DraggableTabButton";
+import type {
+  DraggableTabBridge,
+  TabButtonBaseProps,
+} from "./internal/tabButtonShared";
 import { DEFAULT_STYLE, type TabOrientation } from "./internal/types";
 
 type DraggableTabsProps<T extends string | number = string | number> =
@@ -55,7 +56,7 @@ interface DraggableTabsControllerProps {
   orientation: TabOrientation;
   isMobileNav: boolean;
   isTouchDevice: boolean;
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
   onChange?: (value: TabValue) => void;
   effectiveRoundedClass: string;
   highlightClassName: string;
@@ -249,13 +250,10 @@ function DraggableTab(props: Readonly<DraggableTabProps>) {
       "DraggableTab must be used within a DraggableTabs component",
     );
   }
-  return (
-    <TabButton
-      {...props}
-      isDraggable={draggableCtx.isDraggable}
-      dragBridge={draggableCtx.isDraggable ? draggableCtx.bridge : undefined}
-    />
-  );
+  if (draggableCtx.isDraggable) {
+    return <DraggableTabButton {...props} dragBridge={draggableCtx.bridge} />;
+  }
+  return <StaticTabButton {...props} />;
 }
 
 DraggableTab.displayName = "DraggableTab";

@@ -12,9 +12,10 @@ import { BoneSuspense } from "boneyard-js/react";
 import type { SnapshotConfig } from "boneyard-js";
 import { cn } from "cn";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { getSkeletonStyle } from "../utils/bonesHelper";
+import { getSkeletonStyle, type BonesName } from "../utils/bonesHelper";
 import { isBoneyardBuild } from "../utils/boneyard";
 import { useAppStore } from "../store/useAppStore";
+import type { SectionId } from "../constants/sections";
 import {
   REDUCED_MOTION_TRANSITION,
   SECTION_ANIMATE,
@@ -28,10 +29,10 @@ import { StaticGlass } from "./LiquidGlass/StaticGlass";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 
 interface LazySectionProps {
-  id: string;
+  id: SectionId;
   header: ReactNode;
   headerClassName?: string;
-  bonesName: string;
+  bonesName: BonesName;
   children: ReactNode;
   snapshotConfig?: SnapshotConfig;
 }
@@ -110,7 +111,7 @@ function SuspenseContentBoundary({
 function LazySection({
   id,
   header,
-  headerClassName = "relative z-30 px-6 md:px-10 lg:px-16",
+  headerClassName,
   bonesName,
   children,
   snapshotConfig = DEFAULT_SNAPSHOT_CONFIG,
@@ -151,6 +152,11 @@ function LazySection({
         setLoadPhase(transitionToLoading);
       });
     };
+
+    if (useAppStore.getState().activeSection === id) {
+      beginLoading();
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {

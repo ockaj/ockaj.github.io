@@ -48,10 +48,9 @@ describe("quicklink prefetch helpers", () => {
     let callIdx = 0;
     prefetchMock.mockImplementation(() => deferreds[callIdx++].promise);
 
-    prefetchAssets(
-      ["/a.svg", "/a.svg", "   ", "/b.svg", "/c.svg", "/d.svg"],
-      { concurrency: Number.NaN },
-    );
+    prefetchAssets(["/a.svg", "/a.svg", "   ", "/b.svg", "/c.svg", "/d.svg"], {
+      concurrency: Number.NaN,
+    });
 
     expect(prefetchMock).toHaveBeenCalledTimes(2);
     expect(prefetchMock).toHaveBeenNthCalledWith(1, "/a.svg");
@@ -142,6 +141,23 @@ describe("quicklink prefetch helpers", () => {
     expect(prefetchMock).toHaveBeenNthCalledWith(2, "/2.svg");
 
     await prefetchAsset("/2.svg");
+    expect(prefetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("evicts failed URLs from deduplication set so transient network errors can be retried", async () => {
+    const { prefetchAsset } = await loadQuicklinkModule();
+    prefetchMock
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(undefined);
+
+    await prefetchAsset("/retry.svg");
+    expect(prefetchMock).toHaveBeenCalledTimes(1);
+
+    await prefetchAsset("/retry.svg");
+    expect(prefetchMock).toHaveBeenCalledTimes(2);
+
+    // Once succeeded, subsequent calls are deduplicated
+    await prefetchAsset("/retry.svg");
     expect(prefetchMock).toHaveBeenCalledTimes(2);
   });
 });

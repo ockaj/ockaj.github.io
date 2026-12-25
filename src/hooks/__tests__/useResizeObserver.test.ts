@@ -130,4 +130,41 @@ describe("useResizeObserver", () => {
 
     expect(callback).not.toHaveBeenCalled();
   });
+
+  it("coalesces multiple resize batches within the same frame into one rAF flush and cancels rAF on disconnect", () => {
+    const originalCancelRaf = globalThis.cancelAnimationFrame;
+    const cancelRafSpy = vi.fn();
+    globalThis.cancelAnimationFrame = cancelRafSpy;
+
+    try {
+      const target = {} as Element;
+      const callback = vi.fn();
+      const unsubscribe = subscribeResizeObserver(target, callback);
+
+      const firstEntry = {
+        target,
+        contentRect: { width: 100, height: 50 },
+      } as ResizeObserverEntry;
+      const latestEntry = {
+        target,
+        contentRect: { width: 200, height: 80 },
+      } as ResizeObserverEntry;
+
+      observerCallback?.([firstEntry], {} as ResizeObserver);
+      observerCallback?.([latestEntry], {} as ResizeObserver);
+
+      expect(rafQueue).toHaveLength(1);
+
+      rafQueue[0](16);
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback).toHaveBeenCalledWith(latestEntry);
+
+      // Queue another batch and disconnect before flush -> pending rAF cancelled
+      observerCallback?.([firstEntry], {} as ResizeObserver);
+      unsubscribe();
+      expect(cancelRafSpy).toHaveBeenCalledWith(2);
+    } finally {
+      globalThis.cancelAnimationFrame = originalCancelRaf;
+    }
+  });
 });

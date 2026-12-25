@@ -31,7 +31,7 @@ export interface TabsContextValue {
     highlightClassName: string;
     highlightStyle: CSSProperties;
     role: string | null;
-    prefersReducedMotion: boolean | null;
+    prefersReducedMotion: boolean;
   };
   actions: {
     registerTab: TabsPhysicsController["registerTab"];
@@ -72,7 +72,7 @@ export interface TabsShellController {
   scaleY: MotionValue<number>;
   isMobileNav: boolean;
   isTouchDevice: boolean;
-  prefersReducedMotion: boolean | null;
+  prefersReducedMotion: boolean;
 }
 
 interface UseTabsShellControllerOptions {
@@ -92,7 +92,6 @@ export function useTabsShellController({
   const isMobile = useIsMobile();
   const isTouchDevice = useIsTouchDevice();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const isReducedMotion = Boolean(prefersReducedMotion);
 
   const isMobileNav = Boolean(layoutId?.includes("mobile") || isMobile);
 
@@ -101,7 +100,7 @@ export function useTabsShellController({
       initialValue: value,
       orientation,
       isMobileNav,
-      prefersReducedMotion: isReducedMotion,
+      prefersReducedMotion,
       isTouchDevice,
     }),
   );
@@ -110,10 +109,16 @@ export function useTabsShellController({
     controller.configure({
       orientation,
       isMobileNav,
-      prefersReducedMotion: isReducedMotion,
+      prefersReducedMotion,
       isTouchDevice,
     });
-  }, [controller, orientation, isMobileNav, isReducedMotion, isTouchDevice]);
+  }, [
+    controller,
+    orientation,
+    isMobileNav,
+    prefersReducedMotion,
+    isTouchDevice,
+  ]);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const scaleX = useMotionValue(1);

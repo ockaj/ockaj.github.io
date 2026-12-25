@@ -1,5 +1,7 @@
 import { m, useTransform, type MotionValue } from "motion/react";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import {
+  REDUCED_MOTION_TRANSITION,
   loadingNodeOpacityAnimate as nodeOpacityAnimate,
   loadingNodeOpacityTransition as nodeOpacityTransition,
   loadingNodePulseAnimate as nodePulseAnimate,
@@ -166,6 +168,11 @@ export default function LoadingBpmnDiagram({
   activeNodes,
   count,
 }: Readonly<LoadingBpmnDiagramProps>) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const nodeInitial = prefersReducedMotion ? false : { opacity: 0 };
+  const fadeTransition = prefersReducedMotion
+    ? REDUCED_MOTION_TRANSITION
+    : nodeOpacityTransition;
   const nodeStart = activeNodes.has("start");
   const nodeTask1 = activeNodes.has("task1");
   const nodeGateway = activeNodes.has("gateway");
@@ -279,7 +286,7 @@ export default function LoadingBpmnDiagram({
 
         {/* NODE 1: Start Event Glow */}
         <m.circle
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           cx="80"
           cy="120"
           r="18"
@@ -287,13 +294,13 @@ export default function LoadingBpmnDiagram({
           strokeWidth="2"
           fill="hsl(var(--accent) / 0.05)"
           filter={nodeStart ? "url(#loading-node-glow)" : undefined}
-          animate={nodePulseAnimate(nodeStart)}
-          transition={nodePulseTransition(nodeStart)}
+          animate={nodePulseAnimate(nodeStart, prefersReducedMotion)}
+          transition={nodePulseTransition(nodeStart, prefersReducedMotion)}
         />
 
         {/* NODE 2: Task 1 Glow */}
         <m.rect
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           x="170"
           y="90"
           width="120"
@@ -304,19 +311,19 @@ export default function LoadingBpmnDiagram({
           fill="hsl(var(--accent) / 0.03)"
           filter={nodeTask1 ? "url(#loading-node-glow)" : undefined}
           animate={nodeOpacityAnimate(nodeTask1)}
-          transition={nodeOpacityTransition}
+          transition={fadeTransition}
         />
 
         {/* NODE 3: Gateway Glow */}
         <m.path
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           d="M 395 92 L 423 120 L 395 148 L 367 120 Z"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           fill="hsl(var(--accent) / 0.03)"
           filter={nodeGateway ? "url(#loading-node-glow)" : undefined}
           animate={nodeOpacityAnimate(nodeGateway)}
-          transition={nodeOpacityTransition}
+          transition={fadeTransition}
         />
         <g
           stroke={nodeGateway ? "hsl(var(--accent))" : "hsl(var(--stroke))"}
@@ -329,7 +336,7 @@ export default function LoadingBpmnDiagram({
 
         {/* NODE 4a: Task 2 Glow */}
         <m.rect
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           x="480"
           y="35"
           width="120"
@@ -340,12 +347,12 @@ export default function LoadingBpmnDiagram({
           fill="hsl(var(--accent) / 0.03)"
           filter={nodeTask2 ? "url(#loading-node-glow)" : undefined}
           animate={nodeOpacityAnimate(nodeTask2)}
-          transition={nodeOpacityTransition}
+          transition={fadeTransition}
         />
 
         {/* NODE 4b: Task 3 Glow */}
         <m.rect
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           x="480"
           y="145"
           width="120"
@@ -356,19 +363,19 @@ export default function LoadingBpmnDiagram({
           fill="hsl(var(--accent) / 0.03)"
           filter={nodeTask3 ? "url(#loading-node-glow)" : undefined}
           animate={nodeOpacityAnimate(nodeTask3)}
-          transition={nodeOpacityTransition}
+          transition={fadeTransition}
         />
 
         {/* NODE 4c: Merge Gateway Glow */}
         <m.path
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           d="M 650 92 L 678 120 L 650 148 L 622 120 Z"
           stroke="hsl(var(--accent))"
           strokeWidth="2"
           fill="hsl(var(--accent) / 0.03)"
           filter={nodeMergeGateway ? "url(#loading-node-glow)" : undefined}
           animate={nodeOpacityAnimate(nodeMergeGateway)}
-          transition={nodeOpacityTransition}
+          transition={fadeTransition}
         />
         <g
           stroke={
@@ -383,7 +390,7 @@ export default function LoadingBpmnDiagram({
 
         {/* NODE 5: End Event Glow */}
         <m.circle
-          initial={{ opacity: 0 }}
+          initial={nodeInitial}
           cx="710"
           cy="120"
           r="18"
@@ -391,8 +398,8 @@ export default function LoadingBpmnDiagram({
           strokeWidth="5"
           fill="hsl(var(--accent) / 0.05)"
           filter={nodeEnd ? "url(#loading-node-glow)" : undefined}
-          animate={nodePulseAnimate(nodeEnd)}
-          transition={nodePulseTransition(nodeEnd)}
+          animate={nodePulseAnimate(nodeEnd, prefersReducedMotion)}
+          transition={nodePulseTransition(nodeEnd, prefersReducedMotion)}
         />
       </svg>
     </div>

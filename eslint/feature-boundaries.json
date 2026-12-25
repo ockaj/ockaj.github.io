@@ -30,6 +30,7 @@
     "publicEntries": ["Aurora/Aurora"],
     "privateEntries": [
       "AuroraFallback",
+      "auroraGlEngine",
       "auroraShaders",
       "auroraUtils",
       "auroraWorker",
@@ -80,7 +81,9 @@
       "internal/useRipple",
       "internal/TabsShell",
       "internal/useTabsShell",
-      "internal/TabButton",
+      "internal/tabButtonShared",
+      "internal/StaticTabButton",
+      "internal/DraggableTabButton",
       "internal/TabHighlight",
       "internal/DraggableTabHighlight",
       "internal/useDraggableTabs"
