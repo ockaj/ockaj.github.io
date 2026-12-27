@@ -34,25 +34,25 @@ export const SPRING = {
     mass: 1,
     restDelta: 0.001,
   },
-  /** Highlight pill wall collision damped harmonic snap-back recoil (iOS SwiftUI .snappy 300/30) */
+  /** Highlight pill wall collision damped harmonic snap-back recoil */
   pillWallRecoil: {
     type: "spring" as const,
-    stiffness: 300,
-    damping: 30,
-    mass: 1,
+    stiffness: 520,
+    damping: 36,
+    mass: 0.8,
     restDelta: 0.001,
   },
   /** Modals scaling in (Smooth 350ms critically damped spring) */
   modal: {
     type: "spring" as const,
-    duration: 0.35,
+    visualDuration: 0.35,
     bounce: 0,
     restDelta: 0.001,
   },
   /** Responsive interruptible exit spring for modals, drawers & backdrops */
   exit: {
     type: "spring" as const,
-    duration: 0.22,
+    visualDuration: 0.22,
     bounce: 0,
     restDelta: 0.005,
   },
@@ -65,21 +65,21 @@ export const SPRING = {
   /** Hero display headline critically damped entrance (bounce: 0, 550ms settle) */
   heroHeadline: {
     type: "spring" as const,
-    duration: 0.55,
+    visualDuration: 0.55,
     bounce: 0,
     restDelta: 0.001,
   },
   /** Section header & landmark reveal (critically damped spring) */
   section: {
     type: "spring" as const,
-    duration: 0.45,
+    visualDuration: 0.45,
     bounce: 0,
     restDelta: 0.001,
   },
   /** Navbar hamburger morphing */
   snappyMenu: {
     type: "spring" as const,
-    duration: 0.3,
+    visualDuration: 0.3,
     bounce: 0,
   },
   /** LiquidGlass scale & ripple physics */
@@ -139,11 +139,11 @@ export const SPRING = {
     damping: 11.8,
     mass: 0.6,
   },
-  /** LiquidGlass mouse tracking physics */
+  /** LiquidGlass mouse tracking physics (critically damped ~1.0 for responsive sheen) */
   glassMouse: {
     type: "spring" as const,
-    damping: 28,
-    stiffness: 180,
+    damping: 23,
+    stiffness: 220,
     mass: 0.6,
   },
   glassOpacity: {
@@ -154,27 +154,27 @@ export const SPRING = {
   /** Mobile swipe initial entrance nudge (calm settle, minimal bounce) */
   nudge: {
     type: "spring" as const,
-    duration: 0.45,
+    visualDuration: 0.45,
     bounce: 0.08,
   },
   /** Process model diagram & stage crossfade transition */
   stage: {
     type: "spring" as const,
-    duration: 0.36,
+    visualDuration: 0.36,
     bounce: 0,
     restDelta: 0.001,
   },
   /** Hierarchical 40ms-delayed stage detail transition */
   stageDelayed: {
     type: "spring" as const,
-    duration: 0.36,
+    visualDuration: 0.36,
     bounce: 0,
     restDelta: 0.001,
     delay: 0.04,
   },
   stageExit: {
     type: "spring" as const,
-    duration: 0.24,
+    visualDuration: 0.24,
     bounce: 0,
     restDelta: 0.001,
   },

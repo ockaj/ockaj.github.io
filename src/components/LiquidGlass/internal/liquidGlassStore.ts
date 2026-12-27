@@ -447,19 +447,30 @@ export function createTabsController({
       if (destroyed) return;
       suppressHoverUntilMouseMove = false;
       if (prefersReducedMotion || isTouchDevice) return;
-      if (hasLastMousePos) {
-        const dt = nowMs - lastMousePos.time;
-        if (dt > 8 && dt < 200) {
-          const dx = clientX - lastMousePos.x;
-          const dy = clientY - lastMousePos.y;
-          const instantVelocity = (Math.hypot(dx, dy) / dt) * 1000;
-          mouseVelocity = 0.7 * instantVelocity + 0.3 * mouseVelocity;
-        }
+      if (!hasLastMousePos) {
+        lastMousePos.x = clientX;
+        lastMousePos.y = clientY;
+        lastMousePos.time = nowMs;
+        hasLastMousePos = true;
+        return;
       }
-      lastMousePos.x = clientX;
-      lastMousePos.y = clientY;
-      lastMousePos.time = nowMs;
-      hasLastMousePos = true;
+      const dt = nowMs - lastMousePos.time;
+      if (dt >= 200) {
+        mouseVelocity = 0;
+        lastMousePos.x = clientX;
+        lastMousePos.y = clientY;
+        lastMousePos.time = nowMs;
+        return;
+      }
+      if (dt > 8) {
+        const dx = clientX - lastMousePos.x;
+        const dy = clientY - lastMousePos.y;
+        const instantVelocity = (Math.hypot(dx, dy) / dt) * 1000;
+        mouseVelocity = 0.7 * instantVelocity + 0.3 * mouseVelocity;
+        lastMousePos.x = clientX;
+        lastMousePos.y = clientY;
+        lastMousePos.time = nowMs;
+      }
     },
 
     notifyLayoutComplete: () => {

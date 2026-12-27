@@ -29,9 +29,9 @@ function ZoomableImage({
     const animationTime = prefersReducedMotion ? 0 : 200;
     const isZoomed = libraryContext.state.scale > 1.01;
     if (isZoomed) {
-      void resetTransform(animationTime);
+      void resetTransform(animationTime, "easeOutCubic");
     } else {
-      void centerView(2.5, animationTime);
+      void centerView(2.5, animationTime, "easeOutCubic");
     }
   };
 
@@ -50,14 +50,10 @@ function ZoomableImage({
     <button
       type="button"
       aria-label="Toggle Zoom"
-      className="relative m-0 flex size-full cursor-default items-center justify-center border-0 bg-transparent px-4 py-16 group-data-[zoomed=true]:cursor-grab focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none group-data-[zoomed=true]:active:cursor-grabbing md:px-16 md:py-20"
+      className="relative m-0 grid size-full cursor-default place-items-center border-0 bg-transparent px-4 py-16 group-data-[zoomed=true]:cursor-grab focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none group-data-[zoomed=true]:active:cursor-grabbing md:px-16 md:py-20"
       onClick={handleClick}
     >
-      <AnimatePresence
-        mode="popLayout"
-        initial={false}
-        custom={transitionContext}
-      >
+      <AnimatePresence initial={false} custom={transitionContext}>
         <m.img
           key={src}
           src={src}
@@ -67,7 +63,7 @@ function ZoomableImage({
           initial="enter"
           animate="center"
           exit="exit"
-          className="pointer-events-auto max-h-full max-w-full cursor-default touch-none rounded-lg border border-white/5 bg-white object-contain p-3 shadow-drawer outline-1 -outline-offset-1 outline-white/8 select-none group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing md:rounded-xl md:p-8"
+          className="pointer-events-auto col-start-1 row-start-1 max-h-full max-w-full cursor-default touch-none rounded-lg border border-white/5 bg-white object-contain p-3 shadow-drawer outline-1 -outline-offset-1 outline-white/8 select-none group-data-[zoomed=true]:cursor-grab group-data-[zoomed=true]:active:cursor-grabbing md:rounded-xl md:p-8"
           draggable={false}
         />
       </AnimatePresence>

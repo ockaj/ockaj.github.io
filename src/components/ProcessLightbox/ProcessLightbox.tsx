@@ -29,7 +29,7 @@ const DOUBLE_CLICK_CONFIG = {
   mode: "toggle" as const,
   step: 1.5,
   animationTime: 200,
-  animationType: "easeOut" as const,
+  animationType: "easeOutCubic" as const,
 };
 const DOUBLE_CLICK_REDUCED_CONFIG = {
   mode: "toggle" as const,
@@ -46,14 +46,35 @@ const PINCH_CONFIG = {
   step: 5,
   disabled: false,
 };
-const TRACKPAD_PANNING_CONFIG = { disabled: false };
-const PANNING_CONFIG = { velocityDisabled: true };
+const TRACKPAD_PANNING_CONFIG = { disabled: false, velocityDisabled: false };
+const TRACKPAD_PANNING_REDUCED_CONFIG = {
+  disabled: false,
+  velocityDisabled: true,
+};
+const PANNING_CONFIG = { velocityDisabled: false };
+const PANNING_REDUCED_CONFIG = { velocityDisabled: true };
 const ZOOM_ANIMATION_CONFIG = {
   disabled: false,
   size: 0.4,
   animationTime: 200,
-  animationType: "easeOut" as const,
+  animationType: "easeOutCubic" as const,
 };
+const AUTO_ALIGNMENT_CONFIG = {
+  animationType: "easeOutCubic" as const,
+  animationTime: 220,
+  velocityAlignmentTime: 350,
+};
+const AUTO_ALIGNMENT_REDUCED_CONFIG = {
+  animationTime: 0,
+  velocityAlignmentTime: 0,
+};
+const VELOCITY_ANIMATION_CONFIG = {
+  animationType: "easeOutCubic" as const,
+  animationTime: 300,
+  maxAnimationTime: 700,
+  inertia: 1,
+};
+const VELOCITY_ANIMATION_REDUCED_CONFIG = { disabled: true };
 const TRANSFORM_CONTAINER_STYLE: React.CSSProperties = {
   width: "100%",
   height: "100%",
@@ -173,8 +194,24 @@ function ProcessLightbox({
           }
           wheel={WHEEL_CONFIG}
           pinch={PINCH_CONFIG}
-          panning={PANNING_CONFIG}
-          trackPadPanning={TRACKPAD_PANNING_CONFIG}
+          panning={
+            prefersReducedMotion ? PANNING_REDUCED_CONFIG : PANNING_CONFIG
+          }
+          trackPadPanning={
+            prefersReducedMotion
+              ? TRACKPAD_PANNING_REDUCED_CONFIG
+              : TRACKPAD_PANNING_CONFIG
+          }
+          autoAlignment={
+            prefersReducedMotion
+              ? AUTO_ALIGNMENT_REDUCED_CONFIG
+              : AUTO_ALIGNMENT_CONFIG
+          }
+          velocityAnimation={
+            prefersReducedMotion
+              ? VELOCITY_ANIMATION_REDUCED_CONFIG
+              : VELOCITY_ANIMATION_CONFIG
+          }
           zoomAnimation={
             prefersReducedMotion ? ZOOM_REDUCED_CONFIG : ZOOM_ANIMATION_CONFIG
           }

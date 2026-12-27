@@ -17,7 +17,7 @@ import {
 } from "../../data/processItems";
 import { cn } from "cn";
 import { useResizeObserver } from "../../hooks/useResizeObserver";
-import { SPRING, TRANSITION } from "../../utils/springConfig";
+import { SPRING } from "../../utils/springConfig";
 import { isBoneyardBuild } from "../../utils/boneyard";
 import ProcessCardHeader from "./ProcessCardHeader";
 import ProcessVariantStage from "./ProcessVariantStage";
@@ -98,7 +98,7 @@ function ProcessMobileSlide({
         "w-full min-w-0 shrink-0 basis-full origin-center snap-center snap-always",
         prefersReducedMotion
           ? "transition-opacity duration-200 ease-out"
-          : "transition-slide duration-300 ease-quint-out",
+          : "carousel-slide-scroll transition-slide duration-300 ease-quint-out",
         motionClass,
       )}
     >
@@ -391,9 +391,10 @@ function ProcessMobileCarousel({
 
   const interruptNudge = () => {
     hasNudgedRef.current = true;
-    nudgeX.stop();
     if (nudgeX.get() !== 0) {
-      nudgeX.set(0);
+      animate(nudgeX, 0, SPRING.exit);
+    } else {
+      nudgeX.stop();
     }
   };
 
@@ -426,7 +427,7 @@ function ProcessMobileCarousel({
       hasNudgedRef.current = true;
 
       animate(nudgeX, -22, {
-        ...TRANSITION.nudgePull,
+        ...SPRING.nudge,
         onComplete: () => {
           if (!cancelled) {
             animate(nudgeX, 0, SPRING.nudge);

@@ -147,7 +147,11 @@ function BaseDrawer({
       pendingScrollTargetRef.current = null;
       if (!target) return;
       const maxScroll = target.scrollHeight - target.clientHeight;
-      if (maxScroll <= 0) return;
+      if (maxScroll <= 0) {
+        scrollTopMV.set(0);
+        progressMV.set(0);
+        return;
+      }
       scrollTopMV.set(target.scrollTop);
       progressMV.set(Math.min(1, Math.max(0, target.scrollTop / maxScroll)));
     });

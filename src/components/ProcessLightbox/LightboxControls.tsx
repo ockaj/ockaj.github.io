@@ -28,15 +28,15 @@ export function LightboxModeSwitch({
       value={viewMode}
       onChange={onViewModeChange}
       layoutId="lightbox-view-mode-pill"
-      variant="segmented"
+      variant="capsule"
       aria-label="Diagram view mode"
-      className="pointer-events-auto segmented-tabs"
+      className="pointer-events-auto isolate inline-flex items-center rounded-full bg-surface/90 p-1 shadow-inset-border select-none"
     >
       {PROCESS_VIEW_MODES.map(({ value, label }) => (
         <Tab
           key={value}
           value={value}
-          className="relative flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
           activeClassName="font-semibold text-text-primary"
         >
           <span>{label}</span>
@@ -140,7 +140,7 @@ function LightboxControls({
             className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {
-                void resetTransform(animationTime);
+                void resetTransform(animationTime, "easeOutCubic");
               }
             }}
           >
@@ -157,7 +157,7 @@ function LightboxControls({
         {/* Zoom In */}
         <LiquidGlassButton
           onClick={() => {
-            void zoomIn(0.15, animationTime);
+            void zoomIn(0.15, animationTime, "easeOutCubic");
           }}
           disabled={!canZoomIn}
           roundedClass="rounded-full"
@@ -170,7 +170,7 @@ function LightboxControls({
         {/* Zoom Out */}
         <LiquidGlassButton
           onClick={() => {
-            void zoomOut(0.15, animationTime);
+            void zoomOut(0.15, animationTime, "easeOutCubic");
           }}
           disabled={!canZoomOut}
           roundedClass="rounded-full"

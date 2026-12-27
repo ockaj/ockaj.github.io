@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { cancelFrame, frame, m } from "motion/react";
+import { m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
@@ -116,18 +116,6 @@ interface ScrollableBadgeListProps {
 
 function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const isPointerDownRef = useRef(false);
-  const startXRef = useRef(0);
-  const scrollLeftStartRef = useRef(0);
-  const pendingScrollLeftRef = useRef(0);
-  const isScrollWriteScheduledRef = useRef(false);
-
-  const flushScrollWrite = () => {
-    isScrollWriteScheduledRef.current = false;
-    if (containerRef.current) {
-      containerRef.current.scrollLeft = pendingScrollLeftRef.current;
-    }
-  };
 
   const attachContainerRef = (container: HTMLDivElement | null) => {
     containerRef.current = container;
@@ -151,10 +139,6 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
       isDisposed = true;
       cancelAnimationFrame(rafId);
       unsubContainer();
-      if (isScrollWriteScheduledRef.current) {
-        isScrollWriteScheduledRef.current = false;
-        cancelFrame(flushScrollWrite);
-      }
       containerRef.current = null;
     };
   };
@@ -173,76 +157,33 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
     };
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || !containerRef.current) {
-      return;
-    }
-    isPointerDownRef.current = true;
-    startXRef.current = e.clientX;
-    scrollLeftStartRef.current = containerRef.current.scrollLeft;
-    try {
-      containerRef.current.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore in synthetic environments without an active pointerId
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isPointerDownRef.current || !containerRef.current) return;
-    const deltaX = e.clientX - startXRef.current;
-    pendingScrollLeftRef.current = scrollLeftStartRef.current - deltaX;
-    if (!isScrollWriteScheduledRef.current) {
-      isScrollWriteScheduledRef.current = true;
-      frame.update(flushScrollWrite);
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isPointerDownRef.current || !containerRef.current) return;
-    isPointerDownRef.current = false;
-    if (isScrollWriteScheduledRef.current) {
-      isScrollWriteScheduledRef.current = false;
-      cancelFrame(flushScrollWrite);
-      containerRef.current.scrollLeft = pendingScrollLeftRef.current;
-    }
-    try {
-      if (containerRef.current.hasPointerCapture(e.pointerId)) {
-        containerRef.current.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore if pointer capture was already released
-    }
-  };
-
   return (
-    <div
-      ref={attachContainerRef}
-      role="group"
-      aria-label="Process tags"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      className="no-scrollbar badge-scroll-mask flex w-full cursor-grab touch-pan-x flex-nowrap overflow-x-auto overscroll-x-contain px-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none active:cursor-grabbing"
-    >
+    <div className="relative w-full">
       <div
-        ref={attachContentRef}
-        className="flex w-max shrink-0 flex-nowrap items-center gap-2"
+        ref={attachContainerRef}
+        role="group"
+        aria-label="Process tags"
+        className="badge-scroll-mask flex w-full touch-pan-x flex-nowrap overflow-x-auto overscroll-x-contain p-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
       >
-        {tags.map((tag: string, index: number) => (
-          <span
-            key={tag}
-            title={tag}
-            className="inline-flex max-w-70 shrink-0 items-center gap-2 text-sm whitespace-nowrap text-muted/85 transition-colors hover:text-text-primary"
-          >
-            {index > 0 ? (
-              <span aria-hidden="true" className="text-white/25 select-none">
-                /
-              </span>
-            ) : null}
-            <span className="truncate">{tag}</span>
-          </span>
-        ))}
+        <div
+          ref={attachContentRef}
+          className="flex w-max shrink-0 flex-nowrap items-center gap-2"
+        >
+          {tags.map((tag: string, index: number) => (
+            <span
+              key={tag}
+              title={tag}
+              className="inline-flex max-w-70 shrink-0 snap-start items-center gap-2 text-sm whitespace-nowrap text-muted/85 transition-colors hover:text-text-primary"
+            >
+              {index > 0 ? (
+                <span aria-hidden="true" className="text-white/25 select-none">
+                  /
+                </span>
+              ) : null}
+              <span className="truncate">{tag}</span>
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );

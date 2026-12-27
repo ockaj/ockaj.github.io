@@ -4,18 +4,28 @@ import {
   cancelFrame,
   frame,
   useMotionValue,
+  useTransform,
   type Process,
 } from "motion/react";
-import { EASE, SPRING } from "../../../utils/springConfig";
+import { SPRING } from "../../../utils/springConfig";
 import { ripple as rippleCfg } from "./config";
 
 export function useRipple(enabled: boolean) {
   const rippleX = useMotionValue(0);
   const rippleY = useMotionValue(0);
-  const rippleScale = useMotionValue(0);
-  const rippleOpacity = useMotionValue(0);
+  const rippleProgress = useMotionValue(1);
+  const targetScaleRef = useRef(0);
   const disposedRef = useRef(false);
   const readProcessRef = useRef<Process | null>(null);
+
+  const rippleScale = useTransform(
+    () => rippleProgress.get() * targetScaleRef.current,
+  );
+  const rippleOpacity = useTransform(
+    rippleProgress,
+    [0, 0.06, 0.7, 1],
+    [0, rippleCfg.initialOpacity, rippleCfg.initialOpacity * 0.35, 0],
+  );
 
   useEffect(() => {
     disposedRef.current = false;
@@ -25,10 +35,9 @@ export function useRipple(enabled: boolean) {
         cancelFrame(readProcessRef.current);
         readProcessRef.current = null;
       }
-      rippleScale.stop();
-      rippleOpacity.stop();
+      rippleProgress.stop();
     };
-  }, [rippleScale, rippleOpacity]);
+  }, [rippleProgress]);
 
   const triggerAt = (x: number, y: number, width: number, height: number) => {
     if (!enabled || disposedRef.current) return;
@@ -37,14 +46,10 @@ export function useRipple(enabled: boolean) {
     rippleY.set(y);
 
     const maxRadius = Math.max(width, height) * rippleCfg.maxRadiusMultiplier;
-    const targetScale = maxRadius / 96;
+    targetScaleRef.current = maxRadius / 96;
 
-    animate(rippleScale, [0, targetScale], SPRING.glassRipple);
-
-    animate(rippleOpacity, [rippleCfg.initialOpacity, 0], {
-      duration: rippleCfg.opacityDuration,
-      ease: EASE.out,
-    });
+    rippleProgress.jump(0);
+    animate(rippleProgress, 1, SPRING.glassRipple);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLElement>) => {

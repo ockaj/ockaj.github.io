@@ -1,4 +1,4 @@
-import { useLayoutEffect, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, type CSSProperties } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -107,6 +107,13 @@ function DraggableTabHighlight({
     prefersReducedMotion: isMotionReduced,
   });
 
+  useEffect(() => {
+    return () => {
+      scaleX.stop();
+      scaleY.stop();
+    };
+  }, [scaleX, scaleY]);
+
   useLayoutEffect(() => {
     if (isMotionReduced) {
       scaleX.jump(snapshot.targetScaleX);
@@ -115,10 +122,6 @@ function DraggableTabHighlight({
     }
     animate(scaleX, snapshot.targetScaleX, snapshot.scaleSpringX);
     animate(scaleY, snapshot.targetScaleY, snapshot.scaleSpringY);
-    return () => {
-      scaleX.stop();
-      scaleY.stop();
-    };
   }, [
     isMotionReduced,
     scaleX,

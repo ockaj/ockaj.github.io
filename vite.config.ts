@@ -6,6 +6,7 @@ import checker from "vite-plugin-checker";
 import { visualizer } from "rollup-plugin-visualizer";
 import { boneyardPlugin } from "boneyard-js/vite";
 import { createMdxPlugin } from "./vite/mdxPlugin.ts";
+import { createRawOverflowCssPlugin } from "./vite/rawOverflowCssPlugin.ts";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -18,6 +19,7 @@ export default defineConfig(({ mode }) => ({
       presets: [reactCompilerPreset()],
     }),
     tailwindcss(),
+    createRawOverflowCssPlugin(),
     checker({
       typescript: {
         tsconfigPath: "./tsconfig.app.json",

@@ -473,40 +473,73 @@ p {
 @property --scroll-fade-r {
   syntax: "<length>";
   inherits: false;
-  initial-value: 28px;
+  initial-value: 0px;
 }
 
-@keyframes scroll-fade-inline {
-  0% {
-    --scroll-fade-l: 0px;
-    --scroll-fade-r: 28px;
-  }
-  15% {
-    --scroll-fade-l: 28px;
-  }
-  85% {
-    --scroll-fade-r: 28px;
-  }
-  100% {
-    --scroll-fade-l: 28px;
-    --scroll-fade-r: 0px;
+@keyframes reveal-scroll-fade-l {
+  to {
+    --scroll-fade-l: var(--scroll-fade-size, 28px);
   }
 }
 
-/* Dynamic scroll-driven bidirectional edge fade mask */
+@keyframes hide-scroll-fade-r {
+  from {
+    --scroll-fade-r: var(--scroll-fade-size, 28px);
+  }
+}
+
+/* Pure-CSS horizontal badge scroller: dynamic no-clip fade + native Chromium scroll buttons */
 .badge-scroll-mask {
-  --badge-mask-gradient: linear-gradient(
-    to right,
-    transparent 0px,
-    black var(--scroll-fade-l, 0px),
-    black calc(100% - var(--scroll-fade-r, 28px)),
-    transparent 100%
-  );
-  mask-image: var(--badge-mask-gradient);
-  -webkit-mask-image: var(--badge-mask-gradient);
-  animation: scroll-fade-inline linear both;
-  animation-timeline: scroll(self inline);
+  --scroll-fade-size: 28px;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: var(--scroll-fade-size);
+  scroll-behavior: smooth;
 }
+
+/* Legacy fallback: without scroll-driven animations, keep a subtle native scrollbar for WCAG */
+@supports not (animation-timeline: scroll()) {
+  .badge-scroll-mask {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--stroke)) transparent;
+  }
+}
+
+/* Baseline scroll-driven bidirectional edge fade (Chrome, Edge, Safari 26+, Firefox) */
+@supports (animation-timeline: scroll()) {
+  .badge-scroll-mask {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to var(--fade-dir), black, transparent)
+        var(--fade-start-pos) 0 / var(--scroll-fade-l) 100% no-repeat no-clip,
+      linear-gradient(to var(--fade-dir), transparent, black)
+        var(--fade-end-pos) 0 / var(--scroll-fade-r) 100% no-repeat no-clip;
+    animation:
+      reveal-scroll-fade-l linear both,
+      hide-scroll-fade-r linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-size),
+      calc(100% - var(--scroll-fade-size)) 100%;
+  }
+
+  .badge-scroll-mask::-webkit-scrollbar {
+    display: none;
+  }
+
+  .badge-scroll-mask:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+}
+
+/* Native Chrome/Edge 135+ `::scroll-button()` rules live in vite/scrollButtonsCss.ts
+ * (appended post-minification by vite/rawOverflowCssPlugin.ts to avoid LightningCSS warnings). */
 
 @utility transition-surface {
   transition-property: border-color, background-color, box-shadow;
@@ -550,6 +583,29 @@ p {
 
 @utility bg-glass-hover {
   background-color: rgb(255 255 255 / 0.03);
+}
+
+@keyframes carousel-slide-focus {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .carousel-slide-scroll {
+      transition-property: none;
+      animation: carousel-slide-focus linear both;
+      animation-timeline: view(inline);
+      animation-range: entry 0% exit 100%;
+    }
+  }
 }
 
 @utility accordion-panel-transition {
@@ -767,7 +823,8 @@ p {
 
 .drawer-backdrop {
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
-  transition: opacity calc(200ms * var(--drawer-swipe-strength, 1)) ease-out;
+  transition: opacity calc(220ms * var(--drawer-swipe-strength, 1))
+    var(--ease-exit);
 }
 
 .drawer-backdrop[data-starting-style],

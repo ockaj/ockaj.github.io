@@ -1,9 +1,4 @@
-import {
-  useState,
-  type CSSProperties,
-  type ElementType,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import { useState, type CSSProperties, type ElementType } from "react";
 import {
   m,
   useComposedRefs,
@@ -33,17 +28,15 @@ function computeTagStyle(
   style: MotionStyle | CSSProperties | undefined,
   effectiveMagnetic: boolean,
   effectiveSpringScale: boolean,
-  isActive: boolean,
+  willChange: MotionValue<"transform" | "auto">,
   springPullX: MotionValue<number>,
   springPullY: MotionValue<number>,
   springScaleX: MotionValue<number>,
   springScaleY: MotionValue<number>,
 ): MotionStyle {
   const hasTransform = effectiveMagnetic || effectiveSpringScale;
-  const activeWillChange = isActive ? "transform" : "auto";
-  const resolvedWillChange = hasTransform ? activeWillChange : undefined;
   return {
-    willChange: style?.willChange ?? resolvedWillChange,
+    willChange: style?.willChange ?? (hasTransform ? willChange : undefined),
     x: effectiveMagnetic ? springPullX : undefined,
     y: effectiveMagnetic ? springPullY : undefined,
     scaleX: effectiveSpringScale ? springScaleX : undefined,
@@ -146,16 +139,30 @@ function LiquidGlassDesktopInteractive({
   const effectiveMagnetic = magnetic;
   const effectiveSpringScale = springScale;
 
+  const rendersRipple = effectiveSpringScale;
+  const { rippleX, rippleY, rippleScale, rippleOpacity, triggerAt } =
+    useRipple(rendersRipple);
+
   const physics = useLiquidGlassPhysics({
     effectiveMagnetic,
     effectiveSpringScale,
     magneticStrength,
     enableSheen: true,
+    onPointerDownRect: rendersRipple
+      ? (rect, clientX, clientY) => {
+          triggerAt(
+            clientX - rect.left,
+            clientY - rect.top,
+            rect.width,
+            rect.height,
+          );
+        }
+      : undefined,
   });
 
   const {
     setElementRef,
-    handlePointerDown: physicsHandlePointerDown,
+    handlePointerDown,
     handleMouseEnter,
     handleMouseMove,
     handleMouseLeave,
@@ -164,29 +171,13 @@ function LiquidGlassDesktopInteractive({
 
   const handleRef = useComposedRefs(setElementRef, ref);
 
-  const rendersRipple = effectiveSpringScale;
-  const {
-    rippleX,
-    rippleY,
-    rippleScale,
-    rippleOpacity,
-    onPointerDown: handleRipplePointerDown,
-  } = useRipple(rendersRipple);
-
-  const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
-    handleRipplePointerDown(e);
-    physicsHandlePointerDown(e);
-  };
-
   const handleKeyDown = createKeyboardClickHandler(onClick);
-
-  const isPhysicsActive = physics.isHovered || physics.isHolding;
 
   const tagStyle = computeTagStyle(
     style,
     effectiveMagnetic,
     effectiveSpringScale,
-    isPhysicsActive,
+    physics.willChange,
     physics.springPullX,
     physics.springPullY,
     physics.springScaleX,

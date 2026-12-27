@@ -5,6 +5,7 @@ export const BASE_PILL_WIDTH = 100;
 export const BASE_PILL_HEIGHT = 42;
 export const DRAG_THRESHOLD_PX = 10;
 export const DECELERATION_RATE = 0.998;
+export const TAB_BAR_DECELERATION_RATE = 0.992;
 export const MAX_BOUNDARY_SQUISH_SCALE_X = 0.12;
 const BOUNDARY_SQUISH_CONSTANT = 0.45;
 const VELOCITY_BUFFER_SIZE = 12;
@@ -357,9 +358,10 @@ export function createVelocitySampler(): VelocitySampler {
       }
 
       const dt = newestT - ts[oldestIdx];
-      if (dt < 4) return 0;
+      if (dt <= 0) return 0;
 
-      const velocity = ((newestX - xs[oldestIdx]) / dt) * 1000;
+      const safeDt = Math.max(dt, 4);
+      const velocity = ((newestX - xs[oldestIdx]) / safeDt) * 1000;
       return clamp(-MAX_RELEASE_VELOCITY, MAX_RELEASE_VELOCITY, velocity);
     },
   };

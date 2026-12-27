@@ -50,15 +50,16 @@ export function DesktopEffectsOverlay({
   height: MotionValue<number>;
   opacity: MotionValue<number>;
 }>) {
-  const boxShadow = useTransform(() =>
-    computeReactiveSheenBoxShadow(
+  const boxShadow = useTransform(() => {
+    if (opacity.get() < 0.005) return "none";
+    return computeReactiveSheenBoxShadow(
       springX.get(),
       springY.get(),
       springHolding.get(),
       width.get(),
       height.get(),
-    ),
-  );
+    );
+  });
 
   return (
     <m.span
