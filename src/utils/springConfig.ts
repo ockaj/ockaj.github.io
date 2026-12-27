@@ -102,11 +102,10 @@ export const SPRING = {
     damping: 4.9,
     mass: 0.6,
   },
-  glassRipple: {
+  glassRippleRelease: {
     type: "spring" as const,
-    stiffness: 85,
-    damping: 14,
-    mass: 0.5,
+    visualDuration: 0.22,
+    bounce: 0,
   },
   /** LiquidGlass dual-stage hold & recoil physics */
   glassPress: {

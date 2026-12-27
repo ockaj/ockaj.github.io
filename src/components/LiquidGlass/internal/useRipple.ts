@@ -1,31 +1,30 @@
-import { useEffect, useRef, type PointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import {
   animate,
   cancelFrame,
   frame,
   useMotionValue,
-  useTransform,
   type Process,
 } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
 import { ripple as rippleCfg } from "./config";
 
+const BASE_RIPPLE_RADIUS_PX = 60;
+
 export function useRipple(enabled: boolean) {
   const rippleX = useMotionValue(0);
   const rippleY = useMotionValue(0);
-  const rippleProgress = useMotionValue(1);
-  const targetScaleRef = useRef(0);
+  const rippleScale = useMotionValue(1);
+  const rippleOpacity = useMotionValue(0);
+  const isPillRef = useRef(false);
   const disposedRef = useRef(false);
   const readProcessRef = useRef<Process | null>(null);
-
-  const rippleScale = useTransform(
-    () => rippleProgress.get() * targetScaleRef.current,
-  );
-  const rippleOpacity = useTransform(
-    rippleProgress,
-    [0, 0.06, 0.7, 1],
-    [0, rippleCfg.initialOpacity, rippleCfg.initialOpacity * 0.35, 0],
-  );
+  const cleanupHoldRef = useRef<(() => void) | null>(null);
+  const pendingMoveRef = useRef({ clientX: 0, clientY: 0, dirty: false });
 
   useEffect(() => {
     disposedRef.current = false;
@@ -35,41 +34,127 @@ export function useRipple(enabled: boolean) {
         cancelFrame(readProcessRef.current);
         readProcessRef.current = null;
       }
-      rippleProgress.stop();
+      cleanupHoldRef.current?.();
+      cleanupHoldRef.current = null;
+      rippleOpacity.stop();
     };
-  }, [rippleProgress]);
+  }, [rippleOpacity]);
 
   const triggerAt = (x: number, y: number, width: number, height: number) => {
     if (!enabled || disposedRef.current) return;
 
+    const isPill = height <= rippleCfg.pillMaxHeightPx;
+    isPillRef.current = isPill;
+
     rippleX.set(x);
-    rippleY.set(y);
+    rippleY.set(isPill ? height * 0.5 : y);
 
-    const maxRadius = Math.max(width, height) * rippleCfg.maxRadiusMultiplier;
-    targetScaleRef.current = maxRadius / 96;
+    const radius = Math.max(
+      rippleCfg.minRadiusPx,
+      Math.max(width, height) * rippleCfg.radiusMultiplier,
+    );
+    rippleScale.set(radius / BASE_RIPPLE_RADIUS_PX);
 
-    rippleProgress.jump(0);
-    animate(rippleProgress, 1, SPRING.glassRipple);
+    rippleOpacity.stop();
+    rippleOpacity.set(rippleCfg.peakOpacity);
   };
 
-  const handlePointerDown = (e: PointerEvent<HTMLElement>) => {
+  const moveTo = (x: number, y: number) => {
+    if (!enabled || disposedRef.current) return;
+    rippleX.set(x);
+    if (!isPillRef.current) {
+      rippleY.set(y);
+    }
+  };
+
+  const release = () => {
+    if (disposedRef.current) return;
+    animate(rippleOpacity, 0, SPRING.glassRippleRelease);
+  };
+
+  const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (!enabled || e.button !== 0 || e.isPrimary === false) return;
 
     const target = e.currentTarget;
-    const { clientX, clientY } = e;
+    const { pointerId, clientX, clientY } = e;
+
+    cleanupHoldRef.current?.();
+    cleanupHoldRef.current = null;
+
     if (readProcessRef.current) {
       cancelFrame(readProcessRef.current);
+      readProcessRef.current = null;
     }
+
+    let activeRect: DOMRect | null = null;
+    let releasedBeforeRead = false;
+    let moveProcess: Process | null = null;
+    const pendingMove = pendingMoveRef.current;
+    pendingMove.dirty = false;
+
+    const detachHold = () => {
+      pendingMove.dirty = false;
+      if (moveProcess) {
+        cancelFrame(moveProcess);
+        moveProcess = null;
+      }
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerEnd);
+      window.removeEventListener("pointercancel", onWindowPointerEnd);
+      window.removeEventListener("blur", onWindowPointerEnd);
+      cleanupHoldRef.current = null;
+    };
+
+    const onWindowPointerMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId || !activeRect) return;
+      pendingMove.clientX = moveEvent.clientX;
+      pendingMove.clientY = moveEvent.clientY;
+      pendingMove.dirty = true;
+      if (moveProcess) return;
+      moveProcess = frame.update(() => {
+        moveProcess = null;
+        if (disposedRef.current || !pendingMove.dirty || !activeRect) return;
+        pendingMove.dirty = false;
+        moveTo(
+          pendingMove.clientX - activeRect.left,
+          pendingMove.clientY - activeRect.top,
+        );
+      });
+    };
+
+    const onWindowPointerEnd = (endEvent?: Event) => {
+      const pointerEvent =
+        endEvent && "pointerId" in endEvent
+          ? (endEvent as PointerEvent)
+          : undefined;
+      if (pointerEvent && pointerEvent.pointerId !== pointerId) return;
+      releasedBeforeRead = true;
+      detachHold();
+      release();
+    };
+
+    cleanupHoldRef.current = detachHold;
+    window.addEventListener("pointermove", onWindowPointerMove, {
+      passive: true,
+    });
+    window.addEventListener("pointerup", onWindowPointerEnd);
+    window.addEventListener("pointercancel", onWindowPointerEnd);
+    window.addEventListener("blur", onWindowPointerEnd);
+
     readProcessRef.current = frame.read(() => {
       readProcessRef.current = null;
       if (disposedRef.current || !target) return;
       const rect = target.getBoundingClientRect();
+      activeRect = rect;
       triggerAt(
         clientX - rect.left,
         clientY - rect.top,
         rect.width,
         rect.height,
       );
+      if (releasedBeforeRead) {
+        release();
+      }
     });
   };
 
@@ -80,5 +165,7 @@ export function useRipple(enabled: boolean) {
     rippleOpacity,
     onPointerDown: handlePointerDown,
     triggerAt,
+    moveTo,
+    release,
   };
 }

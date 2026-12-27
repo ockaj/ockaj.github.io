@@ -253,6 +253,8 @@ function createTunableSpring(
 
 interface UseLiquidGlassPhysicsOptions extends LiquidGlassPhysicsParams {
   onPointerDownRect?: (rect: DOMRect, clientX: number, clientY: number) => void;
+  onPointerMoveRect?: (rect: DOMRect, clientX: number, clientY: number) => void;
+  onPointerEnd?: () => void;
 }
 
 export function useLiquidGlassPhysics({
@@ -261,6 +263,8 @@ export function useLiquidGlassPhysics({
   magneticStrength,
   enableSheen = true,
   onPointerDownRect,
+  onPointerMoveRect,
+  onPointerEnd,
 }: UseLiquidGlassPhysicsOptions) {
   const elementRef = useRef<HTMLElement | null>(null);
   const width = useMotionValue(120);
@@ -528,6 +532,10 @@ export function useLiquidGlassPhysics({
     const flushPendingMove = () => {
       if (disposedRef.current || !pendingMove.dirty) return;
       pendingMove.dirty = false;
+      const moveRect = getValidCachedRect();
+      if (moveRect) {
+        onPointerMoveRect?.(moveRect, pendingMove.clientX, pendingMove.clientY);
+      }
       const next = engine.pointerMove(pendingMove);
       if (!next) return;
       steerTransform(next, "press");
@@ -563,6 +571,7 @@ export function useLiquidGlassPhysics({
 
       detachHoldListeners();
       springs.setHolding(false);
+      onPointerEnd?.();
       if (disposedRef.current) return;
 
       const next = engine.pointerUpOrCancel({

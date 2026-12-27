@@ -140,8 +140,15 @@ function LiquidGlassDesktopInteractive({
   const effectiveSpringScale = springScale;
 
   const rendersRipple = effectiveSpringScale;
-  const { rippleX, rippleY, rippleScale, rippleOpacity, triggerAt } =
-    useRipple(rendersRipple);
+  const {
+    rippleX,
+    rippleY,
+    rippleScale,
+    rippleOpacity,
+    triggerAt,
+    moveTo,
+    release,
+  } = useRipple(rendersRipple);
 
   const physics = useLiquidGlassPhysics({
     effectiveMagnetic,
@@ -158,6 +165,12 @@ function LiquidGlassDesktopInteractive({
           );
         }
       : undefined,
+    onPointerMoveRect: rendersRipple
+      ? (rect, clientX, clientY) => {
+          moveTo(clientX - rect.left, clientY - rect.top);
+        }
+      : undefined,
+    onPointerEnd: rendersRipple ? release : undefined,
   });
 
   const {

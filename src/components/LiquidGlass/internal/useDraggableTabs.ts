@@ -200,6 +200,7 @@ interface UseDraggableTabsOptions {
     width: number,
     height: number,
   ) => void;
+  releaseRipple: () => void;
 }
 
 export function useDraggableTabs({
@@ -209,6 +210,7 @@ export function useDraggableTabs({
   prefersReducedMotion,
   onChange,
   triggerRippleAt,
+  releaseRipple,
 }: Readonly<UseDraggableTabsOptions>) {
   const isMotionReduced = prefersReducedMotion;
 
@@ -656,6 +658,7 @@ export function useDraggableTabs({
       }
       hasActiveGrabRef.current = false;
       isDraggingMv.set(0);
+      releaseRipple();
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerup", onWindowPointerEnd);
       window.removeEventListener("pointercancel", onWindowPointerEnd);

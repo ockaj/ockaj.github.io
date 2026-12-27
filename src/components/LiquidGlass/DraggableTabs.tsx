@@ -87,6 +87,7 @@ function DraggableTabsController({
     prefersReducedMotion,
     onChange,
     triggerRippleAt: draggableRipple.triggerAt,
+    releaseRipple: draggableRipple.release,
   });
 
   useResizeObserver(containerRef, draggable.measureTabs);
