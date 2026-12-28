@@ -339,7 +339,9 @@ export function useDraggableTabs({
     const currentX = pillCenterX.get();
     const hasSquish =
       Math.abs(squishScaleX.get() - 1) > 0.005 ||
-      Math.abs(squishScaleY.get() - 1) > 0.005;
+      Math.abs(squishScaleY.get() - 1) > 0.005 ||
+      Math.abs(targetSquishX.get() - 1) > 0.005 ||
+      Math.abs(targetSquishY.get() - 1) > 0.005;
     if (
       !hasSquish &&
       Math.abs(targetX - currentX) < 0.25 &&
@@ -649,9 +651,9 @@ export function useDraggableTabs({
     };
     let latestMoveClientX = e.clientX;
     let moveFramePending = false;
+    let sessionActive = true;
 
-    const flushDragMove = () => {
-      moveFramePending = false;
+    const applyDragMove = () => {
       const currentTabs = controller.getTabGeometries();
       const rawCenter =
         latestMoveClientX - session.containerLeft - session.grabOffset;
@@ -682,11 +684,22 @@ export function useDraggableTabs({
       }
     };
 
-    const cleanupSession = (preserveDragStretch = false) => {
+    const onDragMoveFrame = () => {
+      moveFramePending = false;
+      if (!sessionActive) return;
+      applyDragMove();
+    };
+
+    const cancelPendingDragMoveFrame = () => {
       if (moveFramePending) {
-        cancelFrame(flushDragMove);
+        cancelFrame(onDragMoveFrame);
         moveFramePending = false;
       }
+    };
+
+    const cleanupSession = (preserveDragStretch = false) => {
+      sessionActive = false;
+      cancelPendingDragMoveFrame();
       hasActiveGrabRef.current = false;
       if (!preserveDragStretch) {
         dragStretchActiveMv.set(0);
@@ -741,7 +754,7 @@ export function useDraggableTabs({
 
       if (!moveFramePending) {
         moveFramePending = true;
-        frame.update(flushDragMove);
+        frame.update(onDragMoveFrame);
       }
     };
 
@@ -752,7 +765,8 @@ export function useDraggableTabs({
 
       if (session.engaged && !isCancel) {
         latestMoveClientX = endEvent.clientX;
-        flushDragMove();
+        cancelPendingDragMoveFrame();
+        applyDragMove();
         velocitySampler.push(endEvent.clientX, endNow);
       }
 

@@ -199,6 +199,104 @@ test.describe("Navigation & SPA Routing", () => {
     await expect(pill).toHaveClass(/navbar-highlight-flat/);
   });
 
+  test("rebounds to full tab bounds when released on the same frame as an overdrag move", async ({
+    page,
+  }) => {
+    const nav = page.getByRole("navigation", { name: "Main Navigation" });
+    const pill = nav.locator(".highlight-pill");
+    const homeTab = nav.getByRole("button", { name: "Home" });
+
+    await expect(pill).toHaveClass(/navbar-highlight-flat/);
+    const homeBox = await requireBoundingBox(homeTab);
+
+    // Engage drag on Home, pull past the left wall so boundary squish activates,
+    // then fire pointermove + pointerup synchronously in the same frame.
+    await page.evaluate(
+      ({ startX, startY, overdragX }) =>
+        new Promise<void>((resolve) => {
+          const btn = document.querySelector<HTMLButtonElement>(
+            'nav[aria-label="Main Navigation"] button',
+          );
+          if (!btn) {
+            resolve();
+            return;
+          }
+          btn.dispatchEvent(
+            new PointerEvent("pointerdown", {
+              bubbles: true,
+              pointerId: 11,
+              pointerType: "mouse",
+              button: 0,
+              isPrimary: true,
+              clientX: startX,
+              clientY: startY,
+            }),
+          );
+          window.dispatchEvent(
+            new PointerEvent("pointermove", {
+              bubbles: true,
+              pointerId: 11,
+              pointerType: "mouse",
+              clientX: startX - 24,
+              clientY: startY,
+            }),
+          );
+          requestAnimationFrame(() => {
+            window.dispatchEvent(
+              new PointerEvent("pointermove", {
+                bubbles: true,
+                pointerId: 11,
+                pointerType: "mouse",
+                clientX: overdragX,
+                clientY: startY,
+              }),
+            );
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                // Same-frame pointermove + pointerup reproduces the pending frame.update race
+                window.dispatchEvent(
+                  new PointerEvent("pointermove", {
+                    bubbles: true,
+                    pointerId: 11,
+                    pointerType: "mouse",
+                    clientX: overdragX - 30,
+                    clientY: startY,
+                  }),
+                );
+                window.dispatchEvent(
+                  new PointerEvent("pointerup", {
+                    bubbles: true,
+                    pointerId: 11,
+                    pointerType: "mouse",
+                    clientX: overdragX - 30,
+                    clientY: startY,
+                  }),
+                );
+                resolve();
+              });
+            });
+          });
+        }),
+      {
+        startX: homeBox.x + homeBox.width / 2,
+        startY: homeBox.y + homeBox.height / 2,
+        overdragX: homeBox.x - 160,
+      },
+    );
+
+    await expect(pill).toHaveClass(/navbar-highlight-flat/);
+    await expect
+      .poll(async () => {
+        const box = await requireBoundingBox(pill);
+        return Math.max(
+          Math.abs(box.x - homeBox.x),
+          Math.abs(box.width - homeBox.width),
+          Math.abs(box.height - homeBox.height),
+        );
+      })
+      .toBeLessThanOrEqual(1.5);
+  });
+
   test("supports real touchscreen drag from active tab at 800x900 without pointercancel", async ({
     browser,
   }) => {
