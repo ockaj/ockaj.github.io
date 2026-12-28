@@ -51,7 +51,11 @@ function PdfModalCloseButton() {
   return (
     <Dialog.Close
       render={
-        <LiquidGlassButton ariaLabel="Close CV Viewer" className="size-11 p-0">
+        <LiquidGlassButton
+          blur={false}
+          ariaLabel="Close CV Viewer"
+          className="size-11 p-0"
+        >
           <X size={16} />
         </LiquidGlassButton>
       }
@@ -62,6 +66,7 @@ function PdfModalCloseButton() {
 function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
   return (
     <LiquidGlassButton
+      blur={false}
       href={CV_PDF_PATH}
       download="Ondrej_Michal_Ockaj_CV.pdf"
       className="size-11 p-0"
@@ -111,6 +116,7 @@ function PdfModalDesktopActions({
             <PdfModalDownloadButton size={16} />
 
             <LiquidGlassButton
+              blur={false}
               href={CV_PDF_PATH}
               target="_blank"
               rel="noopener noreferrer"

@@ -74,6 +74,7 @@ function CvSectionCard({
     <section className="space-y-3">
       <h2 className="text-sm font-medium text-muted">{title}</h2>
       <StaticGlass
+        blur={false}
         roundedClass="rounded-2xl"
         className="block w-full text-left"
       >
@@ -341,6 +342,7 @@ function CvPhoneContact({
   if (PHONE_PREFIX_REGEX.test(phone)) {
     return (
       <LiquidGlassButton
+        blur={false}
         href={`tel:${phone.replace(NON_PHONE_CHARS_RE, "")}`}
         className={cn(
           CONTACT_PILL_CLASS,
@@ -358,6 +360,7 @@ function CvPhoneContact({
   return (
     <StaticGlass
       as="span"
+      blur={false}
       roundedClass="rounded-full"
       className={CONTACT_PILL_CLASS}
       innerClassName="inline-flex items-center gap-1.5 font-normal"
@@ -401,6 +404,7 @@ export function InteractiveCvView({
     <div className="mx-auto max-w-4xl space-y-8 pb-12">
       {/* Dossier Header Card */}
       <StaticGlass
+        blur={false}
         roundedClass="rounded-2xl"
         className="block w-full text-left"
       >
@@ -433,6 +437,7 @@ export function InteractiveCvView({
                   >
                     <StaticGlass
                       as="span"
+                      blur={false}
                       roundedClass="rounded-full"
                       className={CONTACT_PILL_CLASS}
                       innerClassName="inline-flex items-center gap-1.5 font-normal"
@@ -459,6 +464,7 @@ export function InteractiveCvView({
                     className="inline-flex"
                   >
                     <LiquidGlassButton
+                      blur={false}
                       href={`mailto:${activeCv.email}`}
                       className={cn(
                         CONTACT_PILL_CLASS,
@@ -569,6 +575,7 @@ export function InteractiveCvView({
                       {data.profile.title}
                     </h2>
                     <StaticGlass
+                      blur={false}
                       roundedClass="rounded-2xl"
                       className="block w-full text-left"
                     >

@@ -61,6 +61,7 @@ function CaseStudyDrawerContent({
             {study.results.map((res) => (
               <StaticGlass
                 key={`${res.metric}::${res.description}`}
+                blur={false}
                 roundedClass="rounded-xl"
                 className="w-full p-4 text-center select-text"
                 innerClassName="flex flex-col items-center justify-center"
@@ -76,6 +77,7 @@ function CaseStudyDrawerContent({
           </div>
         ) : (
           <StaticGlass
+            blur={false}
             roundedClass="rounded-xl"
             className="w-full p-4 text-center text-muted"
           >
@@ -97,6 +99,7 @@ function CaseStudyDrawerContent({
             {/* AS-IS */}
             {study.asIsFlow.length > 0 ? (
               <StaticGlass
+                blur={false}
                 roundedClass="rounded-2xl"
                 tint="color-mix(in oklch, var(--color-red-500) 8%, hsl(var(--surface)))"
                 className="w-full p-4 select-text"
@@ -121,6 +124,7 @@ function CaseStudyDrawerContent({
             {/* TO-BE */}
             {study.toBeFlow.length > 0 ? (
               <StaticGlass
+                blur={false}
                 roundedClass="rounded-2xl"
                 tint="color-mix(in oklch, var(--color-emerald-500) 8%, hsl(var(--surface)))"
                 className="w-full p-4 select-text"
@@ -200,6 +204,7 @@ function CaseStudyDrawerContent({
       <div className="flex items-center justify-between gap-4 border-t border-white/8 pt-6">
         <LiquidGlassButton
           variant="tinted"
+          blur={false}
           href={`mailto:${CONTACT_EMAIL}`}
           className="p-optical-pill-3.5 text-sm pill-icon-start"
         >

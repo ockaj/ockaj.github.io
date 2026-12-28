@@ -177,6 +177,7 @@ function LiquidGlassMobileStatic(props: Readonly<LiquidGlassMobileProps>) {
     roundedClass = "rounded-full",
     variant,
     tint,
+    blur = true,
     ref,
     springScale: _springScale,
     ...domProps
@@ -204,6 +205,7 @@ function LiquidGlassMobileStatic(props: Readonly<LiquidGlassMobileProps>) {
     roundedClass,
     variant,
     tint,
+    blur,
     tagStyle: style,
     domProps,
   });
@@ -213,7 +215,7 @@ function LiquidGlassMobileStatic(props: Readonly<LiquidGlassMobileProps>) {
 
   return (
     <Tag ref={ref} {...tagProps}>
-      {variant !== "filled" ? (
+      {variant !== "filled" && variant !== "toolbar" ? (
         <InnerBorderOverlay
           borderActiveClasses={borderActiveClasses}
           roundedClass={roundedClass}
@@ -249,6 +251,7 @@ function LiquidGlassMobileInteractive({
     roundedClass = "rounded-full",
     variant,
     tint,
+    blur = true,
     ref,
     springScale: _springScale,
     ...domProps
@@ -306,6 +309,7 @@ function LiquidGlassMobileInteractive({
     roundedClass,
     variant,
     tint,
+    blur,
     tagStyle,
     animationProps: sharedAnimationProps,
     domProps,
@@ -325,7 +329,7 @@ function LiquidGlassMobileInteractive({
           rippleWillChange={rippleWillChange}
         />
       ) : null}
-      {variant !== "filled" ? (
+      {variant !== "filled" && variant !== "toolbar" ? (
         <InnerBorderOverlay
           borderActiveClasses={borderActiveClasses}
           roundedClass={roundedClass}

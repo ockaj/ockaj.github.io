@@ -80,6 +80,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                 <div className="mt-4 flex items-center py-1">
                   <LiquidGlassButton
                     type="button"
+                    blur={false}
                     onClick={() => handleAction(item.actionLink?.action)}
                     onPointerEnter={() =>
                       handlePreloadAction(item.actionLink?.action)

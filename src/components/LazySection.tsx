@@ -59,6 +59,7 @@ const SECTION_ERROR_FALLBACK = (
         This section could not be loaded. Check your connection and try again.
       </p>
       <LiquidGlassButton
+        blur={false}
         onClick={handleSectionReload}
         className="p-optical-compact-3"
         ariaLabel="Reload page"

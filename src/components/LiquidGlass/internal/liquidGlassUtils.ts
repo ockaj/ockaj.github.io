@@ -79,6 +79,7 @@ interface GlassSurfaceOptions {
   roundedClass?: string;
   variant?: InternalGlassVariant;
   tint?: string;
+  blur?: boolean;
   isHovered?: boolean;
   tagStyle?: CSSProperties | MotionStyle;
   animationProps?: LiquidGlassAnimationProps;
@@ -92,15 +93,21 @@ export interface GlassVariantPresentation {
   dataTint: "" | undefined;
 }
 
+const DEFAULT_BLUR_CLASSES =
+  "backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150";
+
 export function resolveGlassVariantPresentation(
   variant: InternalGlassVariant | undefined,
   tint: string | undefined,
+  blur = true,
 ): GlassVariantPresentation {
   const hasTint = Boolean(tint && tint.trim().length > 0);
   const tintStyle = hasTint
     ? ({ "--glass-tint": tint } as CSSProperties)
     : undefined;
   const dataTint = hasTint ? "" : undefined;
+  const blurClasses = blur ? DEFAULT_BLUR_CLASSES : undefined;
+  const noBlurClass = blur ? undefined : "liquid-glass-no-blur";
 
   switch (variant) {
     case "filled":
@@ -110,18 +117,29 @@ export function resolveGlassVariantPresentation(
         dataVariant: "filled",
         dataTint,
       };
+    case "toolbar":
+      return {
+        surfaceClasses: "glass-toolbar-btn text-text-primary",
+        tintStyle,
+        dataVariant: "toolbar",
+        dataTint,
+      };
     case "tinted":
       return {
-        surfaceClasses:
-          "liquid-glass-btn-tinted backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+        surfaceClasses: cn(
+          "liquid-glass-btn-tinted text-text-primary",
+          blurClasses,
+        ),
         tintStyle,
         dataVariant: "tinted",
         dataTint,
       };
     case "glass":
       return {
-        surfaceClasses:
-          "liquid-glass-btn-glass backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+        surfaceClasses: cn(
+          "liquid-glass-btn-glass text-text-primary",
+          blurClasses,
+        ),
         tintStyle,
         dataVariant: undefined,
         dataTint,
@@ -131,6 +149,7 @@ export function resolveGlassVariantPresentation(
         surfaceClasses: cn(
           "liquid-glass-regular text-text-primary",
           hasTint && "liquid-glass-surface-tinted",
+          noBlurClass,
         ),
         tintStyle,
         dataVariant: "regular",
@@ -141,6 +160,7 @@ export function resolveGlassVariantPresentation(
         surfaceClasses: cn(
           "liquid-glass-clear text-text-primary",
           hasTint && "liquid-glass-surface-tinted",
+          noBlurClass,
         ),
         tintStyle,
         dataVariant: "clear",
@@ -151,6 +171,7 @@ export function resolveGlassVariantPresentation(
         surfaceClasses: cn(
           "liquid-glass-elevated text-text-primary",
           hasTint && "liquid-glass-surface-tinted",
+          noBlurClass,
         ),
         tintStyle,
         dataVariant: "elevated",
@@ -158,9 +179,11 @@ export function resolveGlassVariantPresentation(
       };
     default:
       return {
-        surfaceClasses: hasTint
-          ? "liquid-glass-surface-tinted backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary"
-          : "bg-surface/35 backdrop-blur-sm md:backdrop-blur-lg backdrop-saturate-150 text-text-primary",
+        surfaceClasses: cn(
+          hasTint ? "liquid-glass-surface-tinted" : "bg-surface/35",
+          blurClasses,
+          "text-text-primary",
+        ),
         tintStyle,
         dataVariant: undefined,
         dataTint,
@@ -240,6 +263,7 @@ export function resolveGlassSurfaceProps({
   roundedClass = "rounded-full",
   variant,
   tint,
+  blur = true,
   isHovered = false,
   tagStyle = DEFAULT_STYLE,
   animationProps,
@@ -247,7 +271,7 @@ export function resolveGlassSurfaceProps({
 }: GlassSurfaceOptions): ResolvedGlassSurface {
   const borderActiveClasses = resolveBorderActiveClass(isHovered);
   const { surfaceClasses, tintStyle, dataVariant, dataTint } =
-    resolveGlassVariantPresentation(variant, tint);
+    resolveGlassVariantPresentation(variant, tint, blur);
   const isDisabled = Boolean(
     domProps?.disabled ||
     domProps?.["aria-disabled"] === true ||
@@ -260,7 +284,8 @@ export function resolveGlassSurfaceProps({
     : "cursor-default";
 
   const baseClasses = cn(
-    "group relative isolate inline-flex items-center justify-center overflow-hidden shadow-glass select-none no-user-drag",
+    "group relative isolate inline-flex items-center justify-center overflow-hidden select-none no-user-drag",
+    variant !== "toolbar" && "shadow-glass",
     surfaceClasses,
     cursorAndFocusClasses,
     roundedClass,

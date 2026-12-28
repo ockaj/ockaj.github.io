@@ -24,25 +24,31 @@ export function LightboxModeSwitch({
   onViewModeChange,
 }: Readonly<LightboxModeSwitchProps>) {
   return (
-    <Tabs
-      value={viewMode}
-      onChange={onViewModeChange}
-      layoutId="lightbox-view-mode-pill"
-      variant="capsule"
-      aria-label="Diagram view mode"
-      className="pointer-events-auto isolate inline-flex items-center rounded-full bg-surface/90 p-1 shadow-inset-border select-none"
+    <StaticGlass
+      tint="hsl(var(--bg))"
+      roundedClass="rounded-full"
+      className="pointer-events-auto p-1.5"
     >
-      {PROCESS_VIEW_MODES.map(({ value, label }) => (
-        <Tab
-          key={value}
-          value={value}
-          className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
-          activeClassName="font-semibold text-text-primary"
-        >
-          <span>{label}</span>
-        </Tab>
-      ))}
-    </Tabs>
+      <Tabs
+        value={viewMode}
+        onChange={onViewModeChange}
+        layoutId="lightbox-view-mode-pill"
+        variant="capsule"
+        aria-label="Diagram view mode"
+        className="inline-flex items-center select-none"
+      >
+        {PROCESS_VIEW_MODES.map(({ value, label }) => (
+          <Tab
+            key={value}
+            value={value}
+            className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+            activeClassName="font-semibold text-text-primary"
+          >
+            <span>{label}</span>
+          </Tab>
+        ))}
+      </Tabs>
+    </StaticGlass>
   );
 }
 
@@ -133,6 +139,7 @@ function LightboxControls({
           }}
         >
           <LiquidGlassButton
+            variant="toolbar"
             disabled={!canZoomOut}
             ariaLabel={canZoomOut ? "Reset zoom" : undefined}
             roundedClass="rounded-full"
@@ -156,6 +163,7 @@ function LightboxControls({
 
         {/* Zoom In */}
         <LiquidGlassButton
+          variant="toolbar"
           onClick={() => {
             void zoomIn(0.15, animationTime, "easeOutCubic");
           }}
@@ -169,6 +177,7 @@ function LightboxControls({
 
         {/* Zoom Out */}
         <LiquidGlassButton
+          variant="toolbar"
           onClick={() => {
             void zoomOut(0.15, animationTime, "easeOutCubic");
           }}
@@ -187,6 +196,7 @@ function LightboxControls({
         <Dialog.Close
           render={
             <LiquidGlassButton
+              variant="toolbar"
               ariaLabel="Close lightbox"
               className="size-11 p-0"
             >

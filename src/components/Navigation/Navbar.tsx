@@ -238,6 +238,7 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
           <div className="flex md:hidden">
             <LiquidGlassButton
               ref={toggleButtonRef}
+              variant="toolbar"
               type="button"
               onClick={handleToggle}
               aria-label={isOpen ? "Close menu" : "Open menu"}

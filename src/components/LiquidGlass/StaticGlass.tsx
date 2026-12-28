@@ -17,6 +17,7 @@ export function StaticGlass({
   roundedClass = "rounded-full",
   variant,
   tint,
+  blur = true,
   ref,
   ...domProps
 }: Readonly<StaticGlassPropsWithRef>) {
@@ -24,7 +25,7 @@ export function StaticGlass({
   const ContentTag = isInline ? "span" : "div";
   const Tag = as as ElementType;
   const { surfaceClasses, tintStyle, dataVariant, dataTint } =
-    resolveGlassVariantPresentation(variant, tint);
+    resolveGlassVariantPresentation(variant, tint, blur);
   const resolvedStyle = tintStyle ? { ...tintStyle, ...style } : style;
 
   return (

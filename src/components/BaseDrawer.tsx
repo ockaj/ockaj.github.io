@@ -75,7 +75,11 @@ function DrawerHeader({
       <div className="relative z-10 shrink-0">
         <Drawer.Close
           render={
-            <LiquidGlassButton ariaLabel="Close panel" className="size-11 p-0">
+            <LiquidGlassButton
+              blur={false}
+              ariaLabel="Close panel"
+              className="size-11 p-0"
+            >
               <X size={16} />
             </LiquidGlassButton>
           }

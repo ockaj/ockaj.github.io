@@ -60,6 +60,7 @@ export default function TulipsOverlay() {
                   <Dialog.Close
                     render={
                       <LiquidGlassButton
+                        blur={false}
                         ariaLabel="Zatvoriť"
                         className="size-11 p-0"
                       >

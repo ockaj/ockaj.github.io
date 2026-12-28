@@ -30,6 +30,7 @@ function ProcessMobileControls() {
         innerClassName="flex items-center gap-3.5"
       >
         <LiquidGlassButton
+          variant="toolbar"
           data-no-skeleton=""
           onClick={handleSelectPreviousTopic}
           disabled={prevDisabled}
@@ -52,6 +53,7 @@ function ProcessMobileControls() {
         </span>
 
         <LiquidGlassButton
+          variant="toolbar"
           data-no-skeleton=""
           onClick={handleSelectNextTopic}
           disabled={nextDisabled}

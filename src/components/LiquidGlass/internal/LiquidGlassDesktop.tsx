@@ -60,6 +60,7 @@ function LiquidGlassDesktopReduced({
   roundedClass = "rounded-full",
   variant,
   tint,
+  blur = true,
   ref,
   springScale: _springScale,
   magnetic: _magnetic,
@@ -89,6 +90,7 @@ function LiquidGlassDesktopReduced({
     roundedClass,
     variant,
     tint,
+    blur,
     isHovered,
     tagStyle: style,
     animationProps: {
@@ -103,7 +105,7 @@ function LiquidGlassDesktopReduced({
 
   return (
     <Tag ref={ref} {...tagProps}>
-      {variant !== "filled" ? (
+      {variant !== "filled" && variant !== "toolbar" ? (
         <InnerBorderOverlay
           borderActiveClasses={borderActiveClasses}
           roundedClass={roundedClass}
@@ -150,6 +152,7 @@ function LiquidGlassDesktopSurface({
     roundedClass = "rounded-full",
     variant,
     tint,
+    blur = true,
     magnetic = false,
     magneticStrength = 0.02,
     ref,
@@ -163,7 +166,7 @@ function LiquidGlassDesktopSurface({
     effectiveMagnetic,
     effectiveSpringScale,
     magneticStrength,
-    enableSheen: true,
+    enableSheen: variant !== "toolbar",
     onPointerDownRect: ripple
       ? (rect, clientX, clientY) => {
           ripple.triggerAt(
@@ -255,6 +258,7 @@ function LiquidGlassDesktopSurface({
     roundedClass,
     variant,
     tint,
+    blur,
     isHovered: physics.isHovered,
     tagStyle,
     animationProps: sharedAnimationProps,
@@ -275,16 +279,18 @@ function LiquidGlassDesktopSurface({
           rippleWillChange={ripple.rippleWillChange}
         />
       ) : null}
-      <DesktopEffectsOverlay
-        roundedClass={roundedClass}
-        springX={physics.springX}
-        springY={physics.springY}
-        springHolding={physics.springHolding}
-        width={physics.width}
-        height={physics.height}
-        opacity={physics.sheenOpacity}
-      />
-      {variant !== "filled" ? (
+      {variant !== "toolbar" ? (
+        <DesktopEffectsOverlay
+          roundedClass={roundedClass}
+          springX={physics.springX}
+          springY={physics.springY}
+          springHolding={physics.springHolding}
+          width={physics.width}
+          height={physics.height}
+          opacity={physics.sheenOpacity}
+        />
+      ) : null}
+      {variant !== "filled" && variant !== "toolbar" ? (
         <InnerBorderOverlay
           borderActiveClasses={borderActiveClasses}
           roundedClass={roundedClass}

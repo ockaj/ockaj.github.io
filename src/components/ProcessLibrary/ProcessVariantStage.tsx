@@ -298,7 +298,7 @@ function ProcessVariantStage({
             onClick={() => openModeLightbox(activeViewMode)}
             tabIndex={-1}
             ariaLabel={`Expand diagram: ${topic.title}`}
-            variant="elevated"
+            variant="clear"
             roundedClass="rounded-full sm:rounded-lg"
             className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
             innerClassName="flex items-center justify-center sm:gap-1.5"

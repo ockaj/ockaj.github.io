@@ -264,6 +264,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
           transition={headerTransition}
         >
           <LiquidGlassButton
+            blur={false}
             onClick={handleSkip}
             roundedClass="rounded-full"
             className="min-h-11 p-optical-compact-2 text-sm text-muted hover:text-text-primary"

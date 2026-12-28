@@ -13,7 +13,8 @@ export const DEFAULT_STYLE: CSSProperties = {};
 type GlassSurfaceVariant = "regular" | "clear" | "elevated";
 
 /** Interactive button variants for `LiquidGlassButton`. */
-type GlassButtonVariant = "glass" | "tinted" | "filled" | "elevated";
+type GlassButtonVariant =
+  "glass" | "tinted" | "filled" | "elevated" | "clear" | "toolbar";
 
 /** Internal union shared by Desktop/Mobile glass renderers. */
 export type InternalGlassVariant = GlassSurfaceVariant | GlassButtonVariant;
@@ -46,6 +47,8 @@ interface StaticGlassProps extends Omit<
   variant?: GlassSurfaceVariant;
   /** Optional CSS colour that tints the glass surface. */
   tint?: string;
+  /** Enable backdrop blur (default `true`). Set `false` inside opaque modals/drawers or nested glass cards to avoid redundant GPU blur passes. */
+  blur?: boolean;
 }
 
 /**

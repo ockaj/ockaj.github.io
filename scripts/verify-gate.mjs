@@ -454,6 +454,143 @@ for (const [file, content] of allSourceCorpus.entries()) {
         "Do not nest a <button> element inside another <button>.",
       );
     }
+
+    // Liquid Glass Blur Stacking & Opaque Overlay Guard (brace- and comment-aware JSX scan)
+    if (!file.startsWith("src/components/LiquidGlass/")) {
+      const OPAQUE_GLASS_HOST_FILES = new Set([
+        "src/components/BaseDrawer.tsx",
+        "src/components/Bpmn/BpmnOverlay.tsx",
+        "src/components/CaseStudies/CaseStudyDrawer.tsx",
+        "src/components/Journal/JournalDrawer.tsx",
+        "src/components/LoadingScreen/LoadingScreen.tsx",
+        "src/components/PdfViewerModal/InteractiveCvView.tsx",
+        "src/components/PdfViewerModal/PdfViewerModal.tsx",
+        "src/easterEgg/TulipsOverlay.tsx",
+      ]);
+      const GLASS_COMPONENTS = new Set([
+        "StaticGlass",
+        "InteractiveGlass",
+        "LiquidGlassButton",
+      ]);
+      const isOpaqueHost = OPAQUE_GLASS_HOST_FILES.has(file);
+
+      // Strip // and /* */ comments outside string literals while preserving newlines for exact line numbers
+      const stripped = content.replace(
+        /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+        (token) =>
+          token.startsWith("//") || token.startsWith("/*")
+            ? token.replace(/[^\r\n]/g, " ")
+            : token,
+      );
+
+      const glassStack = [];
+      let idx = 0;
+      const len = stripped.length;
+
+      while (idx < len) {
+        const lt = stripped.indexOf("<", idx);
+        if (lt === -1) break;
+
+        const nextChar = stripped[lt + 1];
+        if (!nextChar || !/[A-Za-z/]/.test(nextChar)) {
+          idx = lt + 1;
+          continue;
+        }
+
+        const isClosing = nextChar === "/";
+        const nameStart = isClosing ? lt + 2 : lt + 1;
+        let nameEnd = nameStart;
+        while (nameEnd < len && /[A-Za-z0-9_.]/.test(stripped[nameEnd])) {
+          nameEnd++;
+        }
+        const tagName = stripped.slice(nameStart, nameEnd);
+        if (!tagName) {
+          idx = lt + 1;
+          continue;
+        }
+
+        // Advance to matching `>` while respecting quotes and `{ ... }` JSX expressions (e.g. `() =>`, `a > b`)
+        let pos = nameEnd;
+        let braceDepth = 0;
+        let quote = null;
+        while (pos < len) {
+          const ch = stripped[pos];
+          if (quote) {
+            if (ch === "\\") {
+              pos += 2;
+              continue;
+            }
+            if (ch === quote) quote = null;
+          } else if (ch === '"' || ch === "'" || ch === "`") {
+            quote = ch;
+          } else if (ch === "{") {
+            braceDepth++;
+          } else if (ch === "}") {
+            if (braceDepth > 0) braceDepth--;
+          } else if (ch === ">" && braceDepth === 0) {
+            break;
+          }
+          pos++;
+        }
+
+        if (pos >= len) break;
+
+        if (isClosing) {
+          for (let i = glassStack.length - 1; i >= 0; i--) {
+            if (glassStack[i].tagName === tagName) {
+              glassStack.splice(i, 1);
+              break;
+            }
+          }
+          idx = pos + 1;
+          continue;
+        }
+
+        const rawAttrs = stripped.slice(nameEnd, pos);
+        const isSelfClosing = rawAttrs.trimEnd().endsWith("/");
+        const isGlassComponent = GLASS_COMPONENTS.has(tagName);
+        const isCssBlurredContainer =
+          !isGlassComponent &&
+          /\bbackdrop-blur-(?!none\b)[a-z0-9[\]-]+/.test(rawAttrs);
+
+        if (isGlassComponent) {
+          const blurDisabled =
+            /\bblur\s*=\s*\{\s*false\s*\}/.test(rawAttrs) ||
+            /\bvariant\s*=\s*["'](?:filled|toolbar)["']/.test(rawAttrs);
+          const lineNum = stripped.slice(0, lt).split(/\r?\n/).length;
+
+          if (!blurDisabled) {
+            const hasBlurredParent = glassStack.some((entry) => entry.blurs);
+            if (hasBlurredParent) {
+              fail(
+                "No Nested Glass Blur",
+                `${file}:${lineNum}`,
+                `Pass blur={false} or variant="toolbar" on <${tagName}> nested inside a blurred glass container.`,
+              );
+            } else if (isOpaqueHost) {
+              fail(
+                "No Opaque Overlay Glass Blur",
+                `${file}:${lineNum}`,
+                `Pass blur={false} (or variant="filled"/"toolbar") on <${tagName}> inside opaque overlay/modal surfaces.`,
+              );
+            }
+          }
+
+          if (!isSelfClosing) {
+            glassStack.push({ tagName, blurs: !blurDisabled });
+          }
+        } else if (!isSelfClosing) {
+          glassStack.push({ tagName, blurs: isCssBlurredContainer });
+        }
+
+        // Step inside `render={<LiquidGlassButton ... />}` by advancing past the tag name when attributes contain nested JSX
+        idx =
+          !isGlassComponent &&
+          /<(?:StaticGlass|InteractiveGlass|LiquidGlassButton)\b/.test(rawAttrs)
+            ? nameEnd
+            : pos + 1;
+      }
+    }
   }
 
   // Dead useSpring allocations per file

@@ -556,6 +556,10 @@ p {
   @apply isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none;
 }
 
+@utility glass-toolbar-btn {
+  @apply relative inline-flex cursor-pointer items-center justify-center rounded-full bg-transparent text-text-primary transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset active:bg-white/15 disabled:pointer-events-none disabled:cursor-default disabled:opacity-40;
+}
+
 @utility transition-slide {
   transition-property: transform, translate, scale, opacity;
 }
@@ -764,10 +768,20 @@ p {
 }
 
 .liquid-glass-clear {
-  background-color: hsl(0 0% 100% / 0.12);
-  -webkit-backdrop-filter: blur(0.5px) saturate(1.5);
-  backdrop-filter: blur(0.5px) saturate(1.5);
-  text-shadow: 0 0.5px 2px rgb(0 0 0 / 0.32);
+  background-color: hsl(var(--bg) / 0.42);
+  background-image: linear-gradient(
+    to bottom,
+    hsl(var(--bg) / 0.24),
+    hsl(var(--bg) / 0.04)
+  );
+  -webkit-backdrop-filter: blur(2px) saturate(1.6);
+  backdrop-filter: blur(2px) saturate(1.6);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+.liquid-glass-no-blur {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .liquid-glass-elevated {
@@ -925,6 +939,14 @@ p {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]) {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+
+  .glass-toolbar-btn:hover:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: rgb(255 255 255 / 0.15);
+  }
+
   .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]) {
     background-color: color-mix(
       in oklch,
@@ -1016,6 +1038,7 @@ p {
   }
 
   .liquid-glass-clear {
+    background-image: none;
     text-shadow: none;
   }
 
@@ -1143,7 +1166,13 @@ p {
   .liquid-glass-btn-glass:is(:disabled, [aria-disabled="true"]) {
     border-color: hsl(var(--text));
     background-color: hsl(var(--bg));
+    background-image: none;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+
+  .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]),
+  .glass-toolbar-btn:active:not(:disabled, [aria-disabled="true"]) {
+    background-color: rgb(255 255 255 / 0.18);
   }
 
   .liquid-glass-btn-tinted,

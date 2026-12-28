@@ -16,7 +16,7 @@ export function LiquidGlassButton({
   tabIndex,
   "aria-disabled": ariaDisabled,
   variant = "glass",
-  magnetic = true,
+  magnetic,
   magneticStrength = 0.02,
   ...props
 }: Readonly<GlassButtonPropsWithRef>) {
@@ -24,6 +24,8 @@ export function LiquidGlassButton({
   const isLink = Boolean(href);
   const isDisabledLink = isLink && Boolean(disabled);
   const elementTag: "a" | "button" = isLink ? "a" : "button";
+  const isToolbar = variant === "toolbar";
+  const resolvedMagnetic = magnetic ?? !isToolbar;
   const sharedProps = {
     ...props,
     as: elementTag,
@@ -34,6 +36,7 @@ export function LiquidGlassButton({
     tabIndex: isDisabledLink ? -1 : tabIndex,
     onClick: isDisabledLink ? undefined : onClick,
     springScale: springScale ?? !disabled,
+    blur: isToolbar ? false : props.blur,
     variant,
   };
 
@@ -44,7 +47,7 @@ export function LiquidGlassButton({
   return (
     <LiquidGlassDesktop
       ref={ref}
-      magnetic={disabled ? false : magnetic}
+      magnetic={disabled ? false : resolvedMagnetic}
       magneticStrength={magneticStrength}
       {...sharedProps}
     />

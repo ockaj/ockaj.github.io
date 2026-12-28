@@ -47,6 +47,7 @@ export default function BpmnOverlay() {
           <Dialog.Close
             render={
               <LiquidGlassButton
+                blur={false}
                 ariaLabel="Close model overlay"
                 className="size-11 shrink-0 p-0"
               >

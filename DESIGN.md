@@ -158,7 +158,8 @@ Don't:
 - Don't use monospace (`font-mono`) for UI metadata, labels, or badges; reserve monospace exclusively for Markdown code blocks (`.markdown-prose code` / `pre`) and the ASCII tulip easter egg (`TulipAsciiPlayer.tsx`).
 - Don't introduce arbitrary Tailwind values (such as `w-[320px]` or `bottom-[-20vh]`); define reusable theme tokens or `@utility` rules in `src/index.css`.
 Do:
-- Do build all buttons, cards, containers, and tabs with LiquidGlass primitives.
+- Do build standalone buttons, cards, containers, and tabs with LiquidGlass primitives; pass `blur={false}` on `StaticGlass` / `LiquidGlassButton` inside opaque modals/drawers (`bg-surface/85`+) or nested inside an already-blurred glass card.
+- Do build grouped toolbars (`LightboxControls`, `ProcessMobileControls`, mobile `Navbar`) as one shared outer glass capsule with `LiquidGlassButton variant="toolbar"` inner controls.
 - Do use `InteractiveGlass` for clickable cards and `StaticGlass` for non-interactive containers.
 - Do use the `xs:` (`--breakpoint-xs: 22.5rem` / `360px` in `src/index.css`) theme breakpoint for narrow `320–359px` reflow adjustments instead of arbitrary `min-[...]` queries.
 - (+5 more)

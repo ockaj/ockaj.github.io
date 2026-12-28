@@ -169,6 +169,7 @@ function MobileMenu({
             onChange={onChange}
             layoutId="active-mobile-nav-highlight"
             orientation="vertical"
+            roundedClass="rounded-xl"
             listRole={null}
             disableAnimation={isSettledHidden}
             className="flex flex-col gap-1.5"
@@ -180,7 +181,7 @@ function MobileMenu({
                   key={link.id}
                   value={link.id}
                   tabIndex={0}
-                  className="relative z-10 flex w-full items-center justify-start gap-3 rounded-full px-4 py-3.5 text-left text-sm font-semibold tracking-subtle text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+                  className="relative z-10 flex w-full items-center justify-start gap-3 rounded-xl px-4 py-3.5 text-left text-sm font-semibold tracking-subtle text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
                   activeClassName="text-text-primary"
                 >
                   {NavIcon ? <NavIcon size={20} className="shrink-0" /> : null}
