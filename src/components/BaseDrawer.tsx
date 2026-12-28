@@ -43,11 +43,7 @@ function DrawerHeader({
 }: DrawerHeaderProps) {
   const edgeOpacity = useTransform(scrollTopMV, [0, 32], [0, 1]);
   const titleOpacity = useTransform(scrollTopMV, [56, 116], [0, 1]);
-  const titleY = useTransform(
-    scrollTopMV,
-    [56, 116],
-    prefersReducedMotion ? [0, 0] : [6, 0],
-  );
+  const titleY = useTransform(scrollTopMV, [56, 116], [6, 0]);
 
   return (
     <div
@@ -62,7 +58,11 @@ function DrawerHeader({
 
       <m.div
         className="relative z-10 min-w-0 flex-1"
-        style={{ opacity: titleOpacity, y: titleY }}
+        style={
+          prefersReducedMotion
+            ? { opacity: titleOpacity }
+            : { opacity: titleOpacity, y: titleY }
+        }
       >
         <Drawer.Title className="flex min-w-0 items-center gap-2 text-sm font-semibold text-text-primary">
           {icon ? (

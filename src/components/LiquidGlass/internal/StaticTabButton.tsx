@@ -20,7 +20,6 @@ import {
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 import { cn } from "cn";
 import { SPRING } from "../../../utils/springConfig";
-import { useRipple } from "./useRipple";
 import {
   computeOuterHighlightStyle,
   getEntryDimensions,
@@ -147,6 +146,7 @@ export function StaticTabButton({
     highlightStyle: contextHighlightStyle,
     role: parentRole,
     prefersReducedMotion,
+    disableAnimation,
   } = state;
   const {
     registerTab,
@@ -159,7 +159,8 @@ export function StaticTabButton({
     notifyLayoutComplete,
     onChange,
   } = actions;
-  const { store, layoutId, scaleX, scaleY } = meta;
+  const { store, layoutId, scaleX, scaleY, ripple } = meta;
+  const isInstant = prefersReducedMotion || disableAnimation;
 
   useLayoutEffect(() => {
     return registerTab(value);
@@ -171,12 +172,8 @@ export function StaticTabButton({
   );
 
   const effectiveRoundedClass = tabRoundedClass ?? contextRoundedClass;
-  const rendersRipple = !prefersReducedMotion;
 
-  const { rippleX, rippleY, rippleScale, rippleOpacity, onPointerDown } =
-    useRipple(rendersRipple);
-
-  const layoutTransition = prefersReducedMotion
+  const layoutTransition = isInstant
     ? REDUCED_LAYOUT_TRANSITION
     : HIGHLIGHT_TRANSITION;
 
@@ -198,10 +195,10 @@ export function StaticTabButton({
   } = computeTabSnapshotFromSlice(snapshotSlice, dimensions, {
     orientation,
     isMobileNav,
-    prefersReducedMotion,
+    prefersReducedMotion: isInstant,
   });
 
-  useResizeObserver(showHighlight ? buttonRef : null, (entry) => {
+  useResizeObserver(showHighlight && !isInstant ? buttonRef : null, (entry) => {
     const { width, height } = getEntryDimensions(entry);
     if (width > 0 && height > 0) {
       setDimensions((prev) =>
@@ -214,7 +211,7 @@ export function StaticTabButton({
 
   useTabScaleAnimation(
     showHighlight,
-    prefersReducedMotion,
+    isInstant,
     scaleX,
     scaleY,
     targetScaleX,
@@ -223,10 +220,20 @@ export function StaticTabButton({
     scaleSpringY,
   );
 
+  useLayoutEffect(() => {
+    if (showHighlight) {
+      ripple?.clearIfNotOwner(value);
+    }
+  }, [showHighlight, ripple, value]);
+
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    scheduleMeasureFromElement(e.currentTarget);
-    onPointerDown(e);
+    if (!isInstant) {
+      scheduleMeasureFromElement(e.currentTarget);
+      if (showHighlight || (!isTouchDevice && e.pointerType !== "touch")) {
+        ripple?.onPointerDown(e, value);
+      }
+    }
     pressTab(value, e.pointerType);
   };
 
@@ -245,7 +252,9 @@ export function StaticTabButton({
 
   const selectOption = (e: MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
-    scheduleMeasureFromElement(e.currentTarget);
+    if (!isInstant) {
+      scheduleMeasureFromElement(e.currentTarget);
+    }
     selectTab(value);
     onChange?.(value);
     onClick?.(e);
@@ -320,6 +329,7 @@ export function StaticTabButton({
         <TabHighlight
           layoutId={layoutId}
           layoutTransition={layoutTransition}
+          instant={isInstant}
           outerHighlightClass={outerHighlightClass}
           outerHighlightStyle={outerHighlightStyle}
           scaleX={scaleX}
@@ -327,11 +337,7 @@ export function StaticTabButton({
           innerHighlightClass={innerHighlightClass}
           innerHighlightStyle={contextHighlightStyle}
           willChange={willChange}
-          ripple={rendersRipple}
-          rippleX={rippleX}
-          rippleY={rippleY}
-          rippleScale={rippleScale}
-          rippleOpacity={rippleOpacity}
+          ripple={isInstant ? null : ripple}
           onLayoutAnimationComplete={notifyLayoutComplete}
         />
       ) : null}

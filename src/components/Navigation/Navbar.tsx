@@ -17,24 +17,47 @@ import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import MobileMenu from "./MobileMenu";
 
+const ICON_SHOWN = { opacity: 1, scale: 1 } as const;
+const ICON_HIDDEN = { opacity: 0, scale: 0.25 } as const;
+const ICON_HIDDEN_REDUCED = { opacity: 0, scale: 1 } as const;
+
 function getCloseIconAnim(isOpen: boolean, isMotionReduced: boolean) {
-  if (isMotionReduced) {
-    return { opacity: isOpen ? 1 : 0, scale: 1 };
-  }
-  return {
-    opacity: isOpen ? 1 : 0,
-    scale: isOpen ? 1 : 0.25,
-  };
+  if (isOpen) return ICON_SHOWN;
+  return isMotionReduced ? ICON_HIDDEN_REDUCED : ICON_HIDDEN;
 }
 
 function getMenuIconAnim(isOpen: boolean, isMotionReduced: boolean) {
-  if (isMotionReduced) {
-    return { opacity: isOpen ? 0 : 1, scale: 1 };
-  }
-  return {
-    opacity: isOpen ? 0 : 1,
-    scale: isOpen ? 0.25 : 1,
-  };
+  if (!isOpen) return ICON_SHOWN;
+  return isMotionReduced ? ICON_HIDDEN_REDUCED : ICON_HIDDEN;
+}
+
+function NavbarHomeContent() {
+  return (
+    <>
+      <Avatar.Root
+        aria-hidden="true"
+        className="relative z-10 flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/5 bg-bg"
+      >
+        <Avatar.Image
+          src="https://avatars.githubusercontent.com/u/36997301?v=4&s=24"
+          alt=""
+          width={24}
+          height={24}
+          className="size-full object-cover"
+        />
+        <Avatar.Fallback
+          delay={500}
+          className="font-display text-sm leading-none font-semibold tracking-normal text-accent select-none"
+        >
+          OMO
+        </Avatar.Fallback>
+      </Avatar.Root>
+
+      <span className="max-w-35 truncate py-0.5 text-sm leading-5 font-semibold xs:max-w-none">
+        Ondrej Michal Očkaj
+      </span>
+    </>
+  );
 }
 
 export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
@@ -143,77 +166,73 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
             scrolled && "bg-surface/60",
           )}
         >
-          <DraggableTabs
-            value={active}
-            onChange={handleNav}
-            layoutId="active-nav-highlight"
-            listRole={null}
-            className="flex items-center gap-1 md:gap-1.5"
-          >
-            {/* Home Button (Avatar + Name) */}
-            <DraggableTab
-              value="home"
-              tabIndex={0}
-              highlightClassName="hidden md:block"
-              className="relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:py-2.5 md:pr-4 md:pl-2.5"
-              activeClassName="text-text-primary"
-              aria-label="Ondrej Michal Očkaj, Home"
-            >
-              <Avatar.Root
-                aria-hidden="true"
-                className="relative z-10 flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/5 bg-bg"
+          {isMobile ? (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => handleNav("home")}
+                aria-label="Ondrej Michal Očkaj, Home"
+                aria-current={active === "home" ? "page" : undefined}
+                className={cn(
+                  "relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset",
+                  active === "home" && "text-text-primary",
+                )}
               >
-                <Avatar.Image
-                  src="https://avatars.githubusercontent.com/u/36997301?v=4&s=24"
-                  alt=""
-                  width={24}
-                  height={24}
-                  className="size-full object-cover"
-                />
-                <Avatar.Fallback
-                  delay={500}
-                  className="font-display text-sm leading-none font-semibold tracking-normal text-accent select-none"
-                >
-                  OMO
-                </Avatar.Fallback>
-              </Avatar.Root>
+                <NavbarHomeContent />
+              </button>
+            </div>
+          ) : (
+            <DraggableTabs
+              value={active}
+              onChange={handleNav}
+              layoutId="active-nav-highlight"
+              listRole={null}
+              className="flex items-center gap-1 md:gap-1.5"
+            >
+              {/* Home Button (Avatar + Name) */}
+              <DraggableTab
+                value="home"
+                tabIndex={0}
+                highlightClassName="hidden md:block"
+                className="relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:py-2.5 md:pr-4 md:pl-2.5"
+                activeClassName="text-text-primary"
+                aria-label="Ondrej Michal Očkaj, Home"
+              >
+                <NavbarHomeContent />
+              </DraggableTab>
 
-              <span className="max-w-35 truncate py-0.5 text-sm leading-5 font-semibold xs:max-w-none">
-                Ondrej Michal Očkaj
-              </span>
-            </DraggableTab>
+              {/* Nav links (Desktop Only) */}
+              <div className="hidden items-center gap-0.5 md:flex">
+                {PRIMARY_NAV_LINKS.map((link) => (
+                  <DraggableTab
+                    key={link.id}
+                    value={link.id}
+                    tabIndex={0}
+                    onPointerEnter={() => {
+                      void preloadSectionChunk(link.id);
+                    }}
+                    onFocus={() => {
+                      void preloadSectionChunk(link.id);
+                    }}
+                    className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
+                    activeClassName="text-text-primary"
+                  >
+                    <span>{link.label}</span>
+                  </DraggableTab>
+                ))}
 
-            {/* Nav links (Desktop Only) */}
-            <div className="hidden items-center gap-0.5 md:flex">
-              {PRIMARY_NAV_LINKS.map((link) => (
+                {/* Contact link (Desktop Only) */}
                 <DraggableTab
-                  key={link.id}
-                  value={link.id}
+                  value="contact"
                   tabIndex={0}
-                  onPointerEnter={() => {
-                    void preloadSectionChunk(link.id);
-                  }}
-                  onFocus={() => {
-                    void preloadSectionChunk(link.id);
-                  }}
                   className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
                   activeClassName="text-text-primary"
                 >
-                  <span>{link.label}</span>
+                  <span>Contact</span>
                 </DraggableTab>
-              ))}
-
-              {/* Contact link (Desktop Only) */}
-              <DraggableTab
-                value="contact"
-                tabIndex={0}
-                className="relative z-10 rounded-full px-3 py-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:px-4.75 md:py-3"
-                activeClassName="text-text-primary"
-              >
-                <span>Contact</span>
-              </DraggableTab>
-            </div>
-          </DraggableTabs>
+              </div>
+            </DraggableTabs>
+          )}
 
           {/* Hamburger Menu Toggle (Mobile Only) */}
           <div className="flex md:hidden">

@@ -6,7 +6,7 @@ import {
   type MouseEvent,
 } from "react";
 import { FileText } from "./Icons";
-import { m, useScroll, useTransform } from "motion/react";
+import { animate, m, scroll } from "motion/react";
 import { LiquidGlassButton } from "./LiquidGlass/Button";
 import BpmnNodeBadge from "./Bpmn/BpmnNodeBadge";
 import {
@@ -21,7 +21,6 @@ import { loadPdfViewerModal } from "../lazyComponents";
 import { CV_PDF_PATH } from "../constants/contact";
 import { isConnectionConstrained } from "../utils/connection";
 import { prefetchAsset } from "../utils/quicklink";
-import { SPRING } from "../utils/springConfig";
 import {
   heroContainerVariants,
   heroNameVariants,
@@ -41,11 +40,35 @@ function HeroScrollIndicatorDesktop({
 }: {
   readonly prefersReducedMotion: boolean;
 }) {
-  const { scrollY } = useScroll();
-  const scrollOpacity = useTransform(scrollY, [0, 150], [1, 0]);
-  const scrollYOffset = useTransform(scrollY, [0, 150], [0, 15]);
   const [isPastThreshold, setIsPastThreshold] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    const indicator = indicatorRef.current;
+    if (!sentinel || !indicator) return;
+
+    const anim = animate(
+      indicator,
+      prefersReducedMotion
+        ? { opacity: [1, 0] }
+        : {
+            opacity: [1, 0],
+            transform: ["translateY(0px)", "translateY(15px)"],
+          },
+      { ease: "linear" },
+    );
+    const stopScroll = scroll(anim, {
+      target: sentinel,
+      offset: ["start start", "end start"],
+    });
+
+    return () => {
+      stopScroll();
+      anim.cancel();
+    };
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -71,19 +94,14 @@ function HeroScrollIndicatorDesktop({
         className="pointer-events-none absolute top-0 left-0 h-37.5 w-px"
       />
       <m.a
+        ref={indicatorRef}
         href="#work"
         aria-label="Scroll process flow"
         className="group mt-8 hidden cursor-pointer flex-col items-center gap-2.5 self-center rounded-xl select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none md:relative md:z-20 md:flex"
-        style={
-          prefersReducedMotion
-            ? { opacity: scrollOpacity }
-            : { opacity: scrollOpacity, y: scrollYOffset }
-        }
         variants={heroScrollIndicatorVariants}
         initial={prefersReducedMotion ? "idle" : "initial"}
         animate={shouldAnimate ? "animate" : "idle"}
         whileHover={prefersReducedMotion ? undefined : "hover"}
-        transition={SPRING.hero}
         onClick={(e) => {
           e.preventDefault();
           navigateTo("work");
@@ -167,7 +185,7 @@ function Hero() {
   };
 
   return (
-    <section className="relative flex min-h-svh w-full flex-col justify-center overflow-hidden pt-24 pb-12 md:pt-28 md:pb-8">
+    <section className="relative flex min-h-svh w-full flex-col justify-center overflow-clip pt-24 pb-12 md:pt-28 md:pb-8">
       <m.div
         custom={prefersReducedMotion}
         variants={heroContainerVariants}
@@ -177,6 +195,7 @@ function Hero() {
       >
         {/* Eyebrow */}
         <m.p
+          custom={prefersReducedMotion}
           variants={heroItemVariants}
           className="mb-4 flex items-center gap-2 text-base font-medium text-pretty text-muted/95 md:mb-6"
         >
@@ -197,6 +216,7 @@ function Hero() {
 
         {/* Role line */}
         <m.p
+          custom={prefersReducedMotion}
           variants={heroItemVariants}
           className="mb-4 max-w-full text-base leading-relaxed text-balance text-muted md:text-lg"
         >
@@ -208,6 +228,7 @@ function Hero() {
 
         {/* Description */}
         <m.p
+          custom={prefersReducedMotion}
           variants={heroItemVariants}
           className="mb-10 max-w-md text-base leading-relaxed text-balance text-muted md:mb-12 md:max-w-xl md:text-lg"
         >
@@ -217,6 +238,7 @@ function Hero() {
 
         {/* CTA Buttons */}
         <m.div
+          custom={prefersReducedMotion}
           variants={heroItemVariants}
           className="flex w-full max-w-xs flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 md:justify-start"
         >

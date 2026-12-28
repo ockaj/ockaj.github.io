@@ -1,4 +1,4 @@
-import type { Transition, Variants } from "motion/react";
+import type { Easing, Transition, Variants } from "motion/react";
 import { EASE, SPRING, TRANSITION } from "./springConfig";
 import { isBoneyardBuild } from "./boneyard";
 
@@ -63,14 +63,12 @@ export const modalVariants: Variants = {
   hidden: (prefersReducedMotion: boolean) => ({
     opacity: 0,
     scale: prefersReducedMotion ? 1 : 0.98,
-    y: 0,
     pointerEvents: "none",
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
   }),
   visible: (prefersReducedMotion: boolean) => ({
     opacity: 1,
     scale: 1,
-    y: 0,
     pointerEvents: "auto",
     transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.modal,
   }),
@@ -91,7 +89,7 @@ export function getSectionRevealProps() {
   };
 }
 
-export const getBackdropTransition = (prefersReducedMotion: boolean) =>
+const getBackdropTransition = (prefersReducedMotion: boolean) =>
   prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
     : { duration: 0.2, ease: "easeOut" as const };
@@ -189,8 +187,12 @@ export const heroItemVariants: Variants = {
   }),
 };
 
+const HERO_SCROLL_PULSE_OPACITY = [0.25, 0.95, 0.25, 0.25];
+const HERO_SCROLL_PULSE_TIMES = [0, 0.375, 0.75, 1];
+const HERO_SCROLL_PULSE_EASE: Easing[] = [EASE.inOut, EASE.inOut, "linear"];
+
 export const heroScrollIndicatorVariants: Variants = {
-  initial: { opacity: 1 },
+  initial: {},
   idle: {},
   hover: {},
 };
@@ -199,15 +201,15 @@ export const heroScrollCircleVariants: Variants = {
   initial: { opacity: 0.25, scale: 1 },
   idle: { opacity: 0.75, scale: 1, transition: REDUCED_MOTION_TRANSITION },
   animate: {
-    opacity: [0.25, 0.95, 0.25],
+    opacity: HERO_SCROLL_PULSE_OPACITY,
     scale: 1,
     transition: {
       opacity: {
-        duration: 1.8,
+        duration: 2.4,
+        times: HERO_SCROLL_PULSE_TIMES,
         repeat: Infinity,
-        repeatDelay: 0.6,
         delay: 0,
-        ease: EASE.inOut,
+        ease: HERO_SCROLL_PULSE_EASE,
       },
     },
   },
@@ -226,15 +228,15 @@ export const heroScrollLineVariants: Variants = {
     transition: REDUCED_MOTION_TRANSITION,
   },
   animate: {
-    opacity: [0.25, 0.95, 0.25],
+    opacity: HERO_SCROLL_PULSE_OPACITY,
     strokeDashoffset: 0,
     transition: {
       opacity: {
-        duration: 1.8,
+        duration: 2.4,
+        times: HERO_SCROLL_PULSE_TIMES,
         repeat: Infinity,
-        repeatDelay: 0.6,
         delay: 0.3,
-        ease: EASE.inOut,
+        ease: HERO_SCROLL_PULSE_EASE,
       },
     },
   },
@@ -255,15 +257,15 @@ export const heroScrollArrowVariants: Variants = {
   initial: { opacity: 0.25, y: 0 },
   idle: { opacity: 0.75, y: 0, transition: REDUCED_MOTION_TRANSITION },
   animate: {
-    opacity: [0.25, 0.95, 0.25],
+    opacity: HERO_SCROLL_PULSE_OPACITY,
     y: 0,
     transition: {
       opacity: {
-        duration: 1.8,
+        duration: 2.4,
+        times: HERO_SCROLL_PULSE_TIMES,
         repeat: Infinity,
-        repeatDelay: 0.6,
         delay: 0.6,
-        ease: EASE.inOut,
+        ease: HERO_SCROLL_PULSE_EASE,
       },
     },
   },
@@ -277,26 +279,41 @@ export const heroScrollArrowVariants: Variants = {
   },
 };
 
-export const loadingNodeOpacityAnimate = (active: boolean) => ({
-  opacity: active ? 1 : 0,
-});
+const LOADING_NODE_HIDDEN = { opacity: 0 } as const;
+const LOADING_NODE_VISIBLE = { opacity: 1 } as const;
+const LOADING_NODE_PULSE_ACTIVE = { opacity: [0.7, 1, 0.7] };
+const LOADING_NODE_PULSE_TRANSITION_IDLE = {
+  opacity: {
+    duration: 1.8,
+    repeat: 0,
+    ease: EASE.inOut,
+  },
+} as const;
+const LOADING_NODE_PULSE_TRANSITION_ACTIVE = {
+  opacity: {
+    duration: 1.8,
+    repeat: Infinity,
+    ease: EASE.inOut,
+  },
+} as const;
+
+export const loadingNodeOpacityAnimate = (active: boolean) =>
+  active ? LOADING_NODE_VISIBLE : LOADING_NODE_HIDDEN;
 export const loadingNodeOpacityTransition = TRANSITION.loadingNodeOpacity;
 
 export const loadingNodePulseAnimate = (active: boolean, reduced = false) => {
-  if (!active) return { opacity: 0 };
-  return { opacity: reduced ? 1 : [0.7, 1, 0.7] };
+  if (!active) return LOADING_NODE_HIDDEN;
+  return reduced ? LOADING_NODE_VISIBLE : LOADING_NODE_PULSE_ACTIVE;
 };
-export const loadingNodePulseTransition = (active: boolean, reduced = false) =>
-  reduced
-    ? REDUCED_MOTION_TRANSITION
-    : {
-        opacity: {
-          duration: 1.8,
-          repeat: active ? Infinity : 0,
-          repeatType: "reverse" as const,
-          ease: EASE.inOut,
-        },
-      };
+export const loadingNodePulseTransition = (
+  active: boolean,
+  reduced = false,
+) => {
+  if (reduced) return REDUCED_MOTION_TRANSITION;
+  return active
+    ? LOADING_NODE_PULSE_TRANSITION_ACTIVE
+    : LOADING_NODE_PULSE_TRANSITION_IDLE;
+};
 
 export const loadingScreenVariants: Variants = {
   visible: { opacity: 1 },

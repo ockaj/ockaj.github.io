@@ -115,51 +115,58 @@ function LiquidGlassDesktopReduced({
   );
 }
 
-function LiquidGlassDesktopInteractive({
-  children,
-  as = "div",
-  href,
-  download,
-  target,
-  rel,
-  ariaLabel,
-  onClick,
-  className = "",
-  innerClassName = "",
-  style = DEFAULT_STYLE,
-  springScale = false,
-  roundedClass = "rounded-full",
-  variant,
-  tint,
-  magnetic = false,
-  magneticStrength = 0.02,
-  ref,
-  ...domProps
-}: Readonly<InternalInteractiveGlassPropsWithRef>) {
+interface DesktopRippleBinding {
+  rippleX: MotionValue<number>;
+  rippleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+  rippleWillChange: MotionValue<"auto" | "transform, opacity">;
+  triggerAt: (x: number, y: number, width: number, height: number) => void;
+  moveTo: (x: number, y: number) => void;
+  setProximity: (proximity: number) => void;
+  release: () => void;
+}
+
+function LiquidGlassDesktopSurface({
+  props,
+  ripple,
+}: Readonly<{
+  props: Readonly<InternalInteractiveGlassPropsWithRef>;
+  ripple: DesktopRippleBinding | null;
+}>) {
+  const {
+    children,
+    as = "div",
+    href,
+    download,
+    target,
+    rel,
+    ariaLabel,
+    onClick,
+    className = "",
+    innerClassName = "",
+    style = DEFAULT_STYLE,
+    springScale = false,
+    roundedClass = "rounded-full",
+    variant,
+    tint,
+    magnetic = false,
+    magneticStrength = 0.02,
+    ref,
+    ...domProps
+  } = props;
+
   const effectiveMagnetic = magnetic;
   const effectiveSpringScale = springScale;
-
-  const rendersRipple = effectiveSpringScale;
-  const {
-    rippleX,
-    rippleY,
-    rippleScale,
-    rippleOpacity,
-    rippleWillChange,
-    triggerAt,
-    moveTo,
-    setProximity,
-    release,
-  } = useRipple(rendersRipple);
 
   const physics = useLiquidGlassPhysics({
     effectiveMagnetic,
     effectiveSpringScale,
     magneticStrength,
     enableSheen: true,
-    onPointerDownRect: rendersRipple
+    onPointerDownRect: ripple
       ? (rect, clientX, clientY) => {
-          triggerAt(
+          ripple.triggerAt(
             clientX - rect.left,
             clientY - rect.top,
             rect.width,
@@ -167,16 +174,16 @@ function LiquidGlassDesktopInteractive({
           );
         }
       : undefined,
-    onPointerMoveRect: rendersRipple
+    onPointerMoveRect: ripple
       ? (rect, clientX, clientY) => {
           const proximity = computeRippleProximity(clientX, clientY, rect);
           if (proximity > 0) {
-            moveTo(clientX - rect.left, clientY - rect.top);
+            ripple.moveTo(clientX - rect.left, clientY - rect.top);
           }
-          setProximity(proximity);
+          ripple.setProximity(proximity);
         }
       : undefined,
-    onPointerEnd: rendersRipple ? release : undefined,
+    onPointerEnd: ripple ? ripple.release : undefined,
   });
 
   const {
@@ -259,13 +266,13 @@ function LiquidGlassDesktopInteractive({
 
   return (
     <Tag ref={handleRef} onClickCapture={handleClickCapture} {...tagProps}>
-      {rendersRipple ? (
+      {ripple ? (
         <Ripple
-          rippleX={rippleX}
-          rippleY={rippleY}
-          rippleScale={rippleScale}
-          rippleOpacity={rippleOpacity}
-          rippleWillChange={rippleWillChange}
+          rippleX={ripple.rippleX}
+          rippleY={ripple.rippleY}
+          rippleScale={ripple.rippleScale}
+          rippleOpacity={ripple.rippleOpacity}
+          rippleWillChange={ripple.rippleWillChange}
         />
       ) : null}
       <DesktopEffectsOverlay
@@ -289,6 +296,13 @@ function LiquidGlassDesktopInteractive({
   );
 }
 
+function LiquidGlassDesktopWithRipple(
+  props: Readonly<InternalInteractiveGlassPropsWithRef>,
+) {
+  const ripple = useRipple(true);
+  return <LiquidGlassDesktopSurface props={props} ripple={ripple} />;
+}
+
 export default function LiquidGlassDesktop(
   props: Readonly<InternalInteractiveGlassPropsWithRef>,
 ) {
@@ -296,7 +310,10 @@ export default function LiquidGlassDesktop(
   if (prefersReducedMotion) {
     return <LiquidGlassDesktopReduced {...props} />;
   }
-  return <LiquidGlassDesktopInteractive {...props} />;
+  if (props.springScale) {
+    return <LiquidGlassDesktopWithRipple {...props} />;
+  }
+  return <LiquidGlassDesktopSurface props={props} ripple={null} />;
 }
 
 LiquidGlassDesktop.displayName = "LiquidGlassDesktop";

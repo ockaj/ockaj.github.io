@@ -46,8 +46,7 @@ function useMobileTapScale(
   const dimensionsRef = useRef({ width: 120, height: 36 });
   const isTappingRef = useRef(false);
 
-  const scaleX = useMotionValue(1);
-  const scaleY = useMotionValue(1);
+  const scale = useMotionValue(1);
   const tapWillChange = useMotionValue<"auto" | "transform">("auto");
 
   useResizeObserver(enableTapGestures ? elementRef : null, (entry) => {
@@ -58,25 +57,23 @@ function useMobileTapScale(
     }
   });
 
-  const stopScaleAnimations = () => {
-    scaleX.stop();
-    scaleY.stop();
+  const stopScaleAnimation = () => {
+    scale.stop();
   };
 
-  const onStopScaleAnimations = useEffectEvent(stopScaleAnimations);
+  const onStopScaleAnimation = useEffectEvent(stopScaleAnimation);
 
   useLayoutEffect(() => {
     if (!enableTapGestures) {
       isTappingRef.current = false;
-      onStopScaleAnimations();
-      scaleX.set(1);
-      scaleY.set(1);
+      onStopScaleAnimation();
+      scale.set(1);
       tapWillChange.set("auto");
     }
     return () => {
-      onStopScaleAnimations();
+      onStopScaleAnimation();
     };
-  }, [enableTapGestures, scaleX, scaleY, tapWillChange]);
+  }, [enableTapGestures, scale, tapWillChange]);
 
   const handleTapStart = () => {
     isTappingRef.current = true;
@@ -86,26 +83,28 @@ function useMobileTapScale(
       dimensionsRef.current.height,
       glassFeel.touch.grow,
     );
-    animate(scaleX, tapScale, TAP_PRESS_TRANSITION.scaleX);
-    animate(scaleY, tapScale, TAP_PRESS_TRANSITION.scaleY);
+    animate(scale, tapScale, TAP_PRESS_TRANSITION);
   };
 
   const handleTapEnd = () => {
+    const wasTapping = isTappingRef.current;
     isTappingRef.current = false;
-    animate(scaleX, 1, {
-      ...TAP_RELEASE_TRANSITION.scaleX,
+    if (!wasTapping && !scale.isAnimating() && scale.get() === 1) {
+      tapWillChange.set("auto");
+      return;
+    }
+    animate(scale, 1, {
+      ...TAP_RELEASE_TRANSITION,
       onComplete: () => {
         if (!isTappingRef.current) {
           tapWillChange.set("auto");
         }
       },
     });
-    animate(scaleY, 1, TAP_RELEASE_TRANSITION.scaleY);
   };
 
   return {
-    scaleX,
-    scaleY,
+    scale,
     tapWillChange,
     handleTapStart,
     handleTapEnd,
@@ -115,15 +114,13 @@ function useMobileTapScale(
 function computeMobileTagStyle(
   style: MotionStyle | undefined,
   enableTapGestures: boolean,
-  scaleX: MotionValue<number>,
-  scaleY: MotionValue<number>,
+  scale: MotionValue<number>,
   tapWillChange: MotionValue<"auto" | "transform">,
 ): MotionStyle {
   return {
     willChange:
       style?.willChange ?? (enableTapGestures ? tapWillChange : undefined),
-    scaleX: enableTapGestures ? scaleX : undefined,
-    scaleY: enableTapGestures ? scaleY : undefined,
+    scale: enableTapGestures ? scale : undefined,
     ...style,
   };
 }
@@ -260,7 +257,7 @@ function LiquidGlassMobileInteractive({
   const elementRef = useRef<HTMLElement | null>(null);
   const handleRef = useComposedRefs(elementRef, ref);
 
-  const { scaleX, scaleY, tapWillChange, handleTapStart, handleTapEnd } =
+  const { scale, tapWillChange, handleTapStart, handleTapEnd } =
     useMobileTapScale(elementRef, enableTapGestures);
 
   const {
@@ -277,8 +274,7 @@ function LiquidGlassMobileInteractive({
   const tagStyle = computeMobileTagStyle(
     style,
     enableTapGestures,
-    scaleX,
-    scaleY,
+    scale,
     tapWillChange,
   );
 

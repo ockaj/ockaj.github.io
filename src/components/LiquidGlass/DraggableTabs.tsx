@@ -157,12 +157,14 @@ function DraggableTabs<T extends TabValue>({
   highlightStyle = DEFAULT_STYLE,
   style,
   listRole = "tablist",
+  disableAnimation = false,
   ...rest
 }: Readonly<DraggableTabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
     value,
     layoutId,
     orientation,
+    disableAnimation,
   });
 
   const isDraggable = Boolean(
@@ -216,6 +218,7 @@ function DraggableTabs<T extends TabValue>({
         style={style}
         role={listRole}
         isRelative={isDraggable}
+        enableSharedRipple={!isDraggable && !shell.prefersReducedMotion}
         canLeaveTabs={canLeaveTabs}
         shouldSuppressClickCapture={shouldSuppressClickCapture}
         htmlProps={rest}

@@ -2,10 +2,12 @@ import { type CSSProperties } from "react";
 import { m, type MotionValue, type Transition } from "motion/react";
 import Ripple from "./Ripple";
 import { HIGHLIGHT_RADIUS, HIGHLIGHT_TARGET_RADIUS } from "./liquidGlassUtils";
+import type { TabSharedRipple } from "./useTabsShell";
 
 interface TabHighlightProps {
   layoutId: string;
   layoutTransition: Transition;
+  instant: boolean;
   outerHighlightClass: string;
   outerHighlightStyle: CSSProperties;
   scaleX: MotionValue<number>;
@@ -13,17 +15,14 @@ interface TabHighlightProps {
   innerHighlightClass: string;
   innerHighlightStyle?: CSSProperties;
   willChange: boolean;
-  ripple: boolean;
-  rippleX: MotionValue<number>;
-  rippleY: MotionValue<number>;
-  rippleScale: MotionValue<number>;
-  rippleOpacity: MotionValue<number>;
+  ripple: TabSharedRipple | null;
   onLayoutAnimationComplete?: () => void;
 }
 
 export function TabHighlight({
   layoutId,
   layoutTransition,
+  instant,
   outerHighlightClass,
   outerHighlightStyle,
   scaleX,
@@ -32,12 +31,16 @@ export function TabHighlight({
   innerHighlightStyle,
   willChange,
   ripple,
-  rippleX,
-  rippleY,
-  rippleScale,
-  rippleOpacity,
   onLayoutAnimationComplete,
 }: Readonly<TabHighlightProps>) {
+  if (instant) {
+    return (
+      <span className={outerHighlightClass} style={outerHighlightStyle}>
+        <span className={innerHighlightClass} style={innerHighlightStyle} />
+      </span>
+    );
+  }
+
   return (
     <m.span
       layoutId={layoutId}
@@ -65,10 +68,11 @@ export function TabHighlight({
       >
         {ripple ? (
           <Ripple
-            rippleX={rippleX}
-            rippleY={rippleY}
-            rippleScale={rippleScale}
-            rippleOpacity={rippleOpacity}
+            rippleX={ripple.rippleX}
+            rippleY={ripple.rippleY}
+            rippleScale={ripple.rippleScale}
+            rippleOpacity={ripple.rippleOpacity}
+            rippleWillChange={ripple.rippleWillChange}
           />
         ) : null}
       </m.span>

@@ -119,8 +119,20 @@ function DraggableTabHighlight({
 
   useLayoutEffect(() => {
     if (isMotionReduced) {
-      scaleX.jump(snapshot.targetScaleX);
-      scaleY.jump(snapshot.targetScaleY);
+      if (scaleX.get() !== snapshot.targetScaleX) {
+        scaleX.jump(snapshot.targetScaleX);
+      }
+      if (scaleY.get() !== snapshot.targetScaleY) {
+        scaleY.jump(snapshot.targetScaleY);
+      }
+      return;
+    }
+    if (
+      !scaleX.isAnimating() &&
+      scaleX.get() === snapshot.targetScaleX &&
+      !scaleY.isAnimating() &&
+      scaleY.get() === snapshot.targetScaleY
+    ) {
       return;
     }
     animate(scaleX, snapshot.targetScaleX, snapshot.scaleSpringX);
@@ -141,7 +153,8 @@ function DraggableTabHighlight({
     const centerX = pillCenterX.get();
     const morphX = smoothPillWidth.get() / BASE_PILL_WIDTH;
     const pin = wallPinSide ? wallPinSide.get() : 0;
-    const s = isMotionReduced || pin !== 0 ? 0 : dragStretch.get();
+    const stretchVal = dragStretch.get();
+    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
     const tabCount = tabs.length;
     const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
     const stretchX = 1 + s * DRAG_STRETCH_X * countMult;
@@ -203,7 +216,8 @@ function DraggableTabHighlight({
     const tabCount = getTabGeometries().length;
     const morphY = pillHeight.get() / BASE_PILL_HEIGHT;
     const pin = wallPinSide ? wallPinSide.get() : 0;
-    const s = isMotionReduced || pin !== 0 ? 0 : dragStretch.get();
+    const stretchVal = dragStretch.get();
+    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
     const isBinary = tabCount > 0 && tabCount <= 2;
     const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
     const stretchY = isBinary ? 1 : 1 - s * DRAG_STRETCH_Y * countMult;

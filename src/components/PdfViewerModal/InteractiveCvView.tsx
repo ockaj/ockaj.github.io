@@ -454,7 +454,7 @@ export function InteractiveCvView({
                   </m.span>
 
                   <m.span
-                    layout={!prefersReducedMotion}
+                    layout={prefersReducedMotion ? false : "position"}
                     transition={headerTransition}
                     className="inline-flex"
                   >

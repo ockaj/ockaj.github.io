@@ -7,15 +7,27 @@ import { BPMN_STEPS } from "./loadingData";
 
 const CHECKLIST_SLOT_HEIGHT_PX = 50;
 
+const CHECK_VISIBLE = { scale: 1, opacity: 1 } as const;
+const CHECK_HIDDEN = { scale: 0.85, opacity: 0 } as const;
+const CHECK_HIDDEN_REDUCED = { scale: 1, opacity: 0 } as const;
+const INDEX_ACTIVE = { scale: 1, opacity: 1 } as const;
+const INDEX_INACTIVE = { scale: 1, opacity: 0.45 } as const;
+
 function getStepColorClass(isActive: boolean, isCompleted: boolean) {
   if (isActive) return "text-text-primary font-semibold";
   if (isCompleted) return "text-muted/70";
   return "text-muted/45";
 }
 
-function getStepIndexOpacity(isCompleted: boolean, isActive: boolean) {
-  if (isCompleted) return 0;
-  return isActive ? 1 : 0.45;
+function getStepIndexAnim(
+  isCompleted: boolean,
+  isActive: boolean,
+  prefersReducedMotion: boolean,
+) {
+  if (isCompleted) {
+    return prefersReducedMotion ? CHECK_HIDDEN_REDUCED : CHECK_HIDDEN;
+  }
+  return isActive ? INDEX_ACTIVE : INDEX_INACTIVE;
 }
 
 function getMobileDisplayIdx(activeStepIdx: number, isLastCompleted: boolean) {
@@ -36,13 +48,13 @@ export default function LoadingMethodologyChecklist({
   completedSteps,
 }: Readonly<LoadingMethodologyChecklistProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const collapsedScale = prefersReducedMotion ? 1 : 0.85;
+  const checkHidden = prefersReducedMotion
+    ? CHECK_HIDDEN_REDUCED
+    : CHECK_HIDDEN;
   const indicatorTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
     : TRANSITION.loadingStep;
-  const mobileTickerTransition = prefersReducedMotion
-    ? REDUCED_MOTION_TRANSITION
-    : indicatorTransition;
+  const mobileTickerTransition = indicatorTransition;
   const mobileDisplayIdx = getMobileDisplayIdx(
     activeStepIdx,
     completedSteps[BPMN_STEPS.length - 1],
@@ -70,10 +82,7 @@ export default function LoadingMethodologyChecklist({
                 <span className="relative flex w-5 shrink-0 items-center justify-center tabular-nums">
                   <m.span
                     initial={false}
-                    animate={{
-                      scale: isCompleted ? 1 : collapsedScale,
-                      opacity: isCompleted ? 1 : 0,
-                    }}
+                    animate={isCompleted ? CHECK_VISIBLE : checkHidden}
                     transition={indicatorTransition}
                     className="absolute inset-0 flex items-center justify-center text-sm font-bold text-accent"
                   >
@@ -81,10 +90,11 @@ export default function LoadingMethodologyChecklist({
                   </m.span>
                   <m.span
                     initial={false}
-                    animate={{
-                      scale: isCompleted ? collapsedScale : 1,
-                      opacity: getStepIndexOpacity(isCompleted, isActive),
-                    }}
+                    animate={getStepIndexAnim(
+                      isCompleted,
+                      isActive,
+                      prefersReducedMotion,
+                    )}
                     transition={indicatorTransition}
                     className={cn(
                       "text-xs tabular-nums",
@@ -119,6 +129,7 @@ export default function LoadingMethodologyChecklist({
             </span>
             <div className="relative h-checklist-slot min-w-0 flex-1 overflow-hidden">
               <m.div
+                initial={false}
                 animate={{ y: -mobileDisplayIdx * CHECKLIST_SLOT_HEIGHT_PX }}
                 transition={mobileTickerTransition}
                 className="flex w-full flex-col"

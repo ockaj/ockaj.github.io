@@ -559,7 +559,8 @@ export function computeTabSnapshotFromSlice(
     showHighlight,
     isNavbarActive: isHoverActive,
     willChange:
-      isHoverActive || isPressed || slice.isDragging || slice.isPillAnimating,
+      !config.prefersReducedMotion &&
+      (isHoverActive || isPressed || slice.isDragging || slice.isPillAnimating),
     targetScaleX,
     targetScaleY,
     scaleSpring,

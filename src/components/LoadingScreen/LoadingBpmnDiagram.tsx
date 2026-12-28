@@ -164,23 +164,9 @@ interface LoadingBpmnDiagramProps {
   count: MotionValue<number>;
 }
 
-export default function LoadingBpmnDiagram({
-  activeNodes,
-  count,
-}: Readonly<LoadingBpmnDiagramProps>) {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const nodeInitial = prefersReducedMotion ? false : { opacity: 0 };
-  const fadeTransition = prefersReducedMotion
-    ? REDUCED_MOTION_TRANSITION
-    : nodeOpacityTransition;
-  const nodeStart = activeNodes.has("start");
-  const nodeTask1 = activeNodes.has("task1");
-  const nodeGateway = activeNodes.has("gateway");
-  const nodeTask2 = activeNodes.has("task2");
-  const nodeTask3 = activeNodes.has("task3");
-  const nodeMergeGateway = activeNodes.has("mergeGateway");
-  const nodeEnd = activeNodes.has("end");
+const NODE_INITIAL_HIDDEN = { opacity: 0 } as const;
 
+function ActiveBpmnPaths({ count }: Readonly<{ count: MotionValue<number> }>) {
   const path1 = useTransform(count, [10, 25], [0, 1]);
   const path2 = useTransform(count, [35, 50], [0, 1]);
   const path3 = useTransform(count, [60, 75], [0, 1]);
@@ -194,6 +180,105 @@ export default function LoadingBpmnDiagram({
   const path5Visible = useTransform(() => (count.get() >= 90 ? 1 : 0));
 
   return (
+    <>
+      {/* Active Drawing Connections */}
+      <m.path
+        d="M 98 120 L 170 120"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        style={{
+          pathLength: path1,
+          opacity: path1Visible,
+        }}
+      />
+      <m.path
+        d="M 290 120 L 367 120"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        style={{
+          pathLength: path2,
+          opacity: path2Visible,
+        }}
+      />
+      <m.path
+        d="M 423 120 L 440 120 L 440 65 L 480 65"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        style={{
+          pathLength: path3,
+          opacity: path3Visible,
+        }}
+      />
+      <m.path
+        d="M 423 120 L 440 120 L 440 175 L 480 175"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        style={{
+          pathLength: path3,
+          opacity: path3Visible,
+        }}
+      />
+      <m.path
+        d="M 600 65 L 650 65 L 650 92"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        style={{
+          pathLength: path4,
+          opacity: path4Visible,
+        }}
+      />
+      <m.path
+        d="M 600 175 L 650 175 L 650 148"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        style={{
+          pathLength: path4,
+          opacity: path4Visible,
+        }}
+      />
+      <m.path
+        d="M 678 120 L 692 120"
+        stroke="hsl(var(--accent))"
+        strokeWidth="2"
+        strokeLinecap="round"
+        fill="none"
+        style={{
+          pathLength: path5,
+          opacity: path5Visible,
+        }}
+      />
+    </>
+  );
+}
+
+export default function LoadingBpmnDiagram({
+  activeNodes,
+  count,
+}: Readonly<LoadingBpmnDiagramProps>) {
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const nodeInitial = prefersReducedMotion ? false : NODE_INITIAL_HIDDEN;
+  const fadeTransition = prefersReducedMotion
+    ? REDUCED_MOTION_TRANSITION
+    : nodeOpacityTransition;
+  const nodeStart = activeNodes.has("start");
+  const nodeTask1 = activeNodes.has("task1");
+  const nodeGateway = activeNodes.has("gateway");
+  const nodeTask2 = activeNodes.has("task2");
+  const nodeTask3 = activeNodes.has("task3");
+  const nodeMergeGateway = activeNodes.has("mergeGateway");
+  const nodeEnd = activeNodes.has("end");
+
+  return (
     <div className="notranslate w-full max-w-4xl px-4" translate="no">
       <svg
         viewBox="0 0 800 240"
@@ -203,83 +288,7 @@ export default function LoadingBpmnDiagram({
       >
         <StaticFilterDefs />
         <StaticBpmnConnections />
-
-        {/* Active Drawing Connections */}
-        <m.path
-          d="M 98 120 L 170 120"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          style={{
-            pathLength: path1,
-            opacity: path1Visible,
-          }}
-        />
-        <m.path
-          d="M 290 120 L 367 120"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          style={{
-            pathLength: path2,
-            opacity: path2Visible,
-          }}
-        />
-        <m.path
-          d="M 423 120 L 440 120 L 440 65 L 480 65"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-          style={{
-            pathLength: path3,
-            opacity: path3Visible,
-          }}
-        />
-        <m.path
-          d="M 423 120 L 440 120 L 440 175 L 480 175"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-          style={{
-            pathLength: path3,
-            opacity: path3Visible,
-          }}
-        />
-        <m.path
-          d="M 600 65 L 650 65 L 650 92"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-          style={{
-            pathLength: path4,
-            opacity: path4Visible,
-          }}
-        />
-        <m.path
-          d="M 600 175 L 650 175 L 650 148"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-          style={{
-            pathLength: path4,
-            opacity: path4Visible,
-          }}
-        />
-        <m.path
-          d="M 678 120 L 692 120"
-          stroke="hsl(var(--accent))"
-          strokeWidth="2"
-          strokeLinecap="round"
-          fill="none"
-          style={{
-            pathLength: path5,
-            opacity: path5Visible,
-          }}
-        />
+        <ActiveBpmnPaths count={count} />
 
         {/* Static Node Solid Base Shapes (Cover connector line ends) */}
         <StaticBpmnNodeBases />

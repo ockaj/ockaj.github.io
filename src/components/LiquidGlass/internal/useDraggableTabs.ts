@@ -78,6 +78,28 @@ interface RecoilHandoff {
   spring: typeof SPRING.highlight | typeof SPRING.pillWallRecoil;
 }
 
+function resolveCommitDistance(
+  remainingPx: number,
+  releaseVelocity: number,
+  isMotionReduced: boolean,
+): number {
+  if (isMotionReduced || remainingPx < 8) return 0;
+  if (Math.abs(releaseVelocity) < 35 && remainingPx <= DRAG_THRESHOLD_PX + 4) {
+    return 0;
+  }
+  return 1;
+}
+
+function shouldCarryFlickStretch(
+  overdragPx: number,
+  velocity: number,
+  isMotionReduced: boolean,
+): boolean {
+  return (
+    !isMotionReduced && (Math.abs(velocity) > 35 || Math.abs(overdragPx) > 0.5)
+  );
+}
+
 function resolveReleaseRecoilHandoff(
   overdragPx: number,
   releaseVelocity: number,
@@ -222,17 +244,14 @@ export function useDraggableTabs({
   const squishScaleX = useSpring(targetSquishX, SPRING.dragStretch);
   const squishScaleY = useSpring(targetSquishY, SPRING.dragStretch);
   const wallPinSide = useMotionValue(0);
-  const isDraggingMv = useMotionValue(0);
+  const dragStretchActiveMv = useMotionValue(0);
   const rawPillVelocity = useVelocity(pillCenterX);
   const dragRush = useTransform(() => {
-    if (
-      isMotionReduced ||
-      (isDraggingMv.get() === 0 && !pillCenterX.isAnimating())
-    ) {
+    const active = dragStretchActiveMv.get();
+    const speed = Math.abs(rawPillVelocity.get());
+    if (isMotionReduced || active === 0 || speed < 35) {
       return 0;
     }
-    const speed = Math.abs(rawPillVelocity.get());
-    if (speed < 35) return 0;
     return Math.min(1, speed / DRAG_STRETCH_REF_VELOCITY);
   });
   const dragStretch = useSpring(dragRush, SPRING.dragStretch);
@@ -297,6 +316,9 @@ export function useDraggableTabs({
     pendingSpringRef.current = null;
     syncedReleaseTargetRef.current = null;
     pillCenterX.stop();
+    if (!hasActiveGrabRef.current) {
+      dragStretchActiveMv.set(0);
+    }
     controller.setPillAnimating(false);
   };
 
@@ -305,9 +327,11 @@ export function useDraggableTabs({
     velocity = 0,
     customSpring?: typeof SPRING.highlight | typeof SPRING.pillWallRecoil,
     targetWidth?: number,
+    keepDragStretch = false,
   ) => {
     stopPillAnimation();
     if (isMotionReduced) {
+      dragStretchActiveMv.jump(0);
       pillCenterX.jump(targetX);
       resetSquishImmediate();
       return;
@@ -321,6 +345,7 @@ export function useDraggableTabs({
       Math.abs(targetX - currentX) < 0.25 &&
       Math.abs(velocity) < 10
     ) {
+      dragStretchActiveMv.set(0);
       pillCenterX.jump(targetX);
       resetSquishImmediate();
       return;
@@ -341,6 +366,9 @@ export function useDraggableTabs({
     const settleThresholdPx = Math.max(2, (resolvedWidth ?? 100) * 0.03);
     let settledEarly = Math.abs(targetX - currentX) <= settleThresholdPx;
 
+    if (keepDragStretch) {
+      dragStretchActiveMv.set(1);
+    }
     controller.setPillAnimating(!settledEarly);
 
     const springConfig = customSpring ?? SPRING.highlight;
@@ -372,6 +400,9 @@ export function useDraggableTabs({
     const finish = () => {
       if (animGenRef.current === gen) {
         wallPinSide.set(0);
+        if (!hasActiveGrabRef.current) {
+          dragStretchActiveMv.set(0);
+        }
         controller.setPillAnimating(false);
       }
     };
@@ -515,7 +546,7 @@ export function useDraggableTabs({
     cleanupListenersRef.current?.();
     cleanupListenersRef.current = null;
     hasActiveGrabRef.current = false;
-    isDraggingMv.jump(0);
+    dragStretchActiveMv.jump(0);
     stopPillAnimation();
     resetSquishImmediate();
     controller.cancelDrag();
@@ -651,13 +682,15 @@ export function useDraggableTabs({
       }
     };
 
-    const cleanupSession = () => {
+    const cleanupSession = (preserveDragStretch = false) => {
       if (moveFramePending) {
         cancelFrame(flushDragMove);
         moveFramePending = false;
       }
       hasActiveGrabRef.current = false;
-      isDraggingMv.set(0);
+      if (!preserveDragStretch) {
+        dragStretchActiveMv.set(0);
+      }
       releaseRipple();
       window.removeEventListener("pointermove", onWindowPointerMove);
       window.removeEventListener("pointerup", onWindowPointerEnd);
@@ -680,9 +713,8 @@ export function useDraggableTabs({
       if (!session.engaged) {
         if (Math.abs(dx) < DRAG_THRESHOLD_PX) return;
         session.engaged = true;
-        session.grabOffset =
-          moveEvent.clientX - session.containerLeft - pillCenterX.get();
-        isDraggingMv.set(1);
+        session.grabOffset += Math.sign(dx) * DRAG_THRESHOLD_PX;
+        dragStretchActiveMv.set(1);
         try {
           containerEl.setPointerCapture(session.pointerId);
         } catch {
@@ -724,7 +756,9 @@ export function useDraggableTabs({
         velocitySampler.push(endEvent.clientX, endNow);
       }
 
-      cleanupSession();
+      const keepStretchOnRelease =
+        session.engaged && !isCancel && !isMotionReduced;
+      cleanupSession(keepStretchOnRelease);
       const currentTabs = controller.getTabGeometries();
 
       if (!session.engaged) {
@@ -738,8 +772,6 @@ export function useDraggableTabs({
         );
         return;
       }
-
-      isDraggingMv.set(0);
 
       if (isCancel) {
         if (isMotionReduced || Math.abs(squishScaleX.get() - 1) <= 0.002) {
@@ -779,7 +811,16 @@ export function useDraggableTabs({
         controller.store.getState().activeValue;
       const targetRect = controller.getTabGeometry(targetTab);
       const remainingPx = targetRect ? Math.abs(targetRect.centerX - liveX) : 0;
-      const explicitDistance = isMotionReduced || remainingPx < 8 ? 0 : 1;
+      const explicitDistance = resolveCommitDistance(
+        remainingPx,
+        releaseVelocity,
+        isMotionReduced,
+      );
+      const hasFlickCarry = shouldCarryFlickStretch(
+        overdragPx,
+        handoff.velocity,
+        isMotionReduced,
+      );
 
       if (targetRect) {
         animatePillTo(
@@ -787,10 +828,12 @@ export function useDraggableTabs({
           handoff.velocity,
           handoff.spring,
           targetRect.width,
+          hasFlickCarry,
         );
         setPillWidth(targetRect.width);
         syncedReleaseTargetRef.current = targetTab;
       } else {
+        dragStretchActiveMv.set(0);
         pendingVelocityRef.current = handoff.velocity;
         pendingSpringRef.current = handoff.spring;
       }

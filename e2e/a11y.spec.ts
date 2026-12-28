@@ -1,10 +1,86 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, seedLoadedSession } from "./fixtures";
 
+async function waitForSettledOpacity(
+  page: import("@playwright/test").Page,
+): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            new Promise<boolean>((resolve) => {
+              const hasRunningFiniteAnimation = (): boolean => {
+                for (const anim of document.getAnimations()) {
+                  if (
+                    anim.playState !== "running" ||
+                    anim.timeline !== document.timeline
+                  ) {
+                    continue;
+                  }
+                  const timing = anim.effect?.getComputedTiming();
+                  if (timing?.iterations === Infinity) continue;
+                  const target =
+                    anim.effect instanceof KeyframeEffect
+                      ? anim.effect.target
+                      : null;
+                  if (
+                    target instanceof Element &&
+                    target.closest('[aria-hidden="true"], [inert]')
+                  ) {
+                    continue;
+                  }
+                  return true;
+                }
+                return false;
+              };
+
+              const hasMidFadeElement = (): boolean => {
+                for (const el of document.querySelectorAll<HTMLElement>(
+                  "[style*='opacity']",
+                )) {
+                  if (
+                    el.closest(
+                      '[aria-hidden="true"], [inert], a[aria-label="Scroll process flow"]',
+                    )
+                  ) {
+                    continue;
+                  }
+                  const cs = getComputedStyle(el);
+                  if (cs.display === "none" || cs.visibility === "hidden") {
+                    continue;
+                  }
+                  const opacity = Number.parseFloat(cs.opacity);
+                  if (opacity > 0.001 && opacity < 0.999) {
+                    return true;
+                  }
+                }
+                return false;
+              };
+
+              const isBusy = () =>
+                hasRunningFiniteAnimation() || hasMidFadeElement();
+
+              if (isBusy()) {
+                resolve(false);
+                return;
+              }
+              requestAnimationFrame(() => {
+                resolve(!isBusy());
+              });
+            }),
+        ),
+      { timeout: 5000 },
+    )
+    .toBe(true);
+}
+
 async function expectNoAxeViolations(
   page: import("@playwright/test").Page,
   contextLabel: string,
 ): Promise<void> {
+  await waitForSettledOpacity(page);
+
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "best-practice"])
     .analyze();

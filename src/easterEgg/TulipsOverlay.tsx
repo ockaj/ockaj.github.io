@@ -5,7 +5,7 @@ import { X } from "../components/Icons";
 import DialogBackdrop from "../components/DialogBackdrop";
 import { useModal } from "../hooks/useAppNavigation";
 import { usePrefersReducedMotion } from "../hooks/useMediaQuery";
-import { getBackdropTransition } from "../utils/motionVariants";
+import { backdropVariants } from "../utils/motionVariants";
 import { LiquidGlassButton } from "../components/LiquidGlass/Button";
 import TulipAsciiPlayer from "./TulipAsciiPlayer";
 
@@ -35,21 +35,12 @@ export default function TulipsOverlay() {
                 initialFocus={popupRef}
                 render={
                   <m.div
-                    initial={{ opacity: 0 }}
-                    animate={{
-                      opacity: 1,
-                      pointerEvents: "auto",
-                      transition: getBackdropTransition(prefersReducedMotion),
-                    }}
-                    exit={{
-                      opacity: 0,
-                      pointerEvents: "none",
-                      transition: getBackdropTransition(prefersReducedMotion),
-                    }}
+                    custom={prefersReducedMotion}
+                    variants={backdropVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
                     className="relative flex size-full touch-manipulation flex-col justify-between overflow-hidden overscroll-none bg-black text-text-primary select-none focus:outline-none"
-                    style={{
-                      WebkitTapHighlightColor: "transparent",
-                    }}
                   />
                 }
               >

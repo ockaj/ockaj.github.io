@@ -51,14 +51,14 @@ export function DesktopEffectsOverlay({
   opacity: MotionValue<number>;
 }>) {
   const boxShadow = useTransform(() => {
-    if (opacity.get() < 0.005) return "none";
-    return computeReactiveSheenBoxShadow(
-      springX.get(),
-      springY.get(),
-      springHolding.get(),
-      width.get(),
-      height.get(),
-    );
+    const o = opacity.get();
+    const x = springX.get();
+    const y = springY.get();
+    const h = springHolding.get();
+    const w = width.get();
+    const ht = height.get();
+    if (o < 0.005) return "none";
+    return computeReactiveSheenBoxShadow(x, y, h, w, ht);
   });
 
   return (

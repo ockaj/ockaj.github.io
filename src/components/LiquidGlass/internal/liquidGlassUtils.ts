@@ -28,15 +28,9 @@ export const HIGHLIGHT_TARGET_RADIUS =
 export const HIGHLIGHT_RADIUS =
   "calc(var(--target-radius) / var(--scale-x)) / calc(var(--target-radius) / var(--scale-y))";
 
-export const TAP_PRESS_TRANSITION = {
-  scaleX: SPRING.glassTouchPress,
-  scaleY: SPRING.glassTouchPress,
-} as const;
+export const TAP_PRESS_TRANSITION = SPRING.glassTouchPress;
 
-export const TAP_RELEASE_TRANSITION = {
-  scaleX: SPRING.glassTouchRelease,
-  scaleY: SPRING.glassTouchRelease,
-} as const;
+export const TAP_RELEASE_TRANSITION = SPRING.glassTouchRelease;
 
 export function createKeyboardClickHandler(
   onClick?: (e: MouseEvent<HTMLElement>) => void,

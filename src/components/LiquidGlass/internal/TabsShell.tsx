@@ -1,4 +1,5 @@
 import {
+  useRef,
   type CSSProperties,
   type HTMLAttributes,
   type MouseEvent,
@@ -10,8 +11,10 @@ import { cn } from "cn";
 import type { TabValue } from "./tabScaleMath";
 import { getDefaultTabRadius } from "./liquidGlassUtils";
 import { DEFAULT_STYLE, type TabOrientation, type TabVariant } from "./types";
+import { useRipple } from "./useRipple";
 import {
   TabsContext,
+  type TabSharedRipple,
   type TabsContextValue,
   type TabsShellController,
 } from "./useTabsShell";
@@ -30,6 +33,7 @@ export interface TabsShellProps<T extends TabValue = TabValue> extends Omit<
   highlightClassName?: string;
   highlightStyle?: CSSProperties;
   listRole?: string | null;
+  disableAnimation?: boolean;
 }
 
 interface TabsProviderProps {
@@ -46,29 +50,38 @@ interface TabsProviderProps {
   style?: CSSProperties;
   role?: string | null;
   isRelative?: boolean;
+  enableSharedRipple?: boolean;
   canLeaveTabs?: () => boolean;
   shouldSuppressClickCapture?: () => boolean;
   htmlProps?: Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "role">;
 }
 
-export function TabsProvider({
-  shell,
-  children,
-  onChange,
-  layoutId,
-  orientation = "horizontal",
-  variant = "capsule",
-  roundedClass,
-  className = "",
-  highlightClassName = "navbar-highlight-flat",
-  highlightStyle = DEFAULT_STYLE,
-  style,
-  role = "tablist",
-  isRelative = false,
-  canLeaveTabs,
-  shouldSuppressClickCapture,
-  htmlProps,
-}: Readonly<TabsProviderProps>) {
+function TabsProviderBody({
+  props,
+  ripple,
+}: Readonly<{
+  props: Readonly<TabsProviderProps>;
+  ripple: TabSharedRipple | null;
+}>) {
+  const {
+    shell,
+    children,
+    onChange,
+    layoutId,
+    orientation = "horizontal",
+    variant = "capsule",
+    roundedClass,
+    className = "",
+    highlightClassName = "navbar-highlight-flat",
+    highlightStyle = DEFAULT_STYLE,
+    style,
+    role = "tablist",
+    isRelative = false,
+    canLeaveTabs,
+    shouldSuppressClickCapture,
+    htmlProps,
+  } = props;
+
   const {
     controller,
     containerRef,
@@ -77,6 +90,7 @@ export function TabsProvider({
     isMobileNav,
     isTouchDevice,
     prefersReducedMotion,
+    disableAnimation,
   } = shell;
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
@@ -92,6 +106,7 @@ export function TabsProvider({
       highlightStyle,
       role,
       prefersReducedMotion,
+      disableAnimation,
     },
     actions: {
       registerTab: controller.registerTab,
@@ -109,6 +124,7 @@ export function TabsProvider({
       layoutId,
       scaleX,
       scaleY,
+      ripple,
     },
   };
 
@@ -154,4 +170,36 @@ export function TabsProvider({
       </LayoutGroup>
     </TabsContext>
   );
+}
+
+function TabsProviderWithRipple(props: Readonly<TabsProviderProps>) {
+  const ripple = useRipple(true);
+  const ownerRef = useRef<TabValue | null>(null);
+
+  const sharedRipple: TabSharedRipple = {
+    rippleX: ripple.rippleX,
+    rippleY: ripple.rippleY,
+    rippleScale: ripple.rippleScale,
+    rippleOpacity: ripple.rippleOpacity,
+    rippleWillChange: ripple.rippleWillChange,
+    onPointerDown: (e, owner) => {
+      ownerRef.current = owner;
+      ripple.onPointerDown(e);
+    },
+    clearIfNotOwner: (owner) => {
+      if (ownerRef.current !== null && ownerRef.current !== owner) {
+        ownerRef.current = null;
+        ripple.reset();
+      }
+    },
+  };
+
+  return <TabsProviderBody props={props} ripple={sharedRipple} />;
+}
+
+export function TabsProvider(props: Readonly<TabsProviderProps>) {
+  if (props.enableSharedRipple) {
+    return <TabsProviderWithRipple {...props} />;
+  }
+  return <TabsProviderBody props={props} ripple={null} />;
 }

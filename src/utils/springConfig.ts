@@ -2,8 +2,6 @@
 export const EASE = {
   /** Responsive ease-out curve for UI entrances (350ms) */
   out: [0.16, 1, 0.3, 1] as const,
-  /** Immediate accelerated curve for UI exits (160ms) */
-  exit: [0.4, 0, 1, 1] as const,
   /** Smooth in-out curve for continuous animations */
   inOut: [0.45, 0, 0.55, 1] as const,
 } as const;
@@ -197,11 +195,6 @@ export const SPRING = {
 
 /** Standardized non-spring tween transitions */
 export const TRANSITION = {
-  /** Mobile carousel initial swipe affordance pull-back */
-  nudgePull: {
-    duration: 0.28,
-    ease: EASE.inOut,
-  },
   /** LoadingScreen header entrance */
   loadingHeader: {
     duration: 0.6,

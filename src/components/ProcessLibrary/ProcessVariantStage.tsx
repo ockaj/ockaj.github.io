@@ -35,6 +35,13 @@ interface DiagramCanvasItemProps {
   onOpen: (mode: ProcessViewMode) => void;
 }
 
+const STAGE_VISIBLE = { opacity: 1, x: 0 } as const;
+const STAGE_HIDDEN_REDUCED = { opacity: 0, x: 0 } as const;
+const CANVAS_HIDDEN_LEFT = { opacity: 0, x: -14 } as const;
+const CANVAS_HIDDEN_RIGHT = { opacity: 0, x: 14 } as const;
+const DETAILS_HIDDEN_LEFT = { opacity: 0, x: -10 } as const;
+const DETAILS_HIDDEN_RIGHT = { opacity: 0, x: 10 } as const;
+
 function DiagramCanvasItem({
   title,
   variant,
@@ -44,8 +51,15 @@ function DiagramCanvasItem({
   prefersReducedMotion,
   onOpen,
 }: Readonly<DiagramCanvasItemProps>) {
-  const offsetDirection = mode === "optimized" ? 1 : -1;
-  const xOffset = prefersReducedMotion ? 0 : 14 * offsetDirection;
+  let hiddenTarget:
+    | typeof STAGE_HIDDEN_REDUCED
+    | typeof CANVAS_HIDDEN_LEFT
+    | typeof CANVAS_HIDDEN_RIGHT = CANVAS_HIDDEN_LEFT;
+  if (prefersReducedMotion) {
+    hiddenTarget = STAGE_HIDDEN_REDUCED;
+  } else if (mode === "optimized") {
+    hiddenTarget = CANVAS_HIDDEN_RIGHT;
+  }
   const activeStageSpring = isSelected ? SPRING.stage : SPRING.stageExit;
   const stageTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
@@ -56,7 +70,7 @@ function DiagramCanvasItem({
       aria-hidden={!isSelected}
       inert={!isSelected}
       initial={false}
-      animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
+      animate={isSelected ? STAGE_VISIBLE : hiddenTarget}
       transition={stageTransition}
       className={cn(
         "col-start-1 row-start-1 flex size-full items-center justify-center",
@@ -196,8 +210,15 @@ function FooterDetailsItem({
   prefersReducedMotion,
   badges = true,
 }: Readonly<FooterDetailsItemProps>) {
-  const offsetDirection = mode === "optimized" ? 1 : -1;
-  const xOffset = prefersReducedMotion ? 0 : 10 * offsetDirection;
+  let hiddenTarget:
+    | typeof STAGE_HIDDEN_REDUCED
+    | typeof DETAILS_HIDDEN_LEFT
+    | typeof DETAILS_HIDDEN_RIGHT = DETAILS_HIDDEN_LEFT;
+  if (prefersReducedMotion) {
+    hiddenTarget = STAGE_HIDDEN_REDUCED;
+  } else if (mode === "optimized") {
+    hiddenTarget = DETAILS_HIDDEN_RIGHT;
+  }
   const activeDetailsSpring = isSelected
     ? SPRING.stageDelayed
     : SPRING.stageExit;
@@ -210,7 +231,7 @@ function FooterDetailsItem({
       aria-hidden={!isSelected}
       inert={!isSelected}
       initial={false}
-      animate={isSelected ? { opacity: 1, x: 0 } : { opacity: 0, x: xOffset }}
+      animate={isSelected ? STAGE_VISIBLE : hiddenTarget}
       transition={detailsTransition}
       className={cn(
         "col-start-1 row-start-1 flex flex-col gap-1.5",

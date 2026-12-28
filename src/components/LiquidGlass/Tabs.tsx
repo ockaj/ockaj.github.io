@@ -23,12 +23,14 @@ function Tabs<T extends TabValue>({
   highlightStyle = DEFAULT_STYLE,
   style,
   listRole = "tablist",
+  disableAnimation = false,
   ...rest
 }: Readonly<TabsProps<T>>): ReactNode {
   const shell = useTabsShellController({
     value,
     layoutId,
     orientation,
+    disableAnimation,
   });
 
   return (
@@ -44,6 +46,7 @@ function Tabs<T extends TabValue>({
       highlightStyle={highlightStyle}
       style={style}
       role={listRole}
+      enableSharedRipple={!shell.prefersReducedMotion}
       htmlProps={rest}
     >
       {children}

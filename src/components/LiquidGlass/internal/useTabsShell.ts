@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
 import { useMotionValue, type MotionValue } from "motion/react";
@@ -20,6 +21,17 @@ import {
 } from "./liquidGlassStore";
 import type { TabValue } from "./tabScaleMath";
 import type { TabOrientation, TabVariant } from "./types";
+import type { RippleWillChange } from "./useRipple";
+
+export interface TabSharedRipple {
+  rippleX: MotionValue<number>;
+  rippleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+  rippleWillChange: MotionValue<RippleWillChange>;
+  onPointerDown: (e: ReactPointerEvent<HTMLElement>, owner: TabValue) => void;
+  clearIfNotOwner: (owner: TabValue) => void;
+}
 
 export interface TabsContextValue {
   state: {
@@ -32,6 +44,7 @@ export interface TabsContextValue {
     highlightStyle: CSSProperties;
     role: string | null;
     prefersReducedMotion: boolean;
+    disableAnimation: boolean;
   };
   actions: {
     registerTab: TabsPhysicsController["registerTab"];
@@ -49,6 +62,7 @@ export interface TabsContextValue {
     layoutId: string;
     scaleX: MotionValue<number>;
     scaleY: MotionValue<number>;
+    ripple: TabSharedRipple | null;
   };
 }
 
@@ -73,12 +87,14 @@ export interface TabsShellController {
   isMobileNav: boolean;
   isTouchDevice: boolean;
   prefersReducedMotion: boolean;
+  disableAnimation: boolean;
 }
 
 interface UseTabsShellControllerOptions {
   value: TabValue;
   layoutId: string;
   orientation: TabOrientation;
+  disableAnimation?: boolean;
 }
 
 /**
@@ -88,10 +104,12 @@ export function useTabsShellController({
   value,
   layoutId,
   orientation,
+  disableAnimation = false,
 }: Readonly<UseTabsShellControllerOptions>): TabsShellController {
   const isMobile = useIsMobile();
   const isTouchDevice = useIsTouchDevice();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const effectiveReducedMotion = prefersReducedMotion || disableAnimation;
 
   const isMobileNav = Boolean(layoutId?.includes("mobile") || isMobile);
 
@@ -100,7 +118,7 @@ export function useTabsShellController({
       initialValue: value,
       orientation,
       isMobileNav,
-      prefersReducedMotion,
+      prefersReducedMotion: effectiveReducedMotion,
       isTouchDevice,
     }),
   );
@@ -109,14 +127,14 @@ export function useTabsShellController({
     controller.configure({
       orientation,
       isMobileNav,
-      prefersReducedMotion,
+      prefersReducedMotion: effectiveReducedMotion,
       isTouchDevice,
     });
   }, [
     controller,
     orientation,
     isMobileNav,
-    prefersReducedMotion,
+    effectiveReducedMotion,
     isTouchDevice,
   ]);
 
@@ -145,5 +163,6 @@ export function useTabsShellController({
     isMobileNav,
     isTouchDevice,
     prefersReducedMotion,
+    disableAnimation,
   };
 }

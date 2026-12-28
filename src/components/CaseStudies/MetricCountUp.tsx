@@ -99,7 +99,21 @@ function formatMetric(
   return `${prefix}${formatted}${suffix}`;
 }
 
-function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
+interface AnimatedMetricCountUpProps {
+  value: string;
+  target: number;
+  prefix: string;
+  suffix: string;
+  isWhole: boolean;
+}
+
+function AnimatedMetricCountUp({
+  value,
+  target,
+  prefix,
+  suffix,
+  isWhole,
+}: Readonly<AnimatedMetricCountUpProps>) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const lastTextRef = useRef<string | null>(null);
@@ -107,24 +121,9 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
   const count = useMotionValue(0);
 
-  const numericPart = NUMERIC_REGEX.exec(value);
-  const cleanedTarget = numericPart
-    ? numericPart[0].replace(COMMA_REGEX, "")
-    : "";
-  const target = cleanedTarget ? parseFloat(cleanedTarget) : NaN;
-  const shouldAnimate =
-    Boolean(numericPart) && !Number.isNaN(target) && Math.abs(target) > 2;
-
-  const startIndex = numericPart ? numericPart.index : 0;
-  const prefix = numericPart ? value.substring(0, startIndex) : "";
-  const suffix = numericPart
-    ? value.substring(startIndex + numericPart[0].length)
-    : "";
-  const isWhole = shouldAnimate && target % 1 === 0;
-
   useMotionValueEvent(count, "change", (latest) => {
     const el = textRef.current;
-    if (!el || !shouldAnimate) return;
+    if (!el) return;
     if (isWhole) {
       const rounded = Math.round(latest);
       if (rounded === lastRoundedRef.current) return;
@@ -137,7 +136,6 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
   });
 
   useEffect(() => {
-    if (!shouldAnimate) return;
     if (prefersReducedMotion) {
       count.set(target);
       lastTextRef.current = value;
@@ -166,11 +164,7 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
       stopObserving();
       controls?.stop();
     };
-  }, [count, isWhole, prefersReducedMotion, shouldAnimate, target, value]);
-
-  if (!shouldAnimate) {
-    return <span ref={containerRef}>{value}</span>;
-  }
+  }, [count, isWhole, prefersReducedMotion, target, value]);
 
   const initialText = prefersReducedMotion
     ? value
@@ -187,6 +181,35 @@ function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
         {initialText}
       </span>
     </span>
+  );
+}
+
+function MetricCountUp({ value }: Readonly<MetricCountUpProps>) {
+  const numericPart = NUMERIC_REGEX.exec(value);
+  const cleanedTarget = numericPart
+    ? numericPart[0].replace(COMMA_REGEX, "")
+    : "";
+  const target = cleanedTarget ? parseFloat(cleanedTarget) : NaN;
+  const shouldAnimate =
+    Boolean(numericPart) && !Number.isNaN(target) && Math.abs(target) > 2;
+
+  if (!shouldAnimate || !numericPart) {
+    return <span>{value}</span>;
+  }
+
+  const startIndex = numericPart.index;
+  const prefix = value.substring(0, startIndex);
+  const suffix = value.substring(startIndex + numericPart[0].length);
+  const isWhole = target % 1 === 0;
+
+  return (
+    <AnimatedMetricCountUp
+      value={value}
+      target={target}
+      prefix={prefix}
+      suffix={suffix}
+      isWhole={isWhole}
+    />
   );
 }
 

@@ -170,6 +170,7 @@ function MobileMenu({
             layoutId="active-mobile-nav-highlight"
             orientation="vertical"
             listRole={null}
+            disableAnimation={isSettledHidden}
             className="flex flex-col gap-1.5"
           >
             {allLinks.map((link) => {

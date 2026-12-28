@@ -5,7 +5,7 @@ import {
   useState,
   type ComponentProps,
 } from "react";
-import { AnimatePresence, LazyMotion, domMax } from "motion/react";
+import { AnimatePresence, LazyMotion, domLayout } from "motion/react";
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 
 import LoadingScreen from "./components/LoadingScreen/LoadingScreen";
@@ -310,7 +310,7 @@ function App() {
   useSectionChunkWarmup(isLoading, isPageLoaded);
 
   return (
-    <LazyMotion features={domMax} strict>
+    <LazyMotion features={domLayout} strict>
       <AnimatePresence custom={prefersReducedMotion}>
         {isLoading ? (
           <LoadingScreen key="loading-screen" onComplete={completeLoading} />

@@ -136,6 +136,18 @@ export function useRipple(enabled: boolean) {
     }
   };
 
+  const reset = () => {
+    if (readProcessRef.current) {
+      cancelFrame(readProcessRef.current);
+      readProcessRef.current = null;
+    }
+    cleanupHoldRef.current?.();
+    cleanupHoldRef.current = null;
+    rippleOpacity.stop();
+    rippleOpacity.jump(0);
+    rippleWillChange.set("auto");
+  };
+
   const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (!enabled || e.button !== 0 || e.isPrimary === false) return;
 
@@ -243,5 +255,6 @@ export function useRipple(enabled: boolean) {
     moveTo,
     setProximity,
     release,
+    reset,
   };
 }

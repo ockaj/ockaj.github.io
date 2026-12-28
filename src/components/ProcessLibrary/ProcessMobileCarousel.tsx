@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   m,
   useMotionValue,
-  useInView,
+  inView,
   animate,
   frame,
   cancelFrame,
@@ -384,13 +384,26 @@ function ProcessMobileCarousel({
 
   // Initial swipe affordance entrance nudge
   const nudgeX = useMotionValue(0);
-  const isInView = useInView(containerRef, {
-    amount: 0.35,
-  });
   const hasNudgedRef = useRef(false);
+  const stopInViewRef = useRef<(() => void) | null>(null);
+  const nudgeTimeoutRef = useRef<number | null>(null);
+
+  const clearPendingNudgeTimer = () => {
+    if (nudgeTimeoutRef.current !== null) {
+      window.clearTimeout(nudgeTimeoutRef.current);
+      nudgeTimeoutRef.current = null;
+    }
+  };
+
+  const stopNudgeObserver = () => {
+    stopInViewRef.current?.();
+    stopInViewRef.current = null;
+  };
 
   const interruptNudge = () => {
     hasNudgedRef.current = true;
+    clearPendingNudgeTimer();
+    stopNudgeObserver();
     if (nudgeX.get() !== 0) {
       animate(nudgeX, 0, SPRING.exit);
     } else {
@@ -405,9 +418,10 @@ function ProcessMobileCarousel({
       onInterruptNudge();
       return;
     }
+    const container = containerRef.current;
     if (
+      !container ||
       isBoneyardBuild() ||
-      !isInView ||
       prefersReducedMotion ||
       hasNudgedRef.current
     ) {
@@ -415,36 +429,58 @@ function ProcessMobileCarousel({
     }
 
     let cancelled = false;
-    const timeoutId = window.setTimeout(() => {
-      if (
-        cancelled ||
-        hasNudgedRef.current ||
-        useProcessStore.getState().activeTopicId !== PROCESS_TOPICS[0].id ||
-        (containerRef.current && containerRef.current.scrollLeft > 2)
-      ) {
-        return;
-      }
-      hasNudgedRef.current = true;
-
-      animate(nudgeX, -22, {
-        ...SPRING.nudge,
-        onComplete: () => {
-          if (!cancelled) {
-            animate(nudgeX, 0, SPRING.nudge);
+    const stopInView = inView(
+      container,
+      () => {
+        if (cancelled || hasNudgedRef.current) {
+          stopNudgeObserver();
+          return;
+        }
+        clearPendingNudgeTimer();
+        nudgeTimeoutRef.current = window.setTimeout(() => {
+          nudgeTimeoutRef.current = null;
+          if (
+            cancelled ||
+            hasNudgedRef.current ||
+            useProcessStore.getState().activeTopicId !== PROCESS_TOPICS[0].id ||
+            (containerRef.current && containerRef.current.scrollLeft > 2)
+          ) {
+            return;
           }
-        },
-      });
-    }, 550);
+          hasNudgedRef.current = true;
+          stopNudgeObserver();
+
+          animate(nudgeX, -22, {
+            ...SPRING.nudge,
+            onComplete: () => {
+              if (!cancelled) {
+                animate(nudgeX, 0, SPRING.nudge);
+              }
+            },
+          });
+        }, 550);
+
+        return () => {
+          clearPendingNudgeTimer();
+        };
+      },
+      { amount: 0.35 },
+    );
+    stopInViewRef.current = stopInView;
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timeoutId);
+      if (nudgeTimeoutRef.current !== null) {
+        window.clearTimeout(nudgeTimeoutRef.current);
+        nudgeTimeoutRef.current = null;
+      }
+      stopNudgeObserver();
       nudgeX.stop();
       if (nudgeX.get() !== 0) {
         nudgeX.set(0);
       }
     };
-  }, [isInView, prefersReducedMotion, nudgeX]);
+  }, [prefersReducedMotion, nudgeX]);
 
   // Smoothly scroll the snap container when activeTopicId changes externally
   useEffect(() => {

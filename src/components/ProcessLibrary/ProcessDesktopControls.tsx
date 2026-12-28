@@ -5,7 +5,7 @@ import {
   useLayoutEffect,
   useState,
 } from "react";
-import { m, AnimatePresence } from "motion/react";
+import { m, AnimatePresence, type Variants } from "motion/react";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { ChevronDown } from "../Icons";
@@ -21,6 +21,14 @@ import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 
 const PAGE_SIZE = 10;
+
+const SHOW_MORE_VARIANTS: Variants = {
+  exit: (prefersReducedMotion: boolean) => ({
+    opacity: 0,
+    scale: prefersReducedMotion ? 1 : 0.96,
+    transition: prefersReducedMotion ? REDUCED_MOTION_TRANSITION : SPRING.exit,
+  }),
+};
 
 const handleSelectTopic = (id: number) => {
   useProcessStore.getState().selectTopic(id);
@@ -74,8 +82,9 @@ function ProcessDesktopControls() {
   return (
     <div className="flex w-full flex-col justify-center lg:col-span-5">
       <div className="relative w-full">
-        <div
+        <m.div
           ref={containerRef}
+          layoutScroll
           className="no-scrollbar process-tabs-mask -mx-4 max-h-140 overflow-y-auto px-4 py-6"
         >
           <Tabs
@@ -130,15 +139,11 @@ function ProcessDesktopControls() {
           <AnimatePresence custom={prefersReducedMotion}>
             {hasMore ? (
               <m.div
-                layout={!prefersReducedMotion}
+                layout={prefersReducedMotion ? false : "position"}
                 key="show-more-button"
-                exit={{
-                  opacity: 0,
-                  scale: prefersReducedMotion ? 1 : 0.96,
-                  transition: prefersReducedMotion
-                    ? REDUCED_MOTION_TRANSITION
-                    : SPRING.exit,
-                }}
+                custom={prefersReducedMotion}
+                variants={SHOW_MORE_VARIANTS}
+                exit="exit"
                 className="flex justify-center pt-3"
               >
                 <LiquidGlassButton
@@ -162,7 +167,7 @@ function ProcessDesktopControls() {
               </m.div>
             ) : null}
           </AnimatePresence>
-        </div>
+        </m.div>
       </div>
     </div>
   );
