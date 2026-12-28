@@ -139,6 +139,7 @@ function DraggableTabsController({
       rippleY={draggableRipple.rippleY}
       rippleScale={draggableRipple.rippleScale}
       rippleOpacity={draggableRipple.rippleOpacity}
+      rippleWillChange={draggableRipple.rippleWillChange}
     />
   );
 }

@@ -10,6 +10,7 @@ import {
 } from "motion/react";
 import { cn } from "cn";
 import Ripple from "./Ripple";
+import type { RippleWillChange } from "./useRipple";
 import {
   HIGHLIGHT_RADIUS,
   HIGHLIGHT_TARGET_RADIUS,
@@ -63,6 +64,7 @@ interface DraggableTabHighlightProps {
   rippleY: MotionValue<number>;
   rippleScale: MotionValue<number>;
   rippleOpacity: MotionValue<number>;
+  rippleWillChange: MotionValue<RippleWillChange>;
 }
 
 function DraggableTabHighlight({
@@ -91,6 +93,7 @@ function DraggableTabHighlight({
   rippleY,
   rippleScale,
   rippleOpacity,
+  rippleWillChange,
 }: Readonly<DraggableTabHighlightProps>) {
   const isMotionReduced = Boolean(prefersReducedMotion);
   const snapshotSlice = useStore(
@@ -268,6 +271,7 @@ function DraggableTabHighlight({
             rippleY={rippleY}
             rippleScale={rippleScale}
             rippleOpacity={rippleOpacity}
+            rippleWillChange={rippleWillChange}
             rippleScaleX={rippleScaleX}
             rippleScaleY={rippleScaleY}
           />

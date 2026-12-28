@@ -388,7 +388,12 @@ export function useLiquidGlassPhysics({
         1e-3,
         1e-2,
       ),
-      holding: createTunableSpring(springHolding, SPRING.glassPress, 1e-3, 1e-2),
+      holding: createTunableSpring(
+        springHolding,
+        SPRING.glassPress,
+        1e-3,
+        1e-2,
+      ),
       checkTransformSettled,
     };
   });
@@ -528,6 +533,7 @@ export function useLiquidGlassPhysics({
     pendingMove.pointerId = pointerId;
     pendingMove.dirty = false;
     let moveFrameProcess: Process | null = null;
+    let releasedBeforeRead = false;
 
     const flushPendingMove = () => {
       if (disposedRef.current || !pendingMove.dirty) return;
@@ -562,8 +568,15 @@ export function useLiquidGlassPhysics({
           : undefined;
       if (pointerEvent && pointerEvent.pointerId !== pointerId) return;
 
-      const isCancel = endEvent?.type === "pointercancel";
-      if (!isCancel && pendingMove.dirty) {
+      const isCancelOrBlur =
+        endEvent?.type === "pointercancel" || endEvent?.type === "blur";
+      releasedBeforeRead = true;
+      if (isCancelOrBlur && downFrameRef.current) {
+        cancelFrame(downFrameRef.current);
+        downFrameRef.current = null;
+      }
+
+      if (!isCancelOrBlur && pendingMove.dirty) {
         flushPendingMove();
       } else {
         pendingMove.dirty = false;
@@ -634,6 +647,11 @@ export function useLiquidGlassPhysics({
         if (disposedRef.current) return;
         const rect = target.getBoundingClientRect();
         cacheRect(rect);
+        if (releasedBeforeRead) {
+          onPointerDownRect?.(rect, clientX, clientY);
+          onPointerEnd?.();
+          return;
+        }
         applyPointerDown(rect);
       });
     }
@@ -696,9 +714,9 @@ export function useLiquidGlassPhysics({
       cancelFrame(mouseMoveFrameRef.current);
       mouseMoveFrameRef.current = null;
     }
-    cachedRectRef.current.rect = null;
     const next = engine.mouseLeave();
     if (!next) return;
+    cachedRectRef.current.rect = null;
     setIsHovered(false);
     steerSheen(next, SPRING.glassMouse);
   };

@@ -268,6 +268,7 @@ function LiquidGlassMobileInteractive({
     rippleY,
     rippleScale,
     rippleOpacity,
+    rippleWillChange,
     onPointerDown: handlePointerDown,
   } = useRipple(rendersRipple);
 
@@ -319,19 +320,20 @@ function LiquidGlassMobileInteractive({
 
   return (
     <Tag ref={handleRef} {...tagProps}>
-      {variant !== "filled" ? (
-        <InnerBorderOverlay
-          borderActiveClasses={borderActiveClasses}
-          roundedClass={roundedClass}
-          style={innerGlassStyle}
-        />
-      ) : null}
       {rendersRipple ? (
         <Ripple
           rippleX={rippleX}
           rippleY={rippleY}
           rippleScale={rippleScale}
           rippleOpacity={rippleOpacity}
+          rippleWillChange={rippleWillChange}
+        />
+      ) : null}
+      {variant !== "filled" ? (
+        <InnerBorderOverlay
+          borderActiveClasses={borderActiveClasses}
+          roundedClass={roundedClass}
+          style={innerGlassStyle}
         />
       ) : null}
       <ContentTag className={contentClasses}>{children}</ContentTag>

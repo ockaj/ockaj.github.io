@@ -8,7 +8,7 @@ import {
 import { usePrefersReducedMotion } from "../../../hooks/useMediaQuery";
 
 import Ripple from "./Ripple";
-import { useRipple } from "./useRipple";
+import { computeRippleProximity, useRipple } from "./useRipple";
 import { useLiquidGlassPhysics } from "./useLiquidGlassPhysics";
 import {
   type InternalInteractiveGlassPropsWithRef,
@@ -145,8 +145,10 @@ function LiquidGlassDesktopInteractive({
     rippleY,
     rippleScale,
     rippleOpacity,
+    rippleWillChange,
     triggerAt,
     moveTo,
+    setProximity,
     release,
   } = useRipple(rendersRipple);
 
@@ -167,7 +169,11 @@ function LiquidGlassDesktopInteractive({
       : undefined,
     onPointerMoveRect: rendersRipple
       ? (rect, clientX, clientY) => {
-          moveTo(clientX - rect.left, clientY - rect.top);
+          const proximity = computeRippleProximity(clientX, clientY, rect);
+          if (proximity > 0) {
+            moveTo(clientX - rect.left, clientY - rect.top);
+          }
+          setProximity(proximity);
         }
       : undefined,
     onPointerEnd: rendersRipple ? release : undefined,
@@ -253,6 +259,15 @@ function LiquidGlassDesktopInteractive({
 
   return (
     <Tag ref={handleRef} onClickCapture={handleClickCapture} {...tagProps}>
+      {rendersRipple ? (
+        <Ripple
+          rippleX={rippleX}
+          rippleY={rippleY}
+          rippleScale={rippleScale}
+          rippleOpacity={rippleOpacity}
+          rippleWillChange={rippleWillChange}
+        />
+      ) : null}
       <DesktopEffectsOverlay
         roundedClass={roundedClass}
         springX={physics.springX}
@@ -267,14 +282,6 @@ function LiquidGlassDesktopInteractive({
           borderActiveClasses={borderActiveClasses}
           roundedClass={roundedClass}
           style={innerGlassStyle}
-        />
-      ) : null}
-      {rendersRipple ? (
-        <Ripple
-          rippleX={rippleX}
-          rippleY={rippleY}
-          rippleScale={rippleScale}
-          rippleOpacity={rippleOpacity}
         />
       ) : null}
       <ContentTag className={contentClasses}>{children}</ContentTag>

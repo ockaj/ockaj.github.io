@@ -23,12 +23,13 @@ export const glassFeel = {
   },
 } as const;
 
-// Ripple (instant hold-coupled press wash + smooth release)
+// Ripple (instant hold-coupled press wash + smooth Gaussian distance falloff & release)
 export const ripple = {
   minRadiusPx: 200,
   radiusMultiplier: 1.5,
   peakOpacity: 0.09,
   pillMaxHeightPx: 56,
+  falloffPx: 90,
 } as const;
 
 // Scale deltas (pixels per side on tap/press)

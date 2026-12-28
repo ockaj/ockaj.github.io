@@ -1,10 +1,12 @@
 import { m, type MotionValue } from "motion/react";
+import type { RippleWillChange } from "./useRipple";
 
 interface RippleProps {
   rippleX: MotionValue<number>;
   rippleY: MotionValue<number>;
   rippleScale: MotionValue<number>;
   rippleOpacity: MotionValue<number>;
+  rippleWillChange?: MotionValue<RippleWillChange>;
   rippleScaleX?: MotionValue<number>;
   rippleScaleY?: MotionValue<number>;
 }
@@ -14,13 +16,14 @@ function Ripple({
   rippleY,
   rippleScale,
   rippleOpacity,
+  rippleWillChange,
   rippleScaleX,
   rippleScaleY,
 }: Readonly<RippleProps>) {
   return (
     <m.span
       aria-hidden="true"
-      className="liquid-glass-ripple-gradient pointer-events-none absolute top-0 left-0 z-10 -mt-15 -ml-15 size-30 rounded-full mix-blend-screen"
+      className="liquid-glass-ripple-gradient pointer-events-none absolute top-0 left-0 z-0 -mt-25 -ml-25 size-50 rounded-full"
       style={
         rippleScaleX && rippleScaleY
           ? {
@@ -29,12 +32,14 @@ function Ripple({
               scaleX: rippleScaleX,
               scaleY: rippleScaleY,
               opacity: rippleOpacity,
+              willChange: rippleWillChange,
             }
           : {
               x: rippleX,
               y: rippleY,
               scale: rippleScale,
               opacity: rippleOpacity,
+              willChange: rippleWillChange,
             }
       }
     />

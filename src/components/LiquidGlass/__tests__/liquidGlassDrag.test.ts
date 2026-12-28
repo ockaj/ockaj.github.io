@@ -8,6 +8,7 @@ import {
   computeAnisotropicStretch,
   createGlassGestureEngine,
 } from "../internal/glassGestureEngine";
+import { computeRippleProximity } from "../internal/useRipple";
 import { glassFeel } from "../internal/config";
 
 describe("LiquidGlass gesture physics engine, surface resolution, and stretch math", () => {
@@ -425,6 +426,40 @@ describe("LiquidGlass gesture physics engine, surface resolution, and stretch ma
 
       const outsideShadow = computeReactiveSheenBoxShadow(500, 500, 1, 140, 44);
       expect(outsideShadow).toContain("-0.49px -0.49px");
+    });
+  });
+
+  describe("computeRippleProximity", () => {
+    const bounds = { left: 100, top: 50, right: 240, bottom: 94 };
+
+    it("returns 1 inside and along every border of the target bounds", () => {
+      expect(computeRippleProximity(170, 72, bounds, 90)).toBe(1);
+      expect(computeRippleProximity(100, 50, bounds, 90)).toBe(1);
+      expect(computeRippleProximity(240, 94, bounds, 90)).toBe(1);
+    });
+
+    it("decays monotonically with Gaussian tail outside bounds and snaps to 0 past cutoff", () => {
+      const near = computeRippleProximity(270, 72, bounds, 90);
+      const mid = computeRippleProximity(330, 72, bounds, 90);
+      const diagonal = computeRippleProximity(320, 174, bounds, 90);
+      const far = computeRippleProximity(600, 72, bounds, 90);
+
+      expect(near).toBeCloseTo(Math.exp(-0.5 * (30 / 90) ** 2), 6);
+      expect(mid).toBeCloseTo(Math.exp(-0.5), 6);
+      expect(diagonal).toBeCloseTo(
+        Math.exp(-0.5 * (Math.hypot(80, 80) / 90) ** 2),
+        6,
+      );
+      expect(near).toBeGreaterThan(mid);
+      expect(mid).toBeGreaterThan(diagonal);
+      expect(diagonal).toBeGreaterThan(0);
+      expect(far).toBe(0);
+    });
+
+    it("returns 0 outside bounds when falloffPx is zero or negative", () => {
+      expect(computeRippleProximity(241, 72, bounds, 0)).toBe(0);
+      expect(computeRippleProximity(241, 72, bounds, -20)).toBe(0);
+      expect(computeRippleProximity(170, 72, bounds, 0)).toBe(1);
     });
   });
 });

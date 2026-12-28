@@ -741,9 +741,12 @@ p {
 
 .liquid-glass-ripple-gradient {
   background-image: radial-gradient(
-    circle,
+    circle closest-side,
     rgb(255 255 255 / 1) 0%,
-    rgb(255 255 255 / 0.7) 50%,
+    rgb(255 255 255 / 0.86) 24%,
+    rgb(255 255 255 / 0.56) 48%,
+    rgb(255 255 255 / 0.25) 70%,
+    rgb(255 255 255 / 0.07) 86%,
     rgb(255 255 255 / 0) 100%
   );
 }
