@@ -4,6 +4,7 @@ import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import eslintReact from "@eslint-react/eslint-plugin";
+import reactYouMightNotNeedAnEffect from "eslint-plugin-react-you-might-not-need-an-effect";
 import reactGoogleTranslate from "eslint-plugin-react-google-translate";
 import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
@@ -30,7 +31,8 @@ export default defineConfig(
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
-      eslintReact.configs["recommended-typescript"],
+      eslintReact.configs["strict-typescript"],
+      reactYouMightNotNeedAnEffect.configs.recommended,
       sonarjs.configs.recommended,
       reactGoogleTranslate.configs.recommended,
       eslintPluginTailwindcss.configs["flat/recommended"] ||

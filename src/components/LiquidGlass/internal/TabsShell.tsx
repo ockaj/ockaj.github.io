@@ -1,4 +1,5 @@
 import {
+  useMemo,
   useRef,
   type CSSProperties,
   type HTMLAttributes,
@@ -95,38 +96,58 @@ function TabsProviderBody({
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
 
-  const contextValue: TabsContextValue = {
-    state: {
+  const contextValue = useMemo<TabsContextValue>(
+    () => ({
+      state: {
+        variant,
+        orientation,
+        isMobileNav,
+        isTouchDevice,
+        roundedClass: effectiveRoundedClass,
+        highlightClassName,
+        highlightStyle,
+        role,
+        prefersReducedMotion,
+        disableAnimation,
+      },
+      actions: {
+        registerTab: controller.registerTab,
+        pressTab: controller.pressTab,
+        releaseTab: controller.releaseTab,
+        cancelTabPress: controller.cancelTabPress,
+        leaveTab: controller.leaveTab,
+        hoverTab: controller.hoverTab,
+        selectTab: controller.selectTab,
+        notifyLayoutComplete: controller.notifyLayoutComplete,
+        onChange,
+      },
+      meta: {
+        store: controller.store,
+        layoutId,
+        scaleX,
+        scaleY,
+        ripple,
+      },
+    }),
+    [
       variant,
       orientation,
       isMobileNav,
       isTouchDevice,
-      roundedClass: effectiveRoundedClass,
+      effectiveRoundedClass,
       highlightClassName,
       highlightStyle,
       role,
       prefersReducedMotion,
       disableAnimation,
-    },
-    actions: {
-      registerTab: controller.registerTab,
-      pressTab: controller.pressTab,
-      releaseTab: controller.releaseTab,
-      cancelTabPress: controller.cancelTabPress,
-      leaveTab: controller.leaveTab,
-      hoverTab: controller.hoverTab,
-      selectTab: controller.selectTab,
-      notifyLayoutComplete: controller.notifyLayoutComplete,
+      controller,
       onChange,
-    },
-    meta: {
-      store: controller.store,
       layoutId,
       scaleX,
       scaleY,
       ripple,
-    },
-  };
+    ],
+  );
 
   const handleContainerMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     controller.recordPointerMove(e.clientX, e.clientY, performance.now());

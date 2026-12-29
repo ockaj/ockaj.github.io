@@ -146,7 +146,6 @@ export function DraggableTabButton({
   );
 
   const buttonProps = mergeProps<"button">(rest, {
-    type: "button",
     disabled,
     onClick: selectOption,
     onPointerDown: handlePointerDown,
@@ -171,7 +170,7 @@ export function DraggableTabButton({
   });
 
   return (
-    <button ref={buttonRef} {...buttonProps}>
+    <button ref={buttonRef} {...buttonProps} type="button">
       {children}
     </button>
   );

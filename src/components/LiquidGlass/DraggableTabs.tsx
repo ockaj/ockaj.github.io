@@ -2,6 +2,7 @@ import {
   createContext,
   use,
   useLayoutEffect,
+  useMemo,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -182,24 +183,27 @@ function DraggableTabs<T extends TabValue>({
   const shouldSuppressClickCapture = () =>
     Boolean(isDraggable && bridgeRef.current?.consumeDragClickSuppression());
 
-  const draggableContextValue: DraggableTabsContextValue = {
-    isDraggable,
-    bridge: isDraggable
-      ? {
-          registerTabElement: (val, el) => {
-            bridgeRef.current?.registerTabElement(val, el);
-          },
-          measureTabs: () => {
-            bridgeRef.current?.measureTabs();
-          },
-          handleTabPointerDown: (val, e) =>
-            bridgeRef.current?.handleTabPointerDown(val, e) ?? false,
-          consumeDragClickSuppression: () =>
-            bridgeRef.current?.consumeDragClickSuppression() ?? false,
-          isGrabActive: () => bridgeRef.current?.isGrabActive() ?? false,
-        }
-      : NOOP_BRIDGE,
-  };
+  const draggableContextValue = useMemo<DraggableTabsContextValue>(
+    () => ({
+      isDraggable,
+      bridge: isDraggable
+        ? {
+            registerTabElement: (val, el) => {
+              bridgeRef.current?.registerTabElement(val, el);
+            },
+            measureTabs: () => {
+              bridgeRef.current?.measureTabs();
+            },
+            handleTabPointerDown: (val, e) =>
+              bridgeRef.current?.handleTabPointerDown(val, e) ?? false,
+            consumeDragClickSuppression: () =>
+              bridgeRef.current?.consumeDragClickSuppression() ?? false,
+            isGrabActive: () => bridgeRef.current?.isGrabActive() ?? false,
+          }
+        : NOOP_BRIDGE,
+    }),
+    [isDraggable],
+  );
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
 

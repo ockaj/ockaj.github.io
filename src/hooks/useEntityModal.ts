@@ -1,4 +1,4 @@
-import { useState, useEffect, startTransition } from "react";
+import { useState, useEffect, useEffectEvent, startTransition } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { resolveSectionFromHash } from "../utils/sectionResolution";
 import { safeReplaceState } from "./useAppNavigation";
@@ -134,16 +134,20 @@ export function useEntityModal<
   const fallbackHash = options?.fallbackHash;
 
   // Repair browser history if active modal hash does not match an existing entity
+  const validateActiveModal = useEffectEvent((modal: string | null) => {
+    if (!modal || !modal.startsWith(normalizedPrefix)) return;
+    const id = modal.slice(normalizedPrefix.length);
+    if (!id || resolveEntity(lookup, id) !== null) return;
+    useAppStore.getState().closeModal();
+    safeReplaceState(resolveEntityFallbackHash(normalizedPrefix, fallbackHash));
+  });
+
   useEffect(() => {
-    if (activeId && !selected) {
-      useAppStore.getState().closeModal();
-      const targetHash = resolveEntityFallbackHash(
-        normalizedPrefix,
-        fallbackHash,
-      );
-      safeReplaceState(targetHash);
-    }
-  }, [activeId, selected, fallbackHash, normalizedPrefix]);
+    validateActiveModal(useAppStore.getState().activeModal);
+    return useAppStore.subscribe((state) => {
+      validateActiveModal(state.activeModal);
+    });
+  }, []);
 
   const open = (target: T | IdentifiableEntity | string | number) => {
     const modalId = formatEntityModalId(normalizedPrefix, target);

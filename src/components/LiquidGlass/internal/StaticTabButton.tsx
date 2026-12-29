@@ -304,7 +304,6 @@ export function StaticTabButton({
   );
 
   const buttonProps = mergeProps<"button">(rest, {
-    type: "button",
     disabled,
     onClick: selectOption,
     onPointerDown: handlePointerDown,
@@ -324,7 +323,7 @@ export function StaticTabButton({
   });
 
   return (
-    <button ref={buttonRef} {...buttonProps}>
+    <button ref={buttonRef} {...buttonProps} type="button">
       {outerHighlightStyle ? (
         <TabHighlight
           layoutId={layoutId}

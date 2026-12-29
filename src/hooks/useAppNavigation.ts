@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useRef, startTransition } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  startTransition,
+} from "react";
 import { useAppStore, selectIsAnyModalOpen } from "../store/useAppStore";
 import {
   SECTION_IDS,
@@ -619,6 +625,14 @@ export function useOverlay(
   const onOverlayClose = useEffectEvent(onClose);
   const previousHashRef = useRef<string | null>(null);
   const activeHashRef = useRef<string | null>(null);
+  const isOpenRef = useRef(isOpen);
+
+  useLayoutEffect(() => {
+    isOpenRef.current = isOpen;
+    return () => {
+      isOpenRef.current = false;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -640,10 +654,6 @@ export function useOverlay(
     }
 
     activeHashRef.current = targetHash;
-  }, [isOpen, hashId]);
-
-  useEffect(() => {
-    if (!isOpen) return;
 
     const handleHashSync = () => {
       const currentTarget = activeHashRef.current;
@@ -657,6 +667,8 @@ export function useOverlay(
 
     return () => {
       window.removeEventListener("popstate", handleHashSync);
+      if (isOpenRef.current) return;
+
       const lastTarget = activeHashRef.current;
       activeHashRef.current = null;
 
@@ -671,7 +683,7 @@ export function useOverlay(
         safeReplaceState(fallbackHash);
       }
     };
-  }, [isOpen]);
+  }, [isOpen, hashId]);
 }
 
 export interface ModalController {

@@ -132,6 +132,13 @@ function LazySection({
     getInitialLoadPhase(id),
   );
   const isLoading = useAppStore((state) => state.isLoading);
+  const shouldLoadForActiveSection = useAppStore(
+    (state) =>
+      loadPhase === "idle" && !state.isLoading && state.activeSection === id,
+  );
+  if (loadPhase === "idle" && shouldLoadForActiveSection) {
+    setLoadPhase("loading");
+  }
   const hasLoaded = loadPhase !== "idle";
   const isContentReady = loadPhase === "ready";
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -148,23 +155,14 @@ function LazySection({
 
     const rootMargin = getConnectionRootMargin();
 
-    const beginLoading = () => {
-      startTransition(() => {
-        setLoadPhase(transitionToLoading);
-      });
-    };
-
-    if (useAppStore.getState().activeSection === id) {
-      beginLoading();
-      return;
-    }
-
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (entry?.isIntersecting) {
           observer.disconnect();
-          beginLoading();
+          startTransition(() => {
+            setLoadPhase(transitionToLoading);
+          });
         }
       },
       { rootMargin },
@@ -172,17 +170,10 @@ function LazySection({
 
     observer.observe(el);
 
-    const unsubscribe = useAppStore.subscribe((state) => {
-      if (state.activeSection === id) {
-        beginLoading();
-      }
-    });
-
     return () => {
       observer.disconnect();
-      unsubscribe();
     };
-  }, [id, hasLoaded, isLoading]);
+  }, [hasLoaded, isLoading]);
 
   const containerStyle = isContentReady
     ? undefined
