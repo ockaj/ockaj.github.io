@@ -17,7 +17,7 @@ Mechanical test structure (`describe`/`it`, no `.only`/`.skip`, boundary coverag
   - **Browser seams & failure paths:** SSR missing globals, Safari/WebKit `SecurityError` (`history`, `localStorage`), listener deduplication and rAF-unsubscribe races (`useMediaQuery`, `useResizeObserver`, `idleCallback`, `domTranslatePatch`), and virtual-click classification (`virtualClick`).
   - **Content & binary pipelines:** MDX frontmatter/metadata compilation, legacy frontmatter parsers, and gzipped ASCII/tint payload dimensions (`articles`, `caseStudies`, `TulipAsciiPlayer`).
 - **Playwright (`e2e/`):**
-  - Real browser contracts unit tests cannot observe: WCAG 2.1 AA (`axe-core`) and ARIA IDREFs, keyboard flows (`Enter`/`Space`/`Escape`, `B-P-M-N` hotkey), Core Web Vitals and performance budgets (CLS `< 0.05`, LCP, INP, frame-1 render stability), real mouse/CDP touchscreen drag physics and `touch-action`, drawer scrollability, and restricted-`localStorage` startup.
+  - Real browser contracts unit tests cannot observe: WCAG 2.1 AA (`axe-core`) and ARIA IDREFs, keyboard flows (`Enter`/`Space`/`Escape`, `B-P-M-N` hotkey), Core Web Vitals and performance budgets (CLS `< 0.05`, LCP, INP, frame-1 render stability), responsive viewport overflow, nested or opaque-surface `backdrop-filter` blur, real mouse/CDP touchscreen drag physics and `touch-action`, drawer scrollability, and restricted-`localStorage` startup.
 
 ## Low-Value Tests to Omit or Delete
 

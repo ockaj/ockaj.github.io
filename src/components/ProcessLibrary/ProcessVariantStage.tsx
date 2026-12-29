@@ -2,10 +2,7 @@ import { useRef } from "react";
 import { m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
-import {
-  useIsMobile,
-  usePrefersReducedMotion,
-} from "../../hooks/useMediaQuery";
+import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { subscribeResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
@@ -262,7 +259,6 @@ function ProcessVariantStage({
   badges = true,
 }: Readonly<ProcessVariantStageProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const isMobile = useIsMobile();
 
   const openModeLightbox = (mode: ProcessViewMode) => {
     const item = getProcessItem(topic.id, mode);
@@ -303,7 +299,7 @@ function ProcessVariantStage({
             tabIndex={-1}
             ariaLabel={`Expand diagram: ${topic.title}`}
             variant="elevated"
-            blur={!isMobile}
+            blur={false}
             roundedClass="rounded-full sm:rounded-lg"
             className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
             innerClassName="flex items-center justify-center sm:gap-1.5"

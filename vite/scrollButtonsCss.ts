@@ -22,8 +22,6 @@ export const SCROLL_BUTTONS_CSS = /* css */ `
     background-repeat: no-repeat;
     background-position: center;
     background-size: 14px 14px;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
     cursor: pointer;
     transition:
