@@ -22,12 +22,12 @@ function ProcessMobileControls() {
     PROCESS_TOPICS.length === 0 || activeIndex >= PROCESS_TOPICS.length - 1;
   const activePosition = activeIndex + 1;
   return (
-    <div className="flex w-full justify-center">
+    <div className="flex w-full items-center justify-center gap-2.5">
       <StaticGlass
         as="div"
         roundedClass="rounded-full"
-        className="px-2.5 py-2"
-        innerClassName="flex items-center gap-3.5"
+        className="p-1.5"
+        innerClassName="flex items-center gap-1"
       >
         <LiquidGlassButton
           variant="toolbar"
@@ -41,16 +41,10 @@ function ProcessMobileControls() {
           <ChevronLeft size={20} />
         </LiquidGlassButton>
 
-        <span
-          data-no-skeleton=""
-          className="flex items-center gap-1 px-1.5 font-body text-sm leading-none tabular-nums select-none"
-        >
-          <span className="font-bold text-accent">{activePosition}</span>
-          <span className="font-medium text-muted/40">/</span>
-          <span className="font-medium text-muted/60">
-            {PROCESS_TOPICS.length}
-          </span>
-        </span>
+        <div
+          className="mx-0.5 h-4 w-px rounded-full bg-white/15"
+          aria-hidden="true"
+        />
 
         <LiquidGlassButton
           variant="toolbar"
@@ -63,6 +57,24 @@ function ProcessMobileControls() {
         >
           <ChevronRight size={20} />
         </LiquidGlassButton>
+      </StaticGlass>
+
+      <StaticGlass
+        as="div"
+        roundedClass="rounded-full"
+        className="flex h-14 items-center px-4"
+        innerClassName="flex items-center"
+      >
+        <span
+          data-no-skeleton=""
+          className="flex items-center gap-1 font-body text-sm leading-none tabular-nums select-none"
+        >
+          <span className="font-bold text-accent">{activePosition}</span>
+          <span className="font-medium text-muted/40">/</span>
+          <span className="font-medium text-muted/60">
+            {PROCESS_TOPICS.length}
+          </span>
+        </span>
       </StaticGlass>
     </div>
   );

@@ -299,7 +299,8 @@ p {
 
 /* Reduce backdrop filter blur cost while actively scrolling on mobile */
 @media (max-width: 767px) and (prefers-reduced-transparency: no-preference) {
-  .navbar-capsule[data-scrolling="true"] {
+  .navbar-capsule[data-scrolling="true"],
+  [data-scrolling="true"] .navbar-glass-btn {
     --tw-backdrop-blur: blur(3px);
     -webkit-backdrop-filter: blur(3px) saturate(150%);
     backdrop-filter: blur(3px) saturate(150%);
@@ -885,6 +886,18 @@ p {
     hsl(var(--surface) / 0.35)
   );
   transition: background-color 300ms ease-out;
+}
+
+.liquid-glass-btn-glass:where(.navbar-glass-btn) {
+  background-color: hsl(var(--surface) / 0.4);
+  transition:
+    background-color 300ms ease-out,
+    backdrop-filter 260ms var(--ease-expo-out),
+    -webkit-backdrop-filter 260ms var(--ease-expo-out);
+}
+
+.liquid-glass-btn-glass:where([data-scrolled="true"]) {
+  background-color: hsl(var(--surface) / 0.6);
 }
 
 .liquid-glass-btn-glass:active:not(:disabled, [aria-disabled="true"]) {
