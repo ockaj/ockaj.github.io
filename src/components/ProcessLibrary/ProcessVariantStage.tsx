@@ -2,7 +2,10 @@ import { useRef } from "react";
 import { m } from "motion/react";
 import { Maximize2 } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
-import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import {
+  useIsMobile,
+  usePrefersReducedMotion,
+} from "../../hooks/useMediaQuery";
 import { subscribeResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
@@ -259,6 +262,7 @@ function ProcessVariantStage({
   badges = true,
 }: Readonly<ProcessVariantStageProps>) {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobile();
 
   const openModeLightbox = (mode: ProcessViewMode) => {
     const item = getProcessItem(topic.id, mode);
@@ -298,12 +302,13 @@ function ProcessVariantStage({
             onClick={() => openModeLightbox(activeViewMode)}
             tabIndex={-1}
             ariaLabel={`Expand diagram: ${topic.title}`}
-            variant="clear"
+            variant="elevated"
+            blur={!isMobile}
             roundedClass="rounded-full sm:rounded-lg"
             className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
             innerClassName="flex items-center justify-center sm:gap-1.5"
           >
-            <Maximize2 size={14} className="shrink-0 text-accent" />
+            <Maximize2 size={14} className="shrink-0 text-text-primary" />
             <span className="hidden sm:inline">Expand Diagram</span>
           </LiquidGlassButton>
         </div>
