@@ -147,13 +147,13 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
         onChange={onTabChange}
         layoutId="active-viewer-tab"
         aria-label="CV view format"
-        className="isolate flex items-center gap-0.5 rounded-full bg-surface/90 p-1.5 shadow-inset-border"
+        className="isolate grid grid-cols-2 items-center gap-0.5 rounded-full bg-surface/90 p-1 shadow-inset-border"
       >
         <DraggableTab
           id="tab-pdf"
           value="pdf"
           aria-controls="tabpanel-pdf"
-          className="relative z-10 rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+          className="relative z-10 inline-flex toolbar-item-h items-center justify-center rounded-full px-4 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
           activeClassName="text-text-primary"
         >
           <span>PDF Document</span>
@@ -162,7 +162,7 @@ function PdfModalTabs({ activeTab, onTabChange }: Readonly<PdfModalTabsProps>) {
           id="tab-interactive"
           value="interactive"
           aria-controls="tabpanel-interactive"
-          className="relative z-10 rounded-full px-4 py-2 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+          className="relative z-10 inline-flex toolbar-item-h items-center justify-center rounded-full px-4 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
           activeClassName="text-text-primary"
         >
           <span>Interactive CV</span>

@@ -28,7 +28,7 @@ function ProcessCardHeader({
     "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
     isMobile
       ? "h-7 px-6 before:absolute before:inset-x-0 before:-inset-y-2"
-      : "h-9 px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-bg",
+      : "toolbar-item-h px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-bg",
   );
 
   return (
@@ -68,7 +68,7 @@ function ProcessCardHeader({
           }
           variant="segmented"
           aria-label="Diagram view mode"
-          className="segmented-tabs"
+          className="segmented-tabs inline-grid grid-cols-2"
         >
           {PROCESS_VIEW_MODES.map(({ value, label }) => (
             <Tab

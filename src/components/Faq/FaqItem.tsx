@@ -55,7 +55,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
       >
         <div data-no-skeleton="" className="px-5 py-4 md:px-6 md:py-5">
           <Accordion.Header className="m-0 flex w-full p-0 font-normal">
-            <Accordion.Trigger className="group/trigger flex min-h-11 w-full cursor-pointer items-center gap-3 text-left font-display text-lg font-normal text-balance wrap-anywhere text-text-primary transition-colors duration-200 select-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none md:text-xl">
+            <Accordion.Trigger className="group/trigger flex control-min-h w-full cursor-pointer items-center gap-3 text-left font-display text-lg font-normal text-balance wrap-anywhere text-text-primary transition-colors duration-200 select-none focus-visible:rounded-lg focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none md:text-xl">
               <span className="flex shrink-0 items-center justify-center text-muted/65 transition-transform duration-300 ease-out group-data-panel-open/trigger:rotate-90 group-data-panel-open/trigger:text-accent motion-reduce:transition-none">
                 <ChevronRight size={16} aria-hidden="true" />
               </span>
@@ -87,7 +87,7 @@ export function FaqItem({ item }: Readonly<FaqItemProps>) {
                     }
                     onFocus={() => handlePreloadAction(item.actionLink?.action)}
                     roundedClass="rounded-full"
-                    className="group/action-btn control-min-h flex cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary transition-colors pill-icon-start"
+                    className="group/action-btn flex control-min-h cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold text-text-primary transition-colors pill-icon-start"
                     ariaLabel={item.actionLink.label}
                   >
                     <span className="flex items-center gap-2">

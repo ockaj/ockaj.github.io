@@ -50,7 +50,7 @@ function Footer({ inert }: Readonly<{ inert?: boolean }>) {
               onPointerEnter={handleBpmnPreload}
               onPointerDown={handleBpmnPreload}
               onFocus={handleBpmnPreload}
-              className="p-optical-compact-3 text-sm pill-icon-start"
+              className="control-min-h p-optical-compact-2.5 text-sm pill-icon-start"
               ariaLabel="Open portfolio BPMN process map"
             >
               <span className="flex items-center gap-1.5">
@@ -62,7 +62,7 @@ function Footer({ inert }: Readonly<{ inert?: boolean }>) {
 
           <LiquidGlassButton
             onClick={scrollToTop}
-            className="group/top-btn p-optical-compact-3 text-sm pill-icon-start"
+            className="group/top-btn control-min-h p-optical-compact-2.5 text-sm pill-icon-start"
             ariaLabel="Scroll back to top"
           >
             <span className="flex items-center gap-1.5">

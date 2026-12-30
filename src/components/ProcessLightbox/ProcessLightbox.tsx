@@ -150,12 +150,14 @@ function LightboxFooter({
     reduced: prefersReducedMotion,
   };
 
+  const desktopOpacityClass = isZoomed ? "opacity-35" : "opacity-100";
+
   return (
     <div
       className={
         isMobile
           ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/85 via-bg/35 to-transparent px-5 pt-8 pb-safe-6"
-          : "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5"
+          : `pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5 transition-opacity duration-200 ${desktopOpacityClass}`
       }
     >
       {isMobile && viewMode && onViewModeChange ? (
@@ -176,16 +178,11 @@ function LightboxFooter({
           />
         </div>
       ) : null}
-      <Dialog.Title
-        id="lightbox-title"
-        className={
-          isMobile
-            ? "sr-only"
-            : "mb-1 text-base font-semibold text-balance text-text-primary"
-        }
-      >
-        {title}
-      </Dialog.Title>
+      {isMobile ? (
+        <Dialog.Title id="lightbox-title" className="sr-only">
+          {title}
+        </Dialog.Title>
+      ) : null}
       <Dialog.Description
         className={
           isMobile
@@ -306,6 +303,7 @@ function ProcessLightbox({
         >
           {/* Floating Island Control Panel inside context to use useControls */}
           <LightboxControls
+            title={item.title}
             isMobile={isMobile}
             prefersReducedMotion={prefersReducedMotion}
             viewMode={item.mode}

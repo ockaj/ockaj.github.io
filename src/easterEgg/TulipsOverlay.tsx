@@ -62,7 +62,7 @@ export default function TulipsOverlay() {
                       <LiquidGlassButton
                         blur={false}
                         ariaLabel="Zatvoriť"
-                        className="size-11 p-0"
+                        className="control-size p-0"
                       >
                         <X size={16} />
                       </LiquidGlassButton>

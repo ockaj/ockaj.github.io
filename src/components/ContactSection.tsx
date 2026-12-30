@@ -64,7 +64,7 @@ function ContactSection() {
                 <LiquidGlassButton
                   variant="tinted"
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end pill-icon-start sm:w-auto sm:p-optical-pill-4 sm:text-base"
+                  className="group/email-btn w-full justify-center p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end pill-icon-start sm:w-auto sm:p-optical-pill-3 sm:text-base"
                   ariaLabel={`Send email to ${CONTACT_EMAIL}`}
                 >
                   <span className="flex w-full items-center justify-center gap-2">
@@ -88,7 +88,7 @@ function ContactSection() {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/social-btn flex-1 p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end pill-icon-start sm:flex-initial sm:p-optical-pill-4"
+                    className="group/social-btn flex-1 p-optical-pill-3.5 text-sm whitespace-nowrap pill-icon-end pill-icon-start sm:flex-initial sm:p-optical-pill-3"
                     ariaLabel={`Visit ${social.label}`}
                   >
                     <span className="flex w-full items-center justify-center gap-2">

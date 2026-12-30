@@ -37,7 +37,7 @@ export function LightboxModeSwitch({
         layoutId="lightbox-view-mode-pill"
         variant="capsule"
         aria-label="Diagram view mode"
-        className="inline-flex items-center select-none"
+        className="grid grid-cols-2 items-center select-none"
       >
         {PROCESS_VIEW_MODES.map(({ value, label }) => (
           <Tab
@@ -55,6 +55,7 @@ export function LightboxModeSwitch({
 }
 
 interface LightboxControlsProps {
+  title?: string;
   isMobile: boolean;
   prefersReducedMotion: boolean;
   viewMode?: ProcessViewMode;
@@ -62,6 +63,7 @@ interface LightboxControlsProps {
 }
 
 function LightboxControls({
+  title,
   isMobile,
   prefersReducedMotion,
   viewMode,
@@ -121,6 +123,15 @@ function LightboxControls({
         <div className="hidden md:block" />
       )}
 
+      {!isMobile && title ? (
+        <Dialog.Title
+          id="lightbox-title"
+          className="pointer-events-none absolute left-1/2 hidden max-w-xs -translate-x-1/2 truncate text-center text-sm font-semibold tracking-tight text-text-primary/95 md:block lg:max-w-md"
+        >
+          {title}
+        </Dialog.Title>
+      ) : null}
+
       <div
         role="toolbar"
         aria-label="Diagram controls"
@@ -146,8 +157,9 @@ function LightboxControls({
             data-toolbar-item=""
             disabled={!canZoomOut}
             ariaLabel={canZoomOut ? "Reset zoom" : undefined}
+            title={canZoomOut ? "Reset zoom" : undefined}
             roundedClass="rounded-full"
-            className="notranslate toolbar-h flex w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
+            className="notranslate flex toolbar-h w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
             onClick={() => {
               if (currentScaleRef.current > 1.01) {
                 void resetTransform(animationTime, "easeOutCubic");
@@ -178,27 +190,29 @@ function LightboxControls({
           <LiquidGlassButton
             variant="toolbar"
             onClick={() => {
-              void zoomIn(0.15, animationTime, "easeOutCubic");
+              void zoomOut(0.15, animationTime, "easeOutCubic");
             }}
-            disabled={!canZoomIn}
+            disabled={!canZoomOut}
             roundedClass="rounded-full"
-            className="toolbar-item-size flex items-center justify-center p-0 text-text-primary"
-            ariaLabel="Zoom In"
+            className="flex toolbar-item-size items-center justify-center p-0 text-text-primary"
+            ariaLabel="Zoom Out"
+            title="Zoom Out"
           >
-            <Plus size={16} />
+            <Minus size={16} />
           </LiquidGlassButton>
 
           <LiquidGlassButton
             variant="toolbar"
             onClick={() => {
-              void zoomOut(0.15, animationTime, "easeOutCubic");
+              void zoomIn(0.15, animationTime, "easeOutCubic");
             }}
-            disabled={!canZoomOut}
+            disabled={!canZoomIn}
             roundedClass="rounded-full"
-            className="toolbar-item-size flex items-center justify-center p-0 text-text-primary"
-            ariaLabel="Zoom Out"
+            className="flex toolbar-item-size items-center justify-center p-0 text-text-primary"
+            ariaLabel="Zoom In"
+            title="Zoom In"
           >
-            <Minus size={16} />
+            <Plus size={16} />
           </LiquidGlassButton>
         </InteractiveGlass>
 
@@ -210,6 +224,7 @@ function LightboxControls({
               tint="hsl(var(--bg))"
               data-toolbar-item=""
               ariaLabel="Close lightbox"
+              title="Close"
               className="toolbar-solo-size p-0"
             >
               <X size={16} />

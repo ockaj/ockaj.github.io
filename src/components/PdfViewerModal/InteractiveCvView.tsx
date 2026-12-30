@@ -505,29 +505,29 @@ export function InteractiveCvView({
             </div>
 
             {/* Language Toggler */}
-            <div className="flex items-center self-start md:self-auto">
+            <div className="flex shrink-0 items-center self-start md:self-auto">
               <Tabs
                 value={lang}
                 onChange={onLangChange}
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
-                className="segmented-tabs"
+                className="segmented-tabs inline-grid grid-cols-2"
               >
                 <Tab
                   value="en"
-                  className="relative flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="relative flex toolbar-item-h cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   activeClassName="font-semibold text-text-primary"
                 >
-                  <Languages size={14} />
+                  <Languages size={14} className="shrink-0" />
                   <span>EN</span>
                 </Tab>
                 <Tab
                   value="sk"
-                  className="relative flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="relative flex toolbar-item-h cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                   activeClassName="font-semibold text-text-primary"
                 >
-                  <Languages size={14} />
+                  <Languages size={14} className="shrink-0" />
                   <span>SK</span>
                 </Tab>
               </Tabs>

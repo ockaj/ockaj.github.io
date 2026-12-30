@@ -249,7 +249,7 @@ function Hero() {
               onPointerEnter={handleCvPreload}
               onPointerDown={handleCvPreload}
               onFocus={handleCvPreload}
-              className="w-full p-optical-pill-3.5 pill-icon-start sm:w-auto sm:p-optical-pill-4"
+              className="w-full p-optical-pill-3.5 pill-icon-start sm:w-auto sm:p-optical-pill-3"
               ariaLabel="View CV"
             >
               {CV_BUTTON_ICON}
@@ -258,7 +258,7 @@ function Hero() {
           </span>
           <LiquidGlassButton
             href="#work"
-            className="w-full p-optical-pill-3.5 sm:w-auto sm:p-optical-pill-4"
+            className="w-full p-optical-pill-3.5 sm:w-auto sm:p-optical-pill-3"
             ariaLabel="View Case Studies"
             onClick={handleViewWork}
           >
