@@ -290,7 +290,7 @@ function CvLanguagesSection({
             <span className="font-medium text-text-primary">
               {langItem.name}
             </span>
-            <span className="font-medium text-accent/90 tabular-nums">
+            <span className="font-medium text-accent tabular-nums">
               {langItem.level}
             </span>
           </div>

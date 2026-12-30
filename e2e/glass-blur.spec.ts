@@ -409,7 +409,11 @@ async function auditTulipsOverlay(
 async function auditModalsAndDrawers(
   page: Page,
   label: string,
-  options: { expectCvTabs: boolean; expectBpmn: boolean },
+  options: {
+    expectCvTabs: boolean;
+    expectBpmn: boolean;
+    expectInfoSheet?: boolean;
+  },
 ): Promise<number> {
   const overlayScope = '[role="dialog"], [role="alertdialog"], .drawer-popup';
   let auditedCount = 0;
@@ -458,6 +462,25 @@ async function auditModalsAndDrawers(
     rootSelector: overlayScope,
   });
   auditedCount++;
+  if (options.expectInfoSheet) {
+    const infoTrigger = page.getByRole("button", {
+      name: /Swipe up for details/i,
+    });
+    await expect(infoTrigger).toBeVisible();
+    await infoTrigger.click();
+    const infoSheet = page.locator("#lightbox-info-sheet");
+    await expect(infoSheet).toBeVisible();
+    await expectCleanBackdropBlur(
+      page,
+      `${label} Process Lightbox Info Sheet`,
+      {
+        rootSelector: "#lightbox-info-sheet",
+      },
+    );
+    auditedCount++;
+    await page.getByRole("button", { name: "Close diagram info" }).click();
+    await expect(infoSheet).toBeHidden();
+  }
   await page.keyboard.press("Escape");
   await expect(zoomOutBtn).toBeHidden();
 
@@ -614,8 +637,9 @@ test.describe("LiquidGlass backdrop-filter DOM-tree invariants", () => {
       const audited = await auditModalsAndDrawers(page, "Mobile 375x812", {
         expectCvTabs: false,
         expectBpmn: false,
+        expectInfoSheet: true,
       });
-      expect(audited).toBe(5);
+      expect(audited).toBe(6);
     });
   });
 });

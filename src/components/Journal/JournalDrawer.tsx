@@ -35,7 +35,7 @@ function JournalDrawer({
         >
           <div className="space-y-3">
             <div className="space-y-2 pr-14">
-              <p className="font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+              <p className="font-display text-lg leading-snug tracking-tight text-accent italic md:text-xl">
                 {article.subtitle}
               </p>
 

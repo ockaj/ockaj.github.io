@@ -26,7 +26,7 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
           <div className="space-y-4">
             {/* Category + Title */}
             <div>
-              <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+              <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent italic md:text-xl">
                 {study.category}
               </p>
 
@@ -102,7 +102,7 @@ function CaseStudyCard({ study, onOpen }: Readonly<CardProps>) {
                 onOpen(study);
               }}
               aria-label={`View project: ${study.title}`}
-              className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:rounded-md focus-visible:underline focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+              className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-accent transition-colors duration-200 group-hover:text-text-primary focus-visible:rounded-md focus-visible:underline focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
             >
               <span>View project</span>
               <ChevronRight

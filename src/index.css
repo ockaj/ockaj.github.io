@@ -126,7 +126,7 @@
   );
 }
 
-@media (pointer: fine) {
+@media (pointer: fine) and (not (any-pointer: coarse)) {
   :root {
     --control-size: 2.5rem;
     --toolbar-h: 2.5rem;
@@ -878,6 +878,60 @@ p {
   transition: none;
 }
 
+/* Native @base-ui/react/drawer vertical bottom-sheet transitions (mobile lightbox info sheet) */
+.drawer-sheet-popup {
+  --drawer-bleed: 4rem;
+  contain: layout style paint;
+  margin-bottom: calc(-1 * var(--drawer-bleed));
+  transform: translate3d(
+    0,
+    calc(
+      var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)
+    ),
+    0
+  );
+  transition: transform calc(350ms * var(--drawer-swipe-strength, 1))
+    linear(
+      0,
+      0.1144,
+      0.3208,
+      0.5164,
+      0.6711,
+      0.7831,
+      0.8601,
+      0.9113,
+      0.9445,
+      0.9656,
+      0.9789,
+      0.9871,
+      0.9922,
+      0.9953,
+      0.9972,
+      0.9983,
+      1
+    );
+}
+
+.drawer-sheet-popup[data-starting-style],
+.drawer-sheet-popup[data-ending-style] {
+  transform: translate3d(0, 100%, 0);
+}
+
+.drawer-sheet-popup[data-ending-style] {
+  transition: transform calc(220ms * var(--drawer-swipe-strength, 1))
+    var(--ease-exit);
+}
+
+.drawer-sheet-popup[data-swiping] {
+  transition: none;
+}
+
+.drawer-sheet-inner {
+  padding-bottom: calc(
+    1.5rem + env(safe-area-inset-bottom, 0px) + var(--drawer-bleed, 0px)
+  );
+}
+
 .drawer-backdrop {
   opacity: calc(1 - var(--drawer-swipe-progress, 0));
   transition: opacity calc(220ms * var(--drawer-swipe-strength, 1))
@@ -894,13 +948,16 @@ p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .drawer-popup {
+  .drawer-popup,
+  .drawer-sheet-popup {
     transform: none;
     transition: opacity 150ms ease;
   }
 
   .drawer-popup[data-starting-style],
-  .drawer-popup[data-ending-style] {
+  .drawer-popup[data-ending-style],
+  .drawer-sheet-popup[data-starting-style],
+  .drawer-sheet-popup[data-ending-style] {
     transform: none;
     opacity: 0;
   }
@@ -994,9 +1051,9 @@ p {
 
 .glass-toolbar-btn[aria-pressed="true"],
 .glass-toolbar-btn:is(:active, [data-pressed]):not(
-  :disabled,
-  [aria-disabled="true"]
-) {
+    :disabled,
+    [aria-disabled="true"]
+  ) {
   background-color: rgb(255 255 255 / 0.16);
   transition-duration: 0ms;
 }
@@ -1243,9 +1300,9 @@ p {
   .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]),
   .glass-toolbar-btn[aria-pressed="true"],
   .glass-toolbar-btn:is(:active, [data-pressed]):not(
-    :disabled,
-    [aria-disabled="true"]
-  ) {
+      :disabled,
+      [aria-disabled="true"]
+    ) {
     background-color: rgb(255 255 255 / 0.18);
     background-image: none;
   }
@@ -1452,7 +1509,7 @@ p {
 }
 
 .markdown-prose a:hover {
-  color: hsla(var(--accent), 0.8);
+  color: var(--color-text-primary);
 }
 
 .markdown-prose img {
@@ -1483,7 +1540,7 @@ p {
   padding: 0.625rem 0.375rem;
   font-size: 0.875rem;
   font-weight: 600;
-  color: hsla(var(--accent), 0.9);
+  color: var(--color-accent);
   white-space: nowrap;
 }
 

@@ -139,7 +139,7 @@ export default function LoadingMethodologyChecklist({
                     key={step.label}
                     className="flex h-checklist-slot flex-col justify-center pr-2"
                   >
-                    <span className="mb-0.5 text-sm font-medium text-accent/90 tabular-nums">
+                    <span className="mb-0.5 text-sm font-medium text-accent tabular-nums">
                       Phase {idx + 1} of {BPMN_STEPS.length}
                     </span>
                     <span className="block text-sm leading-snug font-semibold text-pretty text-text-primary">

@@ -20,7 +20,7 @@
   },
   "ProcessLightbox": {
     "publicEntries": ["ProcessLightbox/ProcessLightbox"],
-    "privateEntries": ["LightboxControls", "ZoomableImage"]
+    "privateEntries": ["LightboxControls", "LightboxInfoSheet", "ZoomableImage"]
   },
   "Faq": {
     "publicEntries": ["Faq/Faq"],

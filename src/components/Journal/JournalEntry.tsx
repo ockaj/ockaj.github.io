@@ -21,7 +21,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
         <div className="flex items-center gap-4">
           <Avatar.Root className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white/5 transition-colors duration-300 group-hover:border-accent/30">
             <Avatar.Fallback className="flex size-full items-center justify-center">
-              <FileText size={20} className="text-accent/80" />
+              <FileText size={20} className="text-accent" />
             </Avatar.Fallback>
             {article.image ? (
               <Avatar.Image
@@ -61,7 +61,7 @@ function JournalEntry({ article, onOpen }: Readonly<EntryProps>) {
               onOpen(article);
             }}
             aria-label={`Read article: ${article.title}`}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-accent/80 focus-visible:rounded-md focus-visible:underline focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-accent transition-colors duration-200 group-hover:text-text-primary focus-visible:rounded-md focus-visible:underline focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
           >
             <span>Read</span>
             <ChevronRight

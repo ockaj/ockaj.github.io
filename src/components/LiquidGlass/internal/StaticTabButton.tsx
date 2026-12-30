@@ -264,7 +264,7 @@ export function StaticTabButton({
   const isTabRole = tabRole === "tab";
 
   const outerHighlightClass =
-    `absolute inset-0 z-[-1] pointer-events-none ${effectiveRoundedClass}`.trim();
+    `absolute inset-0 -z-1 pointer-events-none ${effectiveRoundedClass}`.trim();
 
   const outerHighlightStyle = showHighlight
     ? computeOuterHighlightStyle(

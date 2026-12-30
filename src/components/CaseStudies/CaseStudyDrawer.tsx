@@ -24,7 +24,7 @@ function CaseStudyDrawerContent({
     >
       {/* Header */}
       <div className="pr-14">
-        <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent/90 italic md:text-xl">
+        <p className="mb-1.5 font-display text-lg leading-snug tracking-tight text-accent italic md:text-xl">
           {study.category}
         </p>
         <h2

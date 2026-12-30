@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { m, AnimatePresence } from "motion/react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
@@ -8,6 +8,7 @@ import {
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
 import { BaseModal } from "../BaseModal";
+import { ChevronDown } from "../Icons";
 import {
   createDirectionalFadeVariants,
   type DirectionalFadeContext,
@@ -16,6 +17,7 @@ import { SPRING } from "../../utils/springConfig";
 import type { ProcessItem, ProcessViewMode } from "../../data/processItems";
 import ZoomableImage from "./ZoomableImage";
 import LightboxControls, { LightboxModeSwitch } from "./LightboxControls";
+import LightboxInfoSheet from "./LightboxInfoSheet";
 
 interface ProcessLightboxProps {
   open?: boolean;
@@ -87,6 +89,37 @@ const FOOTER_DESCRIPTION_VARIANTS = createDirectionalFadeVariants(
   SPRING.stageDelayed,
 );
 
+interface LightboxMobileSwipeHintProps {
+  hidden: boolean;
+  infoOpen: boolean;
+  onOpenInfo: () => void;
+}
+
+function LightboxMobileSwipeHint({
+  hidden,
+  infoOpen,
+  onOpenInfo,
+}: Readonly<LightboxMobileSwipeHintProps>) {
+  return (
+    <button
+      type="button"
+      onClick={onOpenInfo}
+      aria-hidden={hidden}
+      tabIndex={hidden ? -1 : 0}
+      aria-expanded={infoOpen}
+      aria-controls="lightbox-info-sheet"
+      className={
+        hidden
+          ? "pointer-events-none inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-0 transition-opacity duration-150"
+          : "pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-100 transition-opacity duration-150 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+      }
+    >
+      <ChevronDown size={12} className="rotate-180" />
+      <span>Swipe up for details</span>
+    </button>
+  );
+}
+
 interface LightboxFooterProps {
   itemId: number;
   title: string;
@@ -95,6 +128,9 @@ interface LightboxFooterProps {
   prefersReducedMotion: boolean;
   viewMode?: ProcessViewMode;
   onViewModeChange?: (mode: ProcessViewMode) => void;
+  infoOpen?: boolean;
+  isZoomed?: boolean;
+  onOpenInfo?: () => void;
 }
 
 function LightboxFooter({
@@ -105,6 +141,9 @@ function LightboxFooter({
   prefersReducedMotion,
   viewMode,
   onViewModeChange,
+  infoOpen = false,
+  isZoomed = false,
+  onOpenInfo,
 }: Readonly<LightboxFooterProps>) {
   const transitionContext: DirectionalFadeContext = {
     direction: viewMode === "optimized" ? 1 : -1,
@@ -112,9 +151,25 @@ function LightboxFooter({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5">
+    <div
+      className={
+        isMobile
+          ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/85 via-bg/35 to-transparent px-5 pt-8 pb-safe-6"
+          : "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5"
+      }
+    >
       {isMobile && viewMode && onViewModeChange ? (
-        <div className="notranslate mb-4 flex justify-center" translate="no">
+        <div
+          className="notranslate flex flex-col items-center gap-2"
+          translate="no"
+        >
+          {onOpenInfo ? (
+            <LightboxMobileSwipeHint
+              hidden={infoOpen || isZoomed}
+              infoOpen={infoOpen}
+              onOpenInfo={onOpenInfo}
+            />
+          ) : null}
           <LightboxModeSwitch
             viewMode={viewMode}
             onViewModeChange={onViewModeChange}
@@ -123,27 +178,41 @@ function LightboxFooter({
       ) : null}
       <Dialog.Title
         id="lightbox-title"
-        className="mb-1 text-base font-semibold text-balance text-text-primary"
+        className={
+          isMobile
+            ? "sr-only"
+            : "mb-1 text-base font-semibold text-balance text-text-primary"
+        }
       >
         {title}
       </Dialog.Title>
-      <Dialog.Description className="relative overflow-hidden text-sm text-pretty text-muted">
+      <Dialog.Description
+        className={
+          isMobile
+            ? "sr-only"
+            : "relative overflow-hidden text-sm text-pretty text-muted"
+        }
+      >
         <AnimatePresence
           mode="popLayout"
           initial={false}
           custom={transitionContext}
         >
-          <m.span
-            key={itemId}
-            custom={transitionContext}
-            variants={FOOTER_DESCRIPTION_VARIANTS}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            className="block"
-          >
-            {description}
-          </m.span>
+          {isMobile ? (
+            <span key="mobile-sr">{description}</span>
+          ) : (
+            <m.span
+              key={itemId}
+              custom={transitionContext}
+              variants={FOOTER_DESCRIPTION_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              className="block"
+            >
+              {description}
+            </m.span>
+          )}
         </AnimatePresence>
       </Dialog.Description>
     </div>
@@ -163,12 +232,21 @@ function ProcessLightbox({
   useOverlay(open, onClose, `lightbox-${item.id}`);
 
   const isMobile = useIsMobile();
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const effectiveInfoOpen = open && isMobile && infoOpen;
+
+  const handleClose = () => {
+    setInfoOpen(false);
+    setIsZoomed(false);
+    onClose();
+  };
 
   return (
     <BaseModal
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       onExitComplete={onExitComplete}
       portalKey="lightbox-portal"
       viewportClassName="pointer-events-none fixed inset-y-0 left-0 z-100 flex w-dvw touch-none items-center justify-center p-0 md:p-6"
@@ -222,6 +300,7 @@ function ProcessLightbox({
               (containerRef.current.dataset.zoomed === "true") !== zoomed
             ) {
               containerRef.current.dataset.zoomed = String(zoomed);
+              setIsZoomed(zoomed);
             }
           }}
         >
@@ -249,7 +328,7 @@ function ProcessLightbox({
         </TransformWrapper>
       </div>
 
-      {/* Bottom text info overlay */}
+      {/* Bottom text info overlay (desktop) / mode switch + swipe hint (mobile) */}
       <LightboxFooter
         itemId={item.id}
         title={item.title}
@@ -258,7 +337,23 @@ function ProcessLightbox({
         prefersReducedMotion={prefersReducedMotion}
         viewMode={item.mode}
         onViewModeChange={onViewModeChange}
+        infoOpen={effectiveInfoOpen}
+        isZoomed={isZoomed}
+        onOpenInfo={() => setInfoOpen(true)}
       />
+
+      {/* Native Base UI vertical bottom sheet with swipe-up area and detents */}
+      {isMobile ? (
+        <LightboxInfoSheet
+          open={effectiveInfoOpen}
+          swipeDisabled={isZoomed}
+          title={item.title}
+          description={item.description}
+          mode={item.mode}
+          specTags={item.specTags}
+          onOpenChange={setInfoOpen}
+        />
+      ) : null}
     </BaseModal>
   );
 }
