@@ -25,10 +25,11 @@ type ProcessViewModesMap = {
 
 export interface ProcessState {
   activeTopicId: number;
+  lastScrollBehavior: "smooth" | "instant";
   viewModes: ProcessViewModesMap;
 
   // Actions
-  selectTopic: (id: number) => void;
+  selectTopic: (id: number, options?: { instant?: boolean }) => void;
   selectPreviousTopic: () => void;
   selectNextTopic: () => void;
   setViewMode: (topicId: number, mode: ProcessViewMode) => void;
@@ -93,14 +94,18 @@ const initial = getInitialTopicIdAndModes();
 
 export const useProcessStore = create<ProcessState>((set) => ({
   activeTopicId: initial.topicId,
+  lastScrollBehavior: "smooth",
   viewModes: initial.viewModes,
 
-  selectTopic: (id: number) =>
+  selectTopic: (id: number, options?: { instant?: boolean }) =>
     set((state) => {
       if (!PROCESS_TOPIC_MAP.has(id) || state.activeTopicId === id) {
         return state;
       }
-      return { activeTopicId: id };
+      return {
+        activeTopicId: id,
+        lastScrollBehavior: options?.instant ? "instant" : "smooth",
+      };
     }),
 
   selectPreviousTopic: () =>
@@ -109,7 +114,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
       if (currentIndex === undefined || currentIndex <= 0) return state;
 
       const prevTopic = PROCESS_TOPICS[currentIndex - 1];
-      return { activeTopicId: prevTopic.id };
+      return { activeTopicId: prevTopic.id, lastScrollBehavior: "smooth" };
     }),
 
   selectNextTopic: () =>
@@ -123,7 +128,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
       }
 
       const nextTopic = PROCESS_TOPICS[currentIndex + 1];
-      return { activeTopicId: nextTopic.id };
+      return { activeTopicId: nextTopic.id, lastScrollBehavior: "smooth" };
     }),
 
   setViewMode: (topicId: number, mode: ProcessViewMode) =>
@@ -146,11 +151,13 @@ export const useProcessStore = create<ProcessState>((set) => ({
       if (!PROCESS_TOPIC_MAP.has(resolved.topicId)) return state;
 
       let nextTopicId = state.activeTopicId;
+      let nextScrollBehavior = state.lastScrollBehavior;
       let nextViewModes = state.viewModes;
       let changed = false;
 
       if (state.activeTopicId !== resolved.topicId) {
         nextTopicId = resolved.topicId;
+        nextScrollBehavior = "smooth";
         changed = true;
       }
 
@@ -166,6 +173,7 @@ export const useProcessStore = create<ProcessState>((set) => ({
       return changed
         ? {
             activeTopicId: nextTopicId,
+            lastScrollBehavior: nextScrollBehavior,
             viewModes: nextViewModes,
           }
         : state;

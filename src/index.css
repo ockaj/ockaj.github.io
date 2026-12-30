@@ -174,6 +174,15 @@ html {
   overflow-y: auto;
 }
 
+html.boneyard-capture {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+
+html.boneyard-capture::-webkit-scrollbar {
+  display: none;
+}
+
 body {
   @apply bg-bg font-body leading-normal text-text-primary;
   letter-spacing: 0em;
@@ -643,12 +652,12 @@ p {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @supports ((animation-timeline: view()) and (animation-range: cover)) {
     .carousel-slide-scroll {
       transition-property: none;
       animation: carousel-slide-focus linear both;
       animation-timeline: view(inline);
-      animation-range: entry 0% exit 100%;
+      animation-range: cover;
     }
   }
 }

@@ -27,7 +27,7 @@ function ProcessCardHeader({
   const tabClassName = cn(
     "relative flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium tracking-wide text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none",
     isMobile
-      ? "h-7 px-6 before:absolute before:inset-x-0 before:-inset-y-2"
+      ? "h-8 px-6 before:absolute before:inset-x-0 before:-inset-y-1.5"
       : "toolbar-item-h px-4 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:ring-offset-1 focus-visible:ring-offset-bg",
   );
 
@@ -53,10 +53,7 @@ function ProcessCardHeader({
       </h3>
 
       <div
-        className={cn(
-          "shrink-0",
-          isMobile ? "self-start sm:self-auto" : "self-auto",
-        )}
+        className={cn("shrink-0", isMobile ? "w-full sm:w-auto" : "self-auto")}
       >
         <Tabs
           value={viewMode}
@@ -68,7 +65,10 @@ function ProcessCardHeader({
           }
           variant="segmented"
           aria-label="Diagram view mode"
-          className="segmented-tabs inline-grid grid-cols-2"
+          className={cn(
+            "segmented-tabs grid-cols-2",
+            isMobile ? "grid w-full sm:inline-grid sm:w-auto" : "inline-grid",
+          )}
         >
           {PROCESS_VIEW_MODES.map(({ value, label }) => (
             <Tab

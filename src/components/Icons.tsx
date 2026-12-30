@@ -114,20 +114,6 @@ export function ChevronDown(props: Readonly<IconProps>) {
   );
 }
 
-export function ChevronLeft(props: Readonly<IconProps>) {
-  return (
-    <IconBase {...props}>
-      <path
-        d="M12 5L7 10L12 15"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </IconBase>
-  );
-}
-
 export function ChevronRight(props: Readonly<IconProps>) {
   return (
     <IconBase {...props}>

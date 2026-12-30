@@ -5,6 +5,7 @@ import "./index.css";
 import "./bones/registry";
 import { configureBoneyard } from "boneyard-js/react";
 import { applyDomTranslatePatch } from "./utils/domTranslatePatch";
+import { isBoneyardBuild } from "./utils/boneyard";
 
 const PRELOAD_RELOAD_KEY = "vite_preload_reload_at";
 const PRELOAD_RELOAD_COOLDOWN_MS = 10_000;
@@ -28,6 +29,10 @@ if (typeof window !== "undefined") {
 
 if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
   window.history.scrollRestoration = "manual";
+}
+
+if (isBoneyardBuild()) {
+  document.documentElement.classList.add("boneyard-capture");
 }
 
 applyDomTranslatePatch();

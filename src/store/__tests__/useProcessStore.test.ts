@@ -52,6 +52,7 @@ describe("useProcessStore Zustand controller", () => {
   beforeEach(() => {
     useProcessStore.setState({
       activeTopicId: PROCESS_TOPICS[0]?.id ?? 1,
+      lastScrollBehavior: "smooth",
       viewModes: {},
     });
   });
@@ -162,9 +163,12 @@ describe("useProcessStore Zustand controller", () => {
     expect(selectActiveIndex(store())).toBe(0);
     expect(selectActiveViewMode(store())).toBe("source");
 
-    // Numeric topic syncModal call
+    // Numeric topic syncModal call resets prior instant scrub behavior to smooth
+    store().selectTopic(3, { instant: true });
+    expect(store().lastScrollBehavior).toBe("instant");
     store().syncModal(2);
     expect(store().activeTopicId).toBe(2);
+    expect(store().lastScrollBehavior).toBe("smooth");
     expect(selectActiveIndex(store())).toBe(1);
 
     // Closing modal (null) preserves current topic and viewMode

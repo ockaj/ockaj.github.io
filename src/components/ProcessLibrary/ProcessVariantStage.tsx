@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { m } from "motion/react";
 import { Maximize2 } from "../Icons";
-import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { subscribeResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
@@ -239,11 +238,11 @@ function FooterDetailsItem({
       )}
     >
       <p className="text-sm font-medium text-muted/80">Operational insight</p>
-      <p className="line-clamp-2 text-base leading-relaxed text-pretty text-text-primary/90">
+      <p className="line-clamp-2 text-base leading-relaxed text-pretty text-text-primary/80">
         {variant.description}
       </p>
       {badges && variant.specTags && variant.specTags.length > 0 ? (
-        <div className="pt-1.5">
+        <div className="pt-2.5">
           <ScrollableBadgeList tags={variant.specTags} />
         </div>
       ) : null}
@@ -273,7 +272,7 @@ function ProcessVariantStage({
       className="flex w-full flex-1 flex-col justify-start"
     >
       {/* Permanent Solid Blueprint Stage Canvas (Zero Ghosting & Zero Frame Pop) */}
-      <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">
+      <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">
         <div className="relative grid size-full grid-cols-1 grid-rows-1">
           {PROCESS_VIEW_MODES.map(({ value: mode }) => (
             <DiagramCanvasItem
@@ -289,24 +288,13 @@ function ProcessVariantStage({
           ))}
         </div>
 
-        {/* Floating LiquidGlass Expand Control */}
+        {/* Clean Single-Border Quick-Look Affordance (click passes through to full canvas button) */}
         <div
           aria-hidden="true"
-          className="absolute right-2.5 bottom-2.5 z-10 sm:right-3 sm:bottom-3"
+          className="pointer-events-none absolute right-2 bottom-2 z-10 inline-flex size-8 items-center justify-center rounded-full bg-neutral-900/80 text-white shadow-sm transition duration-150 ease-out group-hover/canvas:scale-105 group-hover/canvas:bg-neutral-900/92 motion-reduce:transform-none motion-reduce:transition-none sm:size-auto sm:gap-1.5 sm:rounded-lg sm:px-3 sm:py-1.5"
         >
-          <LiquidGlassButton
-            onClick={() => openModeLightbox(activeViewMode)}
-            tabIndex={-1}
-            ariaLabel={`Expand diagram: ${topic.title}`}
-            variant="elevated"
-            blur={false}
-            roundedClass="rounded-full sm:rounded-lg"
-            className="size-8 p-0 text-sm font-semibold text-text-primary sm:size-auto sm:px-3 sm:py-1.5"
-            innerClassName="flex items-center justify-center sm:gap-1.5"
-          >
-            <Maximize2 size={14} className="shrink-0 text-text-primary" />
-            <span className="hidden sm:inline">Expand Diagram</span>
-          </LiquidGlassButton>
+          <Maximize2 size={14} className="shrink-0" />
+          <span className="hidden text-sm font-medium sm:inline">Expand</span>
         </div>
       </div>
 

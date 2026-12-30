@@ -306,6 +306,7 @@ function alignCarouselToTopic(params: {
   slidesByTopicId: ReadonlyMap<number, HTMLDivElement>;
   topicId: number;
   isInitial: boolean;
+  isInstant: boolean;
   prefersReducedMotion: boolean;
   isProgrammaticScrollRef: React.RefObject<boolean>;
   isUserScrollingRef: React.RefObject<boolean>;
@@ -317,6 +318,7 @@ function alignCarouselToTopic(params: {
     slidesByTopicId,
     topicId,
     isInitial,
+    isInstant,
     prefersReducedMotion,
     isProgrammaticScrollRef,
     isUserScrollingRef,
@@ -328,10 +330,7 @@ function alignCarouselToTopic(params: {
     onInterruptNudge();
   }
 
-  if (
-    !isInitial &&
-    (isProgrammaticScrollRef.current || isUserScrollingRef.current)
-  ) {
+  if (!isInitial && !isInstant && isUserScrollingRef.current) {
     return;
   }
 
@@ -349,10 +348,11 @@ function alignCarouselToTopic(params: {
     return;
   }
 
+  const useInstant = isInitial || isInstant || prefersReducedMotion;
   isProgrammaticScrollRef.current = true;
   container.scrollTo({
     left: targetOffset,
-    behavior: isInitial || prefersReducedMotion ? "instant" : "smooth",
+    behavior: useInstant ? "instant" : "smooth",
   });
 
   if (scrollEndTimeoutRef.current !== null) {
@@ -363,7 +363,7 @@ function alignCarouselToTopic(params: {
       isProgrammaticScrollRef.current = false;
       scrollEndTimeoutRef.current = null;
     },
-    isInitial ? 50 : 500,
+    useInstant ? 50 : 500,
   );
 }
 
@@ -484,12 +484,17 @@ function ProcessMobileCarousel({
 
   // Smoothly scroll the snap container when activeTopicId changes externally
   useEffect(() => {
-    const syncTopic = (topicId: number, isInitial: boolean) => {
+    const syncTopic = (
+      topicId: number,
+      isInitial: boolean,
+      isInstant: boolean,
+    ) => {
       alignCarouselToTopic({
         container: containerRef.current,
         slidesByTopicId,
         topicId,
         isInitial,
+        isInstant,
         prefersReducedMotion,
         isProgrammaticScrollRef,
         isUserScrollingRef,
@@ -498,11 +503,15 @@ function ProcessMobileCarousel({
       });
     };
 
-    syncTopic(useProcessStore.getState().activeTopicId, true);
+    syncTopic(useProcessStore.getState().activeTopicId, true, true);
 
     const unsubscribe = useProcessStore.subscribe((state, prevState) => {
       if (state.activeTopicId !== prevState.activeTopicId) {
-        syncTopic(state.activeTopicId, false);
+        syncTopic(
+          state.activeTopicId,
+          false,
+          state.lastScrollBehavior === "instant",
+        );
       }
     });
 
