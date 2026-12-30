@@ -107,6 +107,10 @@
   --muted: 0 0% 80%;
   --stroke: 0 0% 12%;
   --accent: 244 75% 76%;
+  --control-size: 2.75rem;
+  --toolbar-h: 3.25rem;
+  --control-inner: 2.75rem;
+  --control-inner-w: 2.75rem;
   --mask-vertical-rim: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0.8) 0%,
@@ -120,6 +124,15 @@
     rgba(0, 0, 0, 0.72) 86%,
     rgba(0, 0, 0, 0.8) 100%
   );
+}
+
+@media (pointer: fine) {
+  :root {
+    --control-size: 2.5rem;
+    --toolbar-h: 2.5rem;
+    --control-inner: 2rem;
+    --control-inner-w: 2.25rem;
+  }
 }
 
 * {
@@ -557,8 +570,35 @@ p {
   @apply isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none;
 }
 
+@utility control-size {
+  width: var(--control-size);
+  height: var(--control-size);
+}
+
+@utility control-min-h {
+  min-height: var(--control-size);
+}
+
+@utility toolbar-h {
+  height: var(--toolbar-h);
+}
+
+@utility toolbar-solo-size {
+  width: var(--toolbar-h);
+  height: var(--toolbar-h);
+}
+
+@utility toolbar-item-h {
+  height: var(--control-inner);
+}
+
+@utility toolbar-item-size {
+  min-width: var(--control-inner-w);
+  height: var(--control-inner);
+}
+
 @utility glass-toolbar-btn {
-  @apply relative inline-flex cursor-pointer items-center justify-center rounded-full bg-transparent text-text-primary transition-colors duration-200 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset active:bg-white/15 disabled:pointer-events-none disabled:cursor-default disabled:opacity-40;
+  @apply relative inline-flex cursor-pointer items-center justify-center rounded-full bg-transparent text-text-primary transition-colors duration-150 ease-out select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset disabled:pointer-events-none disabled:cursor-default disabled:opacity-35;
 }
 
 @utility transition-slide {
@@ -952,13 +992,29 @@ p {
   transition-duration: 90ms;
 }
 
+.glass-toolbar-btn[aria-pressed="true"],
+.glass-toolbar-btn:is(:active, [data-pressed]):not(
+  :disabled,
+  [aria-disabled="true"]
+) {
+  background-color: rgb(255 255 255 / 0.16);
+  transition-duration: 0ms;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]) {
-    background-color: rgb(255 255 255 / 0.1);
+    background-image: linear-gradient(
+      rgb(255 255 255 / 0.1),
+      rgb(255 255 255 / 0.1)
+    );
   }
 
   .glass-toolbar-btn:hover:active:not(:disabled, [aria-disabled="true"]) {
-    background-color: rgb(255 255 255 / 0.15);
+    background-color: rgb(255 255 255 / 0.16);
+    background-image: linear-gradient(
+      rgb(255 255 255 / 0.06),
+      rgb(255 255 255 / 0.06)
+    );
   }
 
   .liquid-glass-btn-glass:hover:not(:disabled, [aria-disabled="true"]) {
@@ -1185,8 +1241,13 @@ p {
   }
 
   .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]),
-  .glass-toolbar-btn:active:not(:disabled, [aria-disabled="true"]) {
+  .glass-toolbar-btn[aria-pressed="true"],
+  .glass-toolbar-btn:is(:active, [data-pressed]):not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
     background-color: rgb(255 255 255 / 0.18);
+    background-image: none;
   }
 
   .liquid-glass-btn-tinted,

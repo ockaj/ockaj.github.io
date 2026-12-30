@@ -75,7 +75,9 @@ function useMobileTapScale(
     };
   }, [enableTapGestures, scale, tapWillChange]);
 
-  const handleTapStart = () => {
+  const handleTapStart = (event: PointerEvent | MouseEvent | TouchEvent) => {
+    const rawTarget = event.target instanceof Element ? event.target : null;
+    if (rawTarget?.closest(":disabled, [aria-disabled='true']")) return;
     isTappingRef.current = true;
     tapWillChange.set("transform");
     const tapScale = computeGlassBaseScale(
@@ -146,7 +148,7 @@ function resolveMobileGestureFlags(
 function buildMobileAnimationProps(
   enableTapGestures: boolean,
   rendersRipple: boolean,
-  handleTapStart: () => void,
+  handleTapStart: (event: PointerEvent | MouseEvent | TouchEvent) => void,
   handleTapEnd: () => void,
   handlePointerDown: (e: React.PointerEvent<HTMLElement>) => void,
 ) {
@@ -269,8 +271,14 @@ function LiquidGlassMobileInteractive({
     rippleScale,
     rippleOpacity,
     rippleWillChange,
-    onPointerDown: handlePointerDown,
+    onPointerDown: rawHandlePointerDown,
   } = useRipple(rendersRipple);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    const rawTarget = e.target instanceof Element ? e.target : null;
+    if (rawTarget?.closest(":disabled, [aria-disabled='true']")) return;
+    rawHandlePointerDown(e);
+  };
 
   const handleKeyDown = createKeyboardClickHandler(onClick);
 

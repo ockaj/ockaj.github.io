@@ -99,13 +99,15 @@ export interface GlassButtonPropsWithRef extends GlassButtonProps {
 export interface LiquidGlassAnimationProps {
   whileTap?: unknown;
   transition?: unknown;
-  onTapStart?: () => void;
+  onTapStart?: (event: PointerEvent | globalThis.MouseEvent | TouchEvent) => void;
   onTap?: () => void;
   onTapCancel?: () => void;
   onMouseEnter?: (e: MouseEvent<HTMLElement>) => void;
   onMouseMove?: (e: MouseEvent<HTMLElement>) => void;
   onMouseLeave?: (e: MouseEvent<HTMLElement>) => void;
   onPointerDown?: (e: React.PointerEvent<HTMLElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLElement>) => void;
 }
 
 export type LiquidGlassDomProps = Partial<
@@ -128,7 +130,7 @@ export interface LiquidGlassTagProps extends Omit<
   style?: MotionStyle | CSSProperties;
   whileTap?: unknown;
   transition?: unknown;
-  onTapStart?: () => void;
+  onTapStart?: (event: PointerEvent | globalThis.MouseEvent | TouchEvent) => void;
   onTap?: () => void;
   onTapCancel?: () => void;
 }

@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
+import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
+import { handleToolbarKeyDown } from "../../utils/toolbarKeyboard";
 import { PROCESS_TOPICS } from "../../data/processItems";
 import {
   useProcessStore,
@@ -22,11 +24,19 @@ function ProcessMobileControls() {
     PROCESS_TOPICS.length === 0 || activeIndex >= PROCESS_TOPICS.length - 1;
   const activePosition = activeIndex + 1;
   return (
-    <div className="flex w-full items-center justify-center gap-2.5">
-      <StaticGlass
+    <div
+      role="toolbar"
+      aria-label="Process navigation"
+      onKeyDown={handleToolbarKeyDown}
+      className="flex w-full items-center justify-center gap-2"
+    >
+      <InteractiveGlass
         as="div"
+        role="group"
+        aria-label="Previous and next process"
         roundedClass="rounded-full"
-        className="p-1.5"
+        springScale
+        className="p-1"
         innerClassName="flex items-center gap-1"
       >
         <LiquidGlassButton
@@ -35,16 +45,11 @@ function ProcessMobileControls() {
           onClick={handleSelectPreviousTopic}
           disabled={prevDisabled}
           roundedClass="rounded-full"
-          className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"
+          className="toolbar-item-size flex shrink-0 items-center justify-center p-0 text-text-primary"
           aria-label="Previous process topic"
         >
           <ChevronLeft size={20} />
         </LiquidGlassButton>
-
-        <div
-          className="mx-0.5 h-4 w-px rounded-full bg-white/15"
-          aria-hidden="true"
-        />
 
         <LiquidGlassButton
           variant="toolbar"
@@ -52,17 +57,17 @@ function ProcessMobileControls() {
           onClick={handleSelectNextTopic}
           disabled={nextDisabled}
           roundedClass="rounded-full"
-          className="flex size-11 min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-30"
+          className="toolbar-item-size flex shrink-0 items-center justify-center p-0 text-text-primary"
           aria-label="Next process topic"
         >
           <ChevronRight size={20} />
         </LiquidGlassButton>
-      </StaticGlass>
+      </InteractiveGlass>
 
       <StaticGlass
         as="div"
         roundedClass="rounded-full"
-        className="flex h-14 items-center px-4"
+        className="toolbar-h flex items-center px-4"
         innerClassName="flex items-center"
       >
         <span

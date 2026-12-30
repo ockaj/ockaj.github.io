@@ -297,6 +297,7 @@ export function useLiquidGlassPhysics({
   ]);
 
   const disposedRef = useRef(false);
+  const isKeyboardHoldingRef = useRef(false);
   const holdListenersCleanupRef = useRef<(() => void) | null>(null);
   const downFrameRef = useRef<Process | null>(null);
   const enterFrameRef = useRef<Process | null>(null);
@@ -403,6 +404,7 @@ export function useLiquidGlassPhysics({
     const pendingMouse = pendingMouseRef.current;
     return () => {
       disposedRef.current = true;
+      isKeyboardHoldingRef.current = false;
       holdListenersCleanupRef.current?.();
       holdListenersCleanupRef.current = null;
       if (downFrameRef.current) {
@@ -516,7 +518,10 @@ export function useLiquidGlassPhysics({
   const handlePointerDown = (e: ReactPointerEvent<HTMLElement>) => {
     if (e.button !== 0 || e.isPrimary === false) return;
     if (!effectiveMagnetic && !effectiveSpringScale && !enableSheen) return;
+    const rawTarget = e.target instanceof Element ? e.target : null;
+    if (rawTarget?.closest(":disabled, [aria-disabled='true']")) return;
 
+    isKeyboardHoldingRef.current = false;
     const target = e.currentTarget;
     const {
       pointerId,
@@ -721,6 +726,49 @@ export function useLiquidGlassPhysics({
     steerSheen(next, SPRING.glassMouse);
   };
 
+  const triggerKeyboardPress = (
+    rect: DOMRect,
+    clientX: number,
+    clientY: number,
+  ) => {
+    if (disposedRef.current || springs.isHolding()) return;
+    if (!effectiveMagnetic && !effectiveSpringScale && !enableSheen) return;
+    cacheRect(rect);
+    isKeyboardHoldingRef.current = true;
+    springs.setHolding(true);
+    onPointerDownRect?.(rect, clientX, clientY);
+    const next = engine.pointerDown({
+      pointerId: -1,
+      pointerType: "mouse",
+      button: 0,
+      isPrimary: true,
+      clientX,
+      clientY,
+      rect,
+    });
+    if (!next) {
+      isKeyboardHoldingRef.current = false;
+      springs.setHolding(false);
+      onPointerEnd?.();
+      return;
+    }
+    syncDimensions(next.dimensions);
+    steerTransform(next, "press");
+  };
+
+  const releaseKeyboardPress = () => {
+    if (disposedRef.current || !isKeyboardHoldingRef.current) return;
+    isKeyboardHoldingRef.current = false;
+    springs.setHolding(false);
+    onPointerEnd?.();
+    const next = engine.pointerUpOrCancel({
+      pointerId: -1,
+      liveRect: getValidCachedRect(),
+    });
+    if (!next) return;
+    steerTransform(next, "release");
+  };
+
   const setElementRef = (node: HTMLElement | null) => {
     elementRef.current = node;
   };
@@ -743,6 +791,8 @@ export function useLiquidGlassPhysics({
     handleMouseMove,
     handleMouseLeave,
     handlePointerDown,
+    triggerKeyboardPress,
+    releaseKeyboardPress,
     shouldSuppressClick: engine.consumeClickSuppression,
   };
 }

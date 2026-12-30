@@ -1,9 +1,19 @@
-import { useState, type CSSProperties, type ElementType } from "react";
 import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ElementType,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
+import {
+  cancelFrame,
+  frame,
   m,
   useComposedRefs,
   type MotionStyle,
   type MotionValue,
+  type Process,
 } from "motion/react";
 import { usePrefersReducedMotion } from "../../../hooks/useMediaQuery";
 
@@ -45,6 +55,148 @@ function computeTagStyle(
   };
 }
 
+const KEYBOARD_HOLD_MS = 120;
+
+interface ActiveGroupKeyState {
+  key: string;
+  item: HTMLElement;
+  since: number;
+  timer: ReturnType<typeof setTimeout> | null;
+  frameProcess: Process | null;
+}
+
+function useGroupKeyboardPress(
+  enabled: boolean,
+  onPress?: (groupRect: DOMRect, centerX: number, centerY: number) => void,
+  onRelease?: () => void,
+) {
+  const activeKeyRef = useRef<ActiveGroupKeyState | null>(null);
+  const cleanupListenersRef = useRef<(() => void) | null>(null);
+
+  const lift = () => {
+    const active = activeKeyRef.current;
+    if (!active) return;
+    if (active.timer !== null) {
+      clearTimeout(active.timer);
+    }
+    if (active.frameProcess) {
+      cancelFrame(active.frameProcess);
+    }
+    delete active.item.dataset.pressed;
+    activeKeyRef.current = null;
+    cleanupListenersRef.current?.();
+    cleanupListenersRef.current = null;
+    onRelease?.();
+  };
+
+  useEffect(() => {
+    return () => {
+      const active = activeKeyRef.current;
+      if (active) {
+        if (active.timer !== null) clearTimeout(active.timer);
+        if (active.frameProcess) cancelFrame(active.frameProcess);
+        delete active.item.dataset.pressed;
+        activeKeyRef.current = null;
+      }
+      cleanupListenersRef.current?.();
+      cleanupListenersRef.current = null;
+    };
+  }, []);
+
+  if (!enabled) {
+    return {
+      onKeyDown: undefined,
+      onBlur: undefined,
+    };
+  }
+
+  const scheduleLift = (key?: string) => {
+    const active = activeKeyRef.current;
+    if (!active || (key && key !== active.key)) return;
+    if (active.timer !== null) clearTimeout(active.timer);
+    const remaining = Math.max(
+      0,
+      KEYBOARD_HOLD_MS - (performance.now() - active.since),
+    );
+    if (remaining === 0) {
+      lift();
+      return;
+    }
+    active.timer = setTimeout(lift, remaining);
+  };
+
+  const handleGroupKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (
+      e.repeat ||
+      activeKeyRef.current ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      (e.key !== "Enter" && e.key !== " ")
+    ) {
+      return;
+    }
+    const rawTarget = e.target instanceof Element ? e.target : null;
+    const item = rawTarget?.closest<HTMLElement>("[data-toolbar-item]");
+    if (
+      !item ||
+      !e.currentTarget.contains(item) ||
+      item.matches(":disabled, [aria-disabled='true']") ||
+      (e.key === " " && item.tagName === "A")
+    ) {
+      return;
+    }
+
+    const groupEl = e.currentTarget;
+    item.dataset.pressed = "";
+
+    const activeState: ActiveGroupKeyState = {
+      key: e.key,
+      item,
+      since: performance.now(),
+      timer: null,
+      frameProcess: null,
+    };
+    activeKeyRef.current = activeState;
+
+    const onWindowKeyUp = (upEvent: KeyboardEvent) => {
+      scheduleLift(upEvent.key);
+    };
+    const onWindowBlur = () => {
+      lift();
+    };
+    window.addEventListener("keyup", onWindowKeyUp);
+    window.addEventListener("blur", onWindowBlur);
+    cleanupListenersRef.current = () => {
+      window.removeEventListener("keyup", onWindowKeyUp);
+      window.removeEventListener("blur", onWindowBlur);
+    };
+
+    if (onPress) {
+      activeState.frameProcess = frame.read(() => {
+        activeState.frameProcess = null;
+        if (activeKeyRef.current !== activeState) return;
+        const groupRect = groupEl.getBoundingClientRect();
+        const itemRect = item.getBoundingClientRect();
+        onPress(
+          groupRect,
+          itemRect.left + itemRect.width / 2,
+          itemRect.top + itemRect.height / 2,
+        );
+      });
+    }
+  };
+
+  const handleGroupBlur = () => {
+    scheduleLift();
+  };
+
+  return {
+    onKeyDown: handleGroupKeyDown,
+    onBlur: handleGroupBlur,
+  };
+}
+
 function LiquidGlassDesktopReduced({
   children,
   as = "div",
@@ -69,6 +221,8 @@ function LiquidGlassDesktopReduced({
 }: Readonly<InternalInteractiveGlassPropsWithRef>) {
   const [isHovered, setIsHovered] = useState(false);
   const handleKeyDown = createKeyboardClickHandler(onClick);
+  const isGroup = domProps.role === "group";
+  const groupKeyboard = useGroupKeyboardPress(isGroup);
 
   const {
     isInline,
@@ -96,6 +250,8 @@ function LiquidGlassDesktopReduced({
     animationProps: {
       onMouseEnter: () => setIsHovered(true),
       onMouseLeave: () => setIsHovered(false),
+      onKeyDown: groupKeyboard.onKeyDown,
+      onBlur: groupKeyboard.onBlur,
     },
     domProps,
   });
@@ -201,6 +357,12 @@ function LiquidGlassDesktopSurface({
   const handleRef = useComposedRefs(setElementRef, ref);
 
   const handleKeyDown = createKeyboardClickHandler(onClick);
+  const isGroup = domProps.role === "group";
+  const groupKeyboard = useGroupKeyboardPress(
+    isGroup,
+    physics.triggerKeyboardPress,
+    physics.releaseKeyboardPress,
+  );
 
   const tagStyle = computeTagStyle(
     style,
@@ -218,6 +380,8 @@ function LiquidGlassDesktopSurface({
     onMouseMove: handleMouseMove,
     onMouseLeave: handleMouseLeave,
     onPointerDown: handlePointerDown,
+    onKeyDown: groupKeyboard.onKeyDown,
+    onBlur: groupKeyboard.onBlur,
   };
 
   const handleClick = (e: React.MouseEvent<HTMLElement>) => {

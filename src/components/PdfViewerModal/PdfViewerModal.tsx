@@ -54,7 +54,7 @@ function PdfModalCloseButton() {
         <LiquidGlassButton
           blur={false}
           ariaLabel="Close CV Viewer"
-          className="size-11 p-0"
+          className="control-size p-0"
         >
           <X size={16} />
         </LiquidGlassButton>
@@ -69,7 +69,7 @@ function PdfModalDownloadButton({ size }: Readonly<{ size: number }>) {
       blur={false}
       href={CV_PDF_PATH}
       download="Ondrej_Michal_Ockaj_CV.pdf"
-      className="size-11 p-0"
+      className="control-size p-0"
       ariaLabel="Download PDF CV"
     >
       <Download size={size} className="text-text-primary" />
@@ -120,7 +120,7 @@ function PdfModalDesktopActions({
               href={CV_PDF_PATH}
               target="_blank"
               rel="noopener noreferrer"
-              className="size-11 p-0"
+              className="control-size p-0"
               ariaLabel="Open CV PDF in new tab"
             >
               <ExternalLink size={16} className="text-text-primary" />

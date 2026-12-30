@@ -7,8 +7,10 @@ import {
 } from "react-zoom-pan-pinch";
 import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
+import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { handleToolbarKeyDown } from "../../utils/toolbarKeyboard";
 import {
   PROCESS_VIEW_MODES,
   type ProcessViewMode,
@@ -27,7 +29,7 @@ export function LightboxModeSwitch({
     <StaticGlass
       tint="hsl(var(--bg))"
       roundedClass="rounded-full"
-      className="pointer-events-auto p-1.5"
+      className="pointer-events-auto p-1"
     >
       <Tabs
         value={viewMode}
@@ -41,7 +43,7 @@ export function LightboxModeSwitch({
           <Tab
             key={value}
             value={value}
-            className="relative flex h-9 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none md:h-11"
+            className="relative flex toolbar-item-h cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
             activeClassName="font-semibold text-text-primary"
           >
             <span>{label}</span>
@@ -119,55 +121,58 @@ function LightboxControls({
         <div className="hidden md:block" />
       )}
 
-      <div className="pointer-events-auto flex items-center gap-2.5">
-        {/* Scale / Reset (Text group) */}
-        <StaticGlass
-          tint="hsl(var(--bg))"
-          roundedClass="rounded-full"
-          className="p-1.5"
-          innerClassName="flex items-center"
+      <div
+        role="toolbar"
+        aria-label="Diagram controls"
+        onKeyDown={handleToolbarKeyDown}
+        className="pointer-events-auto flex items-center gap-2"
+      >
+        {/* Scale / Reset (Solo glass capsule) */}
+        <span
+          className="notranslate inline-flex"
+          translate="no"
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+            updateText();
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+            updateText();
+          }}
         >
-          <span
-            className="notranslate inline-flex"
-            translate="no"
-            onMouseEnter={() => {
-              isHoveredRef.current = true;
-              updateText();
-            }}
-            onMouseLeave={() => {
-              isHoveredRef.current = false;
-              updateText();
+          <LiquidGlassButton
+            variant="elevated"
+            tint="hsl(var(--bg))"
+            data-toolbar-item=""
+            disabled={!canZoomOut}
+            ariaLabel={canZoomOut ? "Reset zoom" : undefined}
+            roundedClass="rounded-full"
+            className="notranslate toolbar-h flex w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
+            onClick={() => {
+              if (currentScaleRef.current > 1.01) {
+                void resetTransform(animationTime, "easeOutCubic");
+              }
             }}
           >
-            <LiquidGlassButton
-              variant="toolbar"
-              disabled={!canZoomOut}
-              ariaLabel={canZoomOut ? "Reset zoom" : undefined}
-              roundedClass="rounded-full"
-              springScale
-              className="notranslate flex h-11 w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
-              onClick={() => {
-                if (currentScaleRef.current > 1.01) {
-                  void resetTransform(animationTime, "easeOutCubic");
-                }
-              }}
+            <span
+              ref={scaleTextRef}
+              className="notranslate tabular-nums"
+              translate="no"
             >
-              <span
-                ref={scaleTextRef}
-                className="notranslate tabular-nums"
-                translate="no"
-              >
-                100%
-              </span>
-            </LiquidGlassButton>
-          </span>
-        </StaticGlass>
+              100%
+            </span>
+          </LiquidGlassButton>
+        </span>
 
-        {/* Zoom In / Out (Symbol group) */}
-        <StaticGlass
+        {/* Zoom In / Out (Shared glass group capsule) */}
+        <InteractiveGlass
+          as="div"
+          role="group"
+          aria-label="Zoom controls"
           tint="hsl(var(--bg))"
           roundedClass="rounded-full"
-          className="p-1.5"
+          springScale
+          className="p-1"
           innerClassName="flex items-center gap-1"
         >
           <LiquidGlassButton
@@ -177,16 +182,11 @@ function LightboxControls({
             }}
             disabled={!canZoomIn}
             roundedClass="rounded-full"
-            className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
+            className="toolbar-item-size flex items-center justify-center p-0 text-text-primary"
             ariaLabel="Zoom In"
           >
             <Plus size={16} />
           </LiquidGlassButton>
-
-          <div
-            className="mx-0.5 h-4 w-px rounded-full bg-white/15"
-            aria-hidden="true"
-          />
 
           <LiquidGlassButton
             variant="toolbar"
@@ -195,32 +195,27 @@ function LightboxControls({
             }}
             disabled={!canZoomOut}
             roundedClass="rounded-full"
-            className="flex size-11 items-center justify-center p-0 text-text-primary transition-opacity disabled:pointer-events-none disabled:opacity-40"
+            className="toolbar-item-size flex items-center justify-center p-0 text-text-primary"
             ariaLabel="Zoom Out"
           >
             <Minus size={16} />
           </LiquidGlassButton>
-        </StaticGlass>
+        </InteractiveGlass>
 
-        {/* Close (Trailing action) */}
-        <StaticGlass
-          tint="hsl(var(--bg))"
-          roundedClass="rounded-full"
-          className="p-1.5"
-          innerClassName="flex items-center"
-        >
-          <Dialog.Close
-            render={
-              <LiquidGlassButton
-                variant="toolbar"
-                ariaLabel="Close lightbox"
-                className="size-11 p-0"
-              >
-                <X size={16} />
-              </LiquidGlassButton>
-            }
-          />
-        </StaticGlass>
+        {/* Close (Solo circular glass capsule) */}
+        <Dialog.Close
+          render={
+            <LiquidGlassButton
+              variant="elevated"
+              tint="hsl(var(--bg))"
+              data-toolbar-item=""
+              ariaLabel="Close lightbox"
+              className="toolbar-solo-size p-0"
+            >
+              <X size={16} />
+            </LiquidGlassButton>
+          }
+        />
       </div>
     </div>
   );

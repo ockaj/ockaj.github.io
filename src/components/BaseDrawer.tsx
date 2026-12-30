@@ -78,7 +78,7 @@ function DrawerHeader({
             <LiquidGlassButton
               blur={false}
               ariaLabel="Close panel"
-              className="size-11 p-0"
+              className="control-size p-0"
             >
               <X size={16} />
             </LiquidGlassButton>

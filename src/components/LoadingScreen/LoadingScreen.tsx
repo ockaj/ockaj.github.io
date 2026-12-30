@@ -267,7 +267,7 @@ function LoadingScreen({ onComplete }: Readonly<LoadingScreenProps>) {
             blur={false}
             onClick={handleSkip}
             roundedClass="rounded-full"
-            className="min-h-11 p-optical-compact-2 text-sm text-muted hover:text-text-primary"
+            className="control-min-h p-optical-compact-2 text-sm text-muted hover:text-text-primary"
           >
             Skip
           </LiquidGlassButton>

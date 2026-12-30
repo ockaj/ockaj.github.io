@@ -150,7 +150,7 @@ function ProcessDesktopControls() {
                   type="button"
                   onClick={handleShowMore}
                   roundedClass="rounded-full"
-                  className="group/more-btn flex min-h-11 cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
+                  className="group/more-btn control-min-h flex cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
                 >
                   <span className="flex items-center gap-1.5">
                     <span>
