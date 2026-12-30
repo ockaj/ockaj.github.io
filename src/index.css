@@ -639,23 +639,20 @@ p {
   background-color: rgb(255 255 255 / 0.03);
 }
 
-@keyframes carousel-slide-focus {
+@keyframes carousel-slide-opacity {
   0%,
   100% {
     opacity: 0.65;
-    transform: scale(0.96);
   }
   50% {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: cover)) {
     .carousel-slide-scroll {
-      transition-property: none;
-      animation: carousel-slide-focus linear both;
+      animation: carousel-slide-opacity linear both;
       animation-timeline: view(inline);
       animation-range: cover;
     }

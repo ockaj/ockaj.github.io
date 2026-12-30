@@ -91,7 +91,7 @@ function DiagramCanvasItem({
           className="notranslate pointer-events-none size-full rounded-lg object-contain transition-transform duration-300 ease-out select-none group-hover/canvas:scale-diagram-hover motion-reduce:transform-none motion-reduce:transition-none"
           translate="no"
           draggable={false}
-          loading={isPriority && isSelected ? "eager" : "lazy"}
+          loading={isSelected ? "eager" : "lazy"}
           fetchPriority={isPriority && isSelected ? "auto" : "low"}
           decoding="async"
         />

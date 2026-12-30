@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useId,
   useRef,
   type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -16,6 +15,8 @@ import {
 } from "../../store/useProcessStore";
 
 const SCRUB_THRESHOLD_PX = 8;
+/** Step per dot in % of active dot width: (size-7 1.75rem + gap-0.5 0.125rem) / size-2 0.5rem = 375% */
+const DOT_STEP_PERCENT = 375;
 
 function getClampedTopicIndex(
   clientX: number,
@@ -30,7 +31,6 @@ function getClampedTopicIndex(
 function ProcessMobileControls() {
   const activeIndex = useProcessStore(selectActiveIndex);
   const prefersReducedMotion = usePrefersReducedMotion();
-  const dotLayoutId = `${useId()}-active-dot`;
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const pointerDownXRef = useRef<number | null>(null);
@@ -195,6 +195,28 @@ function ProcessMobileControls() {
     useProcessStore.getState().selectTopic(topicId);
   };
 
+  let activeDot = null;
+  if (count > 0) {
+    const dotOffset = `${activeIndex * DOT_STEP_PERCENT}%`;
+    activeDot = prefersReducedMotion ? (
+      <span
+        aria-hidden="true"
+        style={{
+          transform: `translateX(${dotOffset})`,
+        }}
+        className="pointer-events-none absolute top-1/2 left-2.5 -mt-1 size-2 rounded-full bg-text-primary shadow-sm"
+      />
+    ) : (
+      <m.span
+        aria-hidden="true"
+        initial={false}
+        animate={{ x: dotOffset }}
+        transition={SPRING.highlight}
+        className="pointer-events-none absolute top-1/2 left-2.5 -mt-1 size-2 rounded-full bg-text-primary shadow-sm"
+      />
+    );
+  }
+
   return (
     <div
       role="toolbar"
@@ -217,7 +239,7 @@ function ProcessMobileControls() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerCancel}
-          className="flex h-full touch-none items-center gap-0.5 select-none"
+          className="relative flex h-full touch-none items-center gap-0.5 select-none"
         >
           {PROCESS_TOPICS.map((topic, index) => {
             const isActive = index === activeIndex;
@@ -236,23 +258,10 @@ function ProcessMobileControls() {
                   aria-hidden="true"
                   className="size-1.5 rounded-full bg-white/30 transition-colors duration-200 hover:bg-white/50"
                 />
-                {isActive && prefersReducedMotion ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute size-2 rounded-full bg-text-primary shadow-sm"
-                  />
-                ) : null}
-                {isActive && !prefersReducedMotion ? (
-                  <m.span
-                    aria-hidden="true"
-                    layoutId={dotLayoutId}
-                    transition={SPRING.highlight}
-                    className="pointer-events-none absolute size-2 rounded-full bg-text-primary shadow-sm"
-                  />
-                ) : null}
               </button>
             );
           })}
+          {activeDot}
         </div>
       </InteractiveGlass>
     </div>
