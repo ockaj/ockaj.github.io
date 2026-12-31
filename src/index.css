@@ -579,6 +579,10 @@ p {
   @apply isolate inline-flex items-center rounded-xl bg-surface/90 p-1 shadow-inset-border select-none;
 }
 
+@utility segmented-tab-item {
+  @apply relative flex h-8 cursor-pointer items-center justify-center rounded-lg px-6 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg focus-visible:outline-none md:toolbar-item-h md:px-4;
+}
+
 @utility control-size {
   width: var(--control-size);
   height: var(--control-size);

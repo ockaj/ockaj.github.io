@@ -178,7 +178,7 @@ function MobileNavbarCapsules({
         aria-label="Ondrej Michal Očkaj, Home"
         aria-current={active === "home" ? "page" : undefined}
         className={cn(
-          "navbar-glass-btn pointer-events-auto relative z-50 h-12 min-w-0 py-0 pr-4.5 pl-3 text-sm backdrop-blur-md backdrop-saturate-150",
+          "navbar-glass-btn pointer-events-auto relative z-50 control-min-h min-w-0 py-0 pr-4.5 pl-3 text-sm backdrop-blur-md backdrop-saturate-150",
           active === "home" ? "text-text-primary" : "text-muted",
         )}
         innerClassName="flex min-w-0 items-center gap-2"
@@ -196,7 +196,7 @@ function MobileNavbarCapsules({
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
         aria-controls={isOpen ? "mobile-nav-panel" : undefined}
-        className="navbar-glass-btn pointer-events-auto relative z-50 size-12 shrink-0 p-0 text-text-primary backdrop-blur-md backdrop-saturate-150"
+        className="navbar-glass-btn pointer-events-auto relative z-50 control-size shrink-0 p-0 text-text-primary backdrop-blur-md backdrop-saturate-150"
       >
         <span className="pointer-events-none relative flex size-5 items-center justify-center">
           <m.span
@@ -207,7 +207,7 @@ function MobileNavbarCapsules({
               isMotionReduced ? REDUCED_MOTION_TRANSITION : SPRING.snappyMenu
             }
           >
-            <X size={20} />
+            <X size={18} />
           </m.span>
           <m.span
             className="absolute inset-0 flex items-center justify-center"
@@ -217,7 +217,7 @@ function MobileNavbarCapsules({
               isMotionReduced ? REDUCED_MOTION_TRANSITION : SPRING.snappyMenu
             }
           >
-            <Menu size={20} />
+            <Menu size={18} />
           </m.span>
         </span>
       </LiquidGlassButton>

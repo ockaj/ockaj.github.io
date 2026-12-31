@@ -505,18 +505,18 @@ export function InteractiveCvView({
             </div>
 
             {/* Language Toggler */}
-            <div className="flex shrink-0 items-center self-start md:self-auto">
+            <div className="flex w-full shrink-0 items-center md:w-auto md:self-auto">
               <Tabs
                 value={lang}
                 onChange={onLangChange}
                 layoutId="cv-language-pill"
                 variant="segmented"
                 aria-label="CV language"
-                className="segmented-tabs inline-grid grid-cols-2"
+                className="segmented-tabs grid w-full grid-cols-2 md:inline-grid md:w-auto"
               >
                 <Tab
                   value="en"
-                  className="relative flex toolbar-item-h cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="segmented-tab-item gap-1.5"
                   activeClassName="font-semibold text-text-primary"
                 >
                   <Languages size={14} className="shrink-0" />
@@ -524,7 +524,7 @@ export function InteractiveCvView({
                 </Tab>
                 <Tab
                   value="sk"
-                  className="relative flex toolbar-item-h cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="segmented-tab-item gap-1.5"
                   activeClassName="font-semibold text-text-primary"
                 >
                   <Languages size={14} className="shrink-0" />

@@ -162,6 +162,8 @@ Do:
 - Do build grouped toolbars (`LightboxControls`, `ProcessMobileControls`, mobile `Navbar`) as one shared outer glass capsule with `LiquidGlassButton variant="toolbar"` inner controls.
 - Do use `InteractiveGlass` for clickable cards and `StaticGlass` for non-interactive containers.
 - Do use the `xs:` (`--breakpoint-xs: 22.5rem` / `360px` in `src/index.css`) theme breakpoint for narrow `320–359px` reflow adjustments instead of arbitrary `min-[...]` queries.
+- Do size mobile horizontal `segmented-tabs` uniformly as full-width `grid w-full grid-cols-2` bars with `h-8` (32px) inner tabs (`40px` outer track with `p-1` / 4px padding), `px-6` padding, and `before:absolute before:inset-x-0 before:-inset-y-1.5` (6px vertical expansion) to keep a 44px WCAG touch target without chunky height. On desktop, use `toolbar-item-h` (32px), `px-4`, and `focus-visible:ring-offset-1 focus-visible:ring-offset-bg`.
+- Do use `toolbar-solo-size` (`--toolbar-h`: 52px mobile / 40px desktop) for solo circular controls paired beside a `toolbar-h` capsule (e.g., `LightboxControls` close button next to the zoom capsule) so sibling heights align; standalone modal/drawer close buttons use `control-size` (44px mobile / 40px desktop).
 - (+5 more)
 Map: .agents/rules/liquid-glass.md
 Map: src/utils/springConfig.ts
