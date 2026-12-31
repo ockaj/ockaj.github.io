@@ -150,14 +150,14 @@ function LightboxFooter({
     reduced: prefersReducedMotion,
   };
 
-  const desktopOpacityClass = isZoomed ? "opacity-35" : "opacity-100";
+  const desktopOpacityClass = isZoomed ? "opacity-0" : "opacity-100";
 
   return (
     <div
       className={
         isMobile
           ? "pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/85 via-bg/35 to-transparent px-5 pt-8 pb-safe-6"
-          : `pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/40 to-transparent p-5 pb-safe-5 transition-opacity duration-200 ${desktopOpacityClass}`
+          : `pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-bg/95 via-bg/70 to-transparent px-5 pt-10 pb-safe-5 transition-opacity duration-200 ${desktopOpacityClass}`
       }
     >
       {isMobile && viewMode && onViewModeChange ? (
@@ -187,7 +187,7 @@ function LightboxFooter({
         className={
           isMobile
             ? "sr-only"
-            : "relative overflow-hidden text-sm text-pretty text-muted"
+            : "relative overflow-hidden text-sm text-pretty text-text-primary/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.65)]"
         }
       >
         <AnimatePresence
