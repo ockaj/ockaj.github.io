@@ -280,7 +280,7 @@ function ProcessVariantStage({
   return (
     <div
       data-no-skeleton=""
-      className="flex w-full flex-1 flex-col justify-start"
+      className="flex w-full flex-1 flex-col justify-start contain-layout contain-style"
     >
       {/* Permanent Solid Blueprint Stage Canvas (Zero Ghosting & Zero Frame Pop) */}
       <div className="group/canvas relative mb-3 flex aspect-video min-h-0 w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white transition-colors duration-300 contain-paint select-none hover:border-white/25 sm:mb-5">

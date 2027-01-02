@@ -1,3 +1,4 @@
+import { useDeferredValue } from "react";
 import { m, AnimatePresence, type Variants } from "motion/react";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
 import ProcessCardHeader from "./ProcessCardHeader";
@@ -44,10 +45,15 @@ function ProcessDesktopCard({
 }: Readonly<ProcessDesktopCardProps>) {
   const activeTopic = useProcessStore(selectActiveTopic);
   const activeViewMode = useProcessStore(selectActiveViewMode);
+  const deferredViewMode = useDeferredValue(activeViewMode);
   const prefersReducedMotion = usePrefersReducedMotion();
   return (
     <div className="relative flex w-full min-w-0 flex-col justify-center lg:col-span-7">
-      <AnimatePresence mode="popLayout" initial={false} custom={prefersReducedMotion}>
+      <AnimatePresence
+        mode="popLayout"
+        initial={false}
+        custom={prefersReducedMotion}
+      >
         <m.div
           key={activeTopic.id}
           id={`tabpanel-${activeTopic.id}`}
@@ -75,7 +81,7 @@ function ProcessDesktopCard({
             {/* Zero-Unmount Layer Staged Content */}
             <ProcessVariantStage
               topic={activeTopic}
-              activeViewMode={activeViewMode}
+              activeViewMode={deferredViewMode}
               setLightboxItem={onOpenLightbox}
               isPriority
             />

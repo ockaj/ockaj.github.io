@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   m,
   useMotionValue,
@@ -45,6 +51,7 @@ function ProcessMobileSlide({
   const cardViewMode = useProcessStore(
     (state) => state.viewModes[topic.id] ?? "source",
   );
+  const deferredViewMode = useDeferredValue(cardViewMode);
 
   const attachSlideRef = (node: HTMLDivElement | null) => {
     if (node) {
@@ -72,7 +79,7 @@ function ProcessMobileSlide({
       {/* Zero-Unmount Layer Staged Content */}
       <ProcessVariantStage
         topic={topic}
-        activeViewMode={cardViewMode}
+        activeViewMode={deferredViewMode}
         setLightboxItem={setLightboxItem}
         isPriority={idx === 0}
         badges={false}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { m, LayoutGroup } from "motion/react";
+import { m } from "motion/react";
 import { Mail, Phone, MapPin, Languages } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
@@ -327,6 +327,7 @@ function CvPhoneContact({
   const phoneText = (
     <m.span
       key={phone}
+      lang={lang}
       initial={{
         opacity: 0,
         x: xOffset,
@@ -394,7 +395,6 @@ export function InteractiveCvView({
     : ([initialLang] as const);
 
   const directionMultiplier = lang === "sk" ? 1 : -1;
-  const roleXOffset = prefersReducedMotion ? 0 : 8 * directionMultiplier;
   const locationXOffset = prefersReducedMotion ? 0 : 6 * directionMultiplier;
   const headerTransition = prefersReducedMotion
     ? REDUCED_MOTION_TRANSITION
@@ -408,100 +408,63 @@ export function InteractiveCvView({
         roundedClass="rounded-2xl"
         className="block w-full text-left"
       >
-        <div lang={lang} className="p-6 md:p-8">
+        <div className="p-6 md:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="space-y-1.5">
               <h2 className="font-display text-3xl tracking-tight text-balance wrap-break-word text-text-primary md:text-4xl">
                 {activeCv.title}
               </h2>
-              <m.p
-                key={activeCv.role}
-                initial={{
-                  opacity: 0,
-                  x: roleXOffset,
-                }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={headerTransition}
-                className="font-body text-sm font-normal text-pretty wrap-break-word text-muted md:text-base"
-              >
+              <p className="font-body text-sm font-normal text-pretty wrap-break-word text-muted md:text-base">
                 {activeCv.role}
-              </m.p>
+              </p>
 
               {/* Contacts Strip */}
-              <LayoutGroup id="cv-contact-strip">
-                <div className="flex flex-wrap items-center gap-2 pt-3 text-sm text-muted tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 pt-3 text-sm text-muted tabular-nums">
+                <StaticGlass
+                  as="span"
+                  blur={false}
+                  roundedClass="rounded-full"
+                  className={CONTACT_PILL_CLASS}
+                  innerClassName="inline-flex items-center gap-1.5 font-normal"
+                >
+                  <MapPin size={14} className="shrink-0 text-accent" />
                   <m.span
-                    layout={!prefersReducedMotion}
+                    key={activeCv.location}
+                    lang={lang}
+                    initial={{
+                      opacity: 0,
+                      x: locationXOffset,
+                    }}
+                    animate={{ opacity: 1, x: 0 }}
                     transition={headerTransition}
-                    className="inline-flex"
+                    className="inline-block whitespace-nowrap"
                   >
-                    <StaticGlass
-                      as="span"
-                      blur={false}
-                      roundedClass="rounded-full"
-                      className={CONTACT_PILL_CLASS}
-                      innerClassName="inline-flex items-center gap-1.5 font-normal"
-                    >
-                      <MapPin size={14} className="shrink-0 text-accent" />
-                      <m.span
-                        key={activeCv.location}
-                        initial={{
-                          opacity: 0,
-                          x: locationXOffset,
-                        }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={headerTransition}
-                        className="inline-block whitespace-nowrap"
-                      >
-                        {activeCv.location}
-                      </m.span>
-                    </StaticGlass>
+                    {activeCv.location}
                   </m.span>
+                </StaticGlass>
 
-                  <m.span
-                    layout={prefersReducedMotion ? false : "position"}
-                    transition={headerTransition}
-                    className="inline-flex"
-                  >
-                    <LiquidGlassButton
-                      blur={false}
-                      href={`mailto:${activeCv.email}`}
-                      className={cn(
-                        CONTACT_PILL_CLASS,
-                        "transition-colors hover:text-text-primary",
-                      )}
-                      innerClassName="inline-flex items-center gap-1.5 font-normal"
-                      ariaLabel={`Email ${activeCv.email}`}
-                    >
-                      <Mail size={14} className="shrink-0 text-accent" />
-                      <m.span
-                        key={lang}
-                        initial={{
-                          opacity: 0,
-                          x: locationXOffset,
-                        }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={headerTransition}
-                        className="inline-block whitespace-nowrap"
-                      >
-                        {activeCv.email}
-                      </m.span>
-                    </LiquidGlassButton>
-                  </m.span>
+                <LiquidGlassButton
+                  blur={false}
+                  href={`mailto:${activeCv.email}`}
+                  className={cn(
+                    CONTACT_PILL_CLASS,
+                    "transition-colors hover:text-text-primary",
+                  )}
+                  innerClassName="inline-flex items-center gap-1.5 font-normal"
+                  ariaLabel={`Email ${activeCv.email}`}
+                >
+                  <Mail size={14} className="shrink-0 text-accent" />
+                  <span className="inline-block whitespace-nowrap">
+                    {activeCv.email}
+                  </span>
+                </LiquidGlassButton>
 
-                  <m.span
-                    layout={!prefersReducedMotion}
-                    transition={headerTransition}
-                    className="inline-flex"
-                  >
-                    <CvPhoneContact
-                      phone={activeCv.phone}
-                      lang={lang}
-                      prefersReducedMotion={prefersReducedMotion}
-                    />
-                  </m.span>
-                </div>
-              </LayoutGroup>
+                <CvPhoneContact
+                  phone={activeCv.phone}
+                  lang={lang}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              </div>
             </div>
 
             {/* Language Toggler */}
@@ -562,7 +525,7 @@ export function InteractiveCvView({
               }
               transition={stageTransition}
               className={cn(
-                "col-start-1 row-start-1 w-full",
+                "col-start-1 row-start-1 w-full contain-layout contain-style",
                 isSelected ? "pointer-events-auto" : "pointer-events-none",
               )}
             >
