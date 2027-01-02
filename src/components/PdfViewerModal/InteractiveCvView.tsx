@@ -3,7 +3,7 @@ import { m, LayoutGroup } from "motion/react";
 import { Mail, Phone, MapPin, Languages } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
-import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
@@ -301,7 +301,7 @@ function CvLanguagesSection({
 }
 
 const CONTACT_PILL_CLASS =
-  "inline-flex min-h-8 items-center p-optical-compact-1.5 pill-icon-start text-sm font-normal text-muted";
+  "inline-flex control-min-h md:min-h-8 items-center p-optical-compact-1.5 pill-icon-start text-sm font-normal text-muted";
 
 const CV_LANGS = ["en", "sk"] as const;
 
@@ -506,7 +506,7 @@ export function InteractiveCvView({
 
             {/* Language Toggler */}
             <div className="flex w-full shrink-0 items-center md:w-auto md:self-auto">
-              <Tabs
+              <DraggableTabs
                 value={lang}
                 onChange={onLangChange}
                 layoutId="cv-language-pill"
@@ -514,23 +514,23 @@ export function InteractiveCvView({
                 aria-label="CV language"
                 className="segmented-tabs grid w-full grid-cols-2 md:inline-grid md:w-auto"
               >
-                <Tab
+                <DraggableTab
                   value="en"
                   className="segmented-tab-item gap-1.5"
                   activeClassName="font-semibold text-text-primary"
                 >
                   <Languages size={14} className="shrink-0" />
                   <span>EN</span>
-                </Tab>
-                <Tab
+                </DraggableTab>
+                <DraggableTab
                   value="sk"
                   className="segmented-tab-item gap-1.5"
                   activeClassName="font-semibold text-text-primary"
                 >
                   <Languages size={14} className="shrink-0" />
                   <span>SK</span>
-                </Tab>
-              </Tabs>
+                </DraggableTab>
+              </DraggableTabs>
             </div>
           </div>
         </div>

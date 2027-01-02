@@ -1,4 +1,4 @@
-import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import { cn } from "cn";
 import {
   PROCESS_VIEW_MODES,
@@ -50,7 +50,7 @@ function ProcessCardHeader({
       <div
         className={cn("shrink-0", isMobile ? "w-full sm:w-auto" : "self-auto")}
       >
-        <Tabs
+        <DraggableTabs
           value={viewMode}
           onChange={handleModeChange}
           layoutId={
@@ -66,16 +66,16 @@ function ProcessCardHeader({
           )}
         >
           {PROCESS_VIEW_MODES.map(({ value, label }) => (
-            <Tab
+            <DraggableTab
               key={value}
               value={value}
               className={tabClassName}
               activeClassName="font-semibold text-text-primary"
             >
               <span>{label}</span>
-            </Tab>
+            </DraggableTab>
           ))}
-        </Tabs>
+        </DraggableTabs>
       </div>
     </div>
   );

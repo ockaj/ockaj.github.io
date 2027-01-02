@@ -164,7 +164,7 @@ function Skills() {
                   size={20}
                   className="shrink-0 text-muted transition-colors duration-300 group-hover:text-accent"
                 />
-                <h3 className="text-lg font-semibold text-text-primary">
+                <h3 className="text-lg font-semibold text-balance text-text-primary lg:text-xl">
                   Languages
                 </h3>
               </div>

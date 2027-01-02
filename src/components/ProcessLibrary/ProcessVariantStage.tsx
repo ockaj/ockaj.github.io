@@ -79,7 +79,7 @@ function DiagramCanvasItem({
       <button
         type="button"
         tabIndex={isSelected ? 0 : -1}
-        className="flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none active:scale-97 motion-reduce:transform-none motion-reduce:transition-none sm:p-5 md:p-6"
+        className="flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none active:scale-97 motion-reduce:transform-none motion-reduce:transition-none sm:p-5 md:p-6"
         onClick={() => onOpen(mode)}
         aria-label={`Zoom diagram: ${title}`}
       >
@@ -176,7 +176,7 @@ function ScrollableBadgeList({ tags }: Readonly<ScrollableBadgeListProps>) {
         ref={attachContainerRef}
         role="group"
         aria-label="Process tags"
-        className="badge-scroll-mask flex w-full touch-pan-x flex-nowrap overflow-x-auto overscroll-x-contain p-0.5 select-none focus-visible:ring-1 focus-visible:ring-accent/50 focus-visible:outline-none"
+        className="badge-scroll-mask flex w-full touch-pan-x flex-nowrap overflow-x-auto overscroll-x-contain p-0.5 select-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
       >
         <div
           ref={attachContentRef}

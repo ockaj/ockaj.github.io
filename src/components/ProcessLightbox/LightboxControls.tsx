@@ -1,15 +1,11 @@
-import { useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { Dialog } from "@base-ui/react/dialog";
-import {
-  useControls,
-  useTransformContext,
-  useTransformEffect,
-} from "react-zoom-pan-pinch";
+import { useControls, useTransformContext } from "react-zoom-pan-pinch";
 import { Plus, Minus, X } from "../Icons";
 import { LiquidGlassButton } from "../LiquidGlass/Button";
 import { InteractiveGlass } from "../LiquidGlass/Glass";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
-import { Tabs, Tab } from "../LiquidGlass/Tabs";
+import { DraggableTabs, DraggableTab } from "../LiquidGlass/DraggableTabs";
 import { handleToolbarKeyDown } from "../../utils/toolbarKeyboard";
 import {
   PROCESS_VIEW_MODES,
@@ -31,7 +27,7 @@ export function LightboxModeSwitch({
       roundedClass="rounded-full"
       className="pointer-events-auto p-1"
     >
-      <Tabs
+      <DraggableTabs
         value={viewMode}
         onChange={onViewModeChange}
         layoutId="lightbox-view-mode-pill"
@@ -40,16 +36,16 @@ export function LightboxModeSwitch({
         className="grid grid-cols-2 items-center select-none"
       >
         {PROCESS_VIEW_MODES.map(({ value, label }) => (
-          <Tab
+          <DraggableTab
             key={value}
             value={value}
-            className="relative flex toolbar-item-h cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-            activeClassName="font-semibold text-text-primary"
+            className="relative flex toolbar-item-h cursor-pointer items-center justify-center rounded-full px-4 text-sm font-semibold text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
+            activeClassName="text-text-primary"
           >
             <span>{label}</span>
-          </Tab>
+          </DraggableTab>
         ))}
-      </Tabs>
+      </DraggableTabs>
     </StaticGlass>
   );
 }
@@ -70,44 +66,16 @@ function LightboxControls({
   onViewModeChange,
 }: Readonly<LightboxControlsProps>) {
   const libraryContext = useTransformContext();
-  const scaleTextRef = useRef<HTMLSpanElement>(null);
   const { zoomIn, zoomOut, resetTransform } = useControls();
-  const isHoveredRef = useRef(false);
-  const currentScaleRef = useRef(1);
   const animationTime = prefersReducedMotion ? 0 : 200;
 
-  const canZoomIn = useSyncExternalStore(
+  const scalePercent = useSyncExternalStore(
     libraryContext.onChange,
-    () => libraryContext.state.scale < 9.99,
-    () => true,
+    () => Math.round(libraryContext.state.scale * 100),
+    () => 100,
   );
-
-  const canZoomOut = useSyncExternalStore(
-    libraryContext.onChange,
-    () => libraryContext.state.scale > 1.01,
-    () => false,
-  );
-
-  const updateText = () => {
-    const el = scaleTextRef.current;
-    if (!el) return;
-
-    const scaleVal = currentScaleRef.current;
-    const isZoomed = scaleVal > 1.01;
-    const nextText =
-      isZoomed && (isMobile || isHoveredRef.current)
-        ? "Reset"
-        : `${Math.round(scaleVal * 100)}%`;
-
-    if (el.textContent !== nextText) {
-      el.textContent = nextText;
-    }
-  };
-
-  useTransformEffect(({ state }) => {
-    currentScaleRef.current = state.scale;
-    updateText();
-  });
+  const canZoomIn = scalePercent < 999;
+  const canZoomOut = scalePercent > 101;
 
   return (
     <div
@@ -126,7 +94,7 @@ function LightboxControls({
       {!isMobile && title ? (
         <Dialog.Title
           id="lightbox-title"
-          className="pointer-events-none absolute left-1/2 hidden max-w-xs -translate-x-1/2 truncate text-center text-sm font-semibold tracking-tight text-text-primary/95 md:block lg:max-w-md"
+          className={`pointer-events-none absolute left-1/2 hidden max-w-xs -translate-x-1/2 truncate text-center text-sm font-semibold tracking-tight text-text-primary/95 transition-opacity duration-200 text-shadow-scrim md:block lg:max-w-md ${canZoomOut ? "opacity-0" : "opacity-100"}`}
         >
           {title}
         </Dialog.Title>
@@ -138,45 +106,7 @@ function LightboxControls({
         onKeyDown={handleToolbarKeyDown}
         className="pointer-events-auto flex items-center gap-2"
       >
-        {/* Scale / Reset (Solo glass capsule) */}
-        <span
-          className="notranslate inline-flex"
-          translate="no"
-          onMouseEnter={() => {
-            isHoveredRef.current = true;
-            updateText();
-          }}
-          onMouseLeave={() => {
-            isHoveredRef.current = false;
-            updateText();
-          }}
-        >
-          <LiquidGlassButton
-            variant="elevated"
-            tint="hsl(var(--bg))"
-            data-toolbar-item=""
-            disabled={!canZoomOut}
-            ariaLabel={canZoomOut ? "Reset zoom" : undefined}
-            title={canZoomOut ? "Reset zoom" : undefined}
-            roundedClass="rounded-full"
-            className="notranslate flex toolbar-h w-16 items-center justify-center text-sm font-medium text-text-primary transition-opacity select-none disabled:pointer-events-none disabled:cursor-default disabled:opacity-40"
-            onClick={() => {
-              if (currentScaleRef.current > 1.01) {
-                void resetTransform(animationTime, "easeOutCubic");
-              }
-            }}
-          >
-            <span
-              ref={scaleTextRef}
-              className="notranslate tabular-nums"
-              translate="no"
-            >
-              100%
-            </span>
-          </LiquidGlassButton>
-        </span>
-
-        {/* Zoom In / Out (Shared glass group capsule) */}
+        {/* Zoom Out / Percentage Reset / Zoom In (Shared glass group capsule) */}
         <InteractiveGlass
           as="div"
           role="group"
@@ -185,7 +115,7 @@ function LightboxControls({
           roundedClass="rounded-full"
           springScale
           className="p-1"
-          innerClassName="flex items-center gap-1"
+          innerClassName="flex items-center gap-0.5"
         >
           <LiquidGlassButton
             variant="toolbar"
@@ -199,6 +129,28 @@ function LightboxControls({
             title="Zoom Out"
           >
             <Minus size={16} />
+          </LiquidGlassButton>
+
+          <LiquidGlassButton
+            variant="toolbar"
+            onClick={() => {
+              if (canZoomOut) {
+                void resetTransform(animationTime, "easeOutCubic");
+              }
+            }}
+            disabled={!canZoomOut}
+            roundedClass="rounded-full"
+            className="notranslate flex toolbar-item-h w-14 items-center justify-center p-0 text-sm font-medium text-text-primary tabular-nums disabled:text-text-primary/70 disabled:opacity-100"
+            ariaLabel={
+              canZoomOut
+                ? `Reset zoom (currently ${scalePercent}%)`
+                : `Zoom level ${scalePercent}%`
+            }
+            title={canZoomOut ? "Reset zoom (100%)" : undefined}
+          >
+            <span className="notranslate" translate="no">
+              {scalePercent}%
+            </span>
           </LiquidGlassButton>
 
           <LiquidGlassButton

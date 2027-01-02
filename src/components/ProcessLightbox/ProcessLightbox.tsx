@@ -110,8 +110,8 @@ function LightboxMobileSwipeHint({
       aria-controls="lightbox-info-sheet"
       className={
         hidden
-          ? "pointer-events-none inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-0 transition-opacity duration-150"
-          : "pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-100 transition-opacity duration-150 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+          ? "pointer-events-none inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-0 transition-opacity duration-150 text-shadow-scrim"
+          : "pointer-events-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-text-primary/80 opacity-100 transition-opacity duration-150 text-shadow-scrim hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
       }
     >
       <ChevronDown size={12} className="rotate-180" />
@@ -187,7 +187,7 @@ function LightboxFooter({
         className={
           isMobile
             ? "sr-only"
-            : "relative overflow-hidden text-sm text-pretty text-text-primary/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.65)]"
+            : "relative overflow-hidden text-sm text-pretty text-text-primary/90 text-shadow-scrim"
         }
       >
         <AnimatePresence

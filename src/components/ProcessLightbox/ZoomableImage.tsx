@@ -50,7 +50,7 @@ function ZoomableImage({
     <button
       type="button"
       aria-label="Toggle Zoom"
-      className="relative m-0 grid size-full cursor-default place-items-center border-0 bg-transparent px-4 py-16 group-data-[zoomed=true]:cursor-grab focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none group-data-[zoomed=true]:active:cursor-grabbing md:px-16 md:py-20"
+      className="relative m-0 grid size-full cursor-default place-items-center border-0 bg-transparent px-4 py-16 group-data-[zoomed=true]:cursor-grab focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset group-data-[zoomed=true]:active:cursor-grabbing md:px-16 md:py-20"
       onClick={handleClick}
     >
       <AnimatePresence initial={false} custom={transitionContext}>

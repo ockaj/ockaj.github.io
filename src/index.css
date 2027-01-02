@@ -47,6 +47,10 @@
     1.5px 0 0 -0.5px rgb(0 0 0 / 0.06), -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06);
   --shadow-glow-accent: 0 0 10px hsla(var(--accent), 0.8);
 
+  /* Text shadows (legibility over bright/variable canvases) */
+  --text-shadow-scrim: 0 1px 2px rgb(0 0 0 / 0.65);
+  --text-shadow-glass: 0 1px 2px rgb(0 0 0 / 0.45);
+
   /* Blur */
   --blur-subtle: 6px;
 
@@ -580,7 +584,7 @@ p {
 }
 
 @utility segmented-tab-item {
-  @apply relative flex h-8 cursor-pointer items-center justify-center rounded-lg px-6 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-bg focus-visible:outline-none md:toolbar-item-h md:px-4;
+  @apply relative flex h-8 cursor-pointer items-center justify-center rounded-lg px-6 text-sm font-medium tracking-wide whitespace-nowrap text-muted transition-colors duration-200 select-none before:absolute before:inset-x-0 before:-inset-y-1.5 hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:toolbar-item-h md:px-4;
 }
 
 @utility control-size {
@@ -827,7 +831,7 @@ p {
   );
   -webkit-backdrop-filter: blur(2px) saturate(1.6);
   backdrop-filter: blur(2px) saturate(1.6);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  text-shadow: var(--text-shadow-glass);
 }
 
 .liquid-glass-elevated {
@@ -1305,6 +1309,10 @@ p {
     background-color: hsl(var(--bg));
     background-image: none;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+
+  .liquid-glass-clear {
+    text-shadow: none;
   }
 
   .glass-toolbar-btn:hover:not(:disabled, [aria-disabled="true"]),

@@ -144,6 +144,7 @@ Elevation:
 - Glass Edge Shadow: --shadow-glass: 1.5px 0 0 -0.5px rgb(0 0 0 / 0.06), -1.5px 0 0 -0.5px rgb(0 0 0 / 0.06)
 - Drawer Structural Shadow: --shadow-drawer: 0 12px 40px rgb(0 0 0 / 0.38)
 - Accent Glow: --shadow-glow-accent: 0 0 10px hsla(var(--accent), 0.8)
+- Text Legibility Shadows: --text-shadow-scrim (`0 1px 2px rgb(0 0 0 / 0.65)` for unbacked/scrim text over bright canvases), --text-shadow-glass (`0 1px 2px rgb(0 0 0 / 0.45)` for `.liquid-glass-clear`, reset to `none` under reduced transparency & high contrast)
 - The Specular Illumination Rule.
 - The Prismatic Dispersion Rule.
 - The Inset Border Rule.
@@ -162,7 +163,8 @@ Do:
 - Do build grouped toolbars (`LightboxControls`, `ProcessMobileControls`, mobile `Navbar`) as one shared outer glass capsule with `LiquidGlassButton variant="toolbar"` inner controls.
 - Do use `InteractiveGlass` for clickable cards and `StaticGlass` for non-interactive containers.
 - Do use the `xs:` (`--breakpoint-xs: 22.5rem` / `360px` in `src/index.css`) theme breakpoint for narrow `320–359px` reflow adjustments instead of arbitrary `min-[...]` queries.
-- Do size mobile horizontal `segmented-tabs` uniformly as full-width `grid w-full grid-cols-2` bars with `h-8` (32px) inner tabs (`40px` outer track with `p-1` / 4px padding), `px-6` padding, and `before:absolute before:inset-x-0 before:-inset-y-1.5` (6px vertical expansion) to keep a 44px WCAG touch target without chunky height. On desktop, use `toolbar-item-h` (32px), `px-4`, and `focus-visible:ring-offset-1 focus-visible:ring-offset-bg`.
+- Do size mobile horizontal `segmented-tabs` uniformly as full-width `grid w-full grid-cols-2` bars with `DraggableTabs` and `.segmented-tab-item` (`h-8` / 32px inner tabs inside a `40px` outer track with `p-1`, `px-6` mobile padding, `before:-inset-y-1.5` for a 44px WCAG touch target, `md:toolbar-item-h md:px-4` on desktop). Use `DraggableTabs` by default for horizontal tabs and `Tabs` for vertical stacks.
+- Do unify keyboard focus rings on `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60` — paired with `focus-visible:ring-offset-2 focus-visible:ring-offset-bg` (or `ring-offset-surface` on cards) for standalone controls, and `focus-visible:ring-inset` for controls nested inside capsules, tab tracks, or viewport-edge canvases.
 - Do use `toolbar-solo-size` (`--toolbar-h`: 52px mobile / 40px desktop) for solo circular controls paired beside a `toolbar-h` capsule (e.g., `LightboxControls` close button next to the zoom capsule) so sibling heights align; standalone modal/drawer close buttons use `control-size` (44px mobile / 40px desktop).
 - (+5 more)
 Map: .agents/rules/liquid-glass.md

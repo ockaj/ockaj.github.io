@@ -252,7 +252,7 @@ function ProcessMobileControls() {
                 aria-label={`Show ${topic.title} (${index + 1} of ${count})`}
                 aria-current={isActive ? "true" : undefined}
                 onClick={() => handleDotClick(topic.id)}
-                className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                className="relative flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset"
               >
                 <span
                   aria-hidden="true"
