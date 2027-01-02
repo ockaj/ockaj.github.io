@@ -66,11 +66,12 @@ rounded:
   xs: "2px"
   scrollbar: "3px"
   sm: "4px"
-  md: "8px"
+  md: "6px"
+  lg: "8px"
   panel-inner: "10px"
-  lg: "12px"
-  xl: "16px"
-  "2xl": "24px"
+  xl: "12px"
+  "2xl": "16px"
+  "3xl": "24px"
   journal: "28px"
   full: "9999px"
 spacing:
@@ -136,7 +137,7 @@ Name: Ondrej Michal Očkaj | Portfolio
 Colors: primary: primary hsl(244 75% 76%); neutral: neutral-bg hsl(0 0% 4%); primary: primary-pill-flat rgba(122, 123, 191, 0.13); primary: primary-pill-active rgba(122, 123, 191, 0.08); primary: selection rgba(102, 103, 171, 0.3); neutral: neutral-surface hsl(0 0% 8%) (+5 more in the sidecar)
 Fonts: Libre Caslon Condensed (display, headline, metrics); Outfit (title, body, label, footnote, caption)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 32px, 2xl 48px
-Radius: xs 2px, scrollbar 3px, sm 4px, md 8px, panel-inner 10px, lg 12px, xl 16px, 2xl 24px, journal 28px, full 9999px
+Radius: xs 2px, scrollbar 3px, sm 4px, md 6px, lg 8px, panel-inner 10px, xl 12px, 2xl 16px, 3xl 24px, journal 28px, full 9999px
 North Star: "The Precision Process Atelier"
 Elevation:
 - LiquidGlass Flat (INNER_GLASS_STYLE): inset 0 1px 1px rgba(255, 255, 255, 0.24), inset 0 -1px 1px rgba(255, 255, 255, 0.05), inset 0 4px 8px rgba(255, 255, 255, 0.03), inset 0 1.5px 2px -0.5px var(--color-dispersion-cyan), inset 0 -1.5px 2px -0.5px var(--color-dispersion-amber)
@@ -166,6 +167,7 @@ Do:
 - Do size mobile horizontal `segmented-tabs` uniformly as full-width `grid w-full grid-cols-2` bars with `DraggableTabs` and `.segmented-tab-item` (`h-8` / 32px inner tabs inside a `40px` outer track with `p-1`, `px-6` mobile padding, `before:-inset-y-1.5` for a 44px WCAG touch target, `md:toolbar-item-h md:px-4` on desktop). Use `DraggableTabs` by default for horizontal tabs and `Tabs` for vertical stacks.
 - Do unify keyboard focus rings on `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60` — paired with `focus-visible:ring-offset-2 focus-visible:ring-offset-bg` (or `ring-offset-surface` on cards) for standalone controls, and `focus-visible:ring-inset` for controls nested inside capsules, tab tracks, or viewport-edge canvases.
 - Do use `toolbar-solo-size` (`--toolbar-h`: 52px mobile / 40px desktop) for solo circular controls paired beside a `toolbar-h` capsule (e.g., `LightboxControls` close button next to the zoom capsule) so sibling heights align; standalone modal/drawer close buttons use `control-size` (44px mobile / 40px desktop).
+- Do use concentric radii for nested rounded containers (cards, modals, drawers, media frames, segmented controls): `R_inner = max(0, R_outer - padding)` (e.g., `rounded-xl` 12px + `p-1` 4px → `rounded-lg` 8px; `rounded-3xl` 24px + `p-3` 12px → `rounded-xl` 12px).
 - (+5 more)
 Map: .agents/rules/liquid-glass.md
 Map: src/utils/springConfig.ts

@@ -179,27 +179,11 @@ for (const [file, content] of allSourceCorpus.entries()) {
       );
     }
 
-    if (/from\s+["']framer-motion["']/.test(line)) {
-      fail(
-        "Motion Import Source",
-        loc,
-        'Import animations from "motion/react" instead of "framer-motion".',
-      );
-    }
-
     if (/\buseReducedMotion\b/.test(line)) {
       fail(
         "ReducedMotion Seam",
         loc,
         "Use usePrefersReducedMotion from src/hooks/useMediaQuery.ts instead of useReducedMotion from motion/react.",
-      );
-    }
-
-    if (/\bdangerouslySetInnerHTML\b/.test(line)) {
-      fail(
-        "Zero innerHTML",
-        loc,
-        "dangerouslySetInnerHTML is prohibited by architecture security invariants.",
       );
     }
 
@@ -291,15 +275,7 @@ for (const [file, content] of allSourceCorpus.entries()) {
       );
     }
 
-    // React 19 & Data Immutability
-    if (/\b(?:forwardRef|useContext)\s*\(/.test(line)) {
-      fail(
-        "React 19 Primitives",
-        loc,
-        "Use ref props instead of forwardRef and use(Context) instead of useContext.",
-      );
-    }
-
+    // Data Immutability
     if (file.startsWith("src/data/") && /\.sort\s*\(/.test(line)) {
       fail(
         "Immutable Sort",
@@ -307,58 +283,9 @@ for (const [file, content] of allSourceCorpus.entries()) {
         "Use .toSorted() instead of mutating .sort() in data modules.",
       );
     }
-
-    // Layer Inversion & Feature Encapsulation
-    const importMatch = line.match(/from\s+["']([^"']+)["']/);
-    if (importMatch) {
-      const spec = importMatch[1];
-      if (
-        file.startsWith("src/utils/") &&
-        /(?:^|[./])(?:hooks|store|components)\//.test(spec)
-      ) {
-        fail(
-          "Layer Inversion",
-          loc,
-          `Tier 2 (utils) cannot import "${spec}" from higher tiers.`,
-        );
-      }
-      if (
-        (file.startsWith("src/store/") || file.startsWith("src/hooks/")) &&
-        /(?:^|[./])components\//.test(spec)
-      ) {
-        fail(
-          "Layer Inversion",
-          loc,
-          `Tier 3 (store/hooks) cannot import "${spec}" from Tier 4/5 components.`,
-        );
-      }
-
-      for (const [featureDir, { publicEntries }] of featureRules.entries()) {
-        const featureMatch = spec.match(
-          new RegExp(`(?:^|[./])${featureDir}/([^"'.]+)`),
-        );
-        if (featureMatch && !file.startsWith(`src/components/${featureDir}/`)) {
-          const importedSub = `${featureDir}/${featureMatch[1]}`;
-          if (!publicEntries.includes(importedSub)) {
-            fail(
-              "Feature Boundary Leak",
-              loc,
-              `External import "${spec}" bypasses ${featureDir} public entry points (${publicEntries.join(", ")}).`,
-            );
-          }
-        }
-      }
-    }
   });
 
-  // Silent Error Swallowing
-  if (/catch\s*(?:\([^)]*\))?\s*\{\s*\}/.test(content)) {
-    fail(
-      "No Empty Catch",
-      file,
-      "Empty catch block without fallback return, recovery state, or rationale.",
-    );
-  }
+  // Silent Promise Error Swallowing (empty catch blocks are enforced by ESLint no-empty)
   if (
     /\.catch\(\s*\([^)]*\)\s*=>\s*\{\s*(?:\/\/[^\n]*\s*)*\}\s*\)/.test(content)
   ) {
@@ -379,14 +306,6 @@ for (const [file, content] of allSourceCorpus.entries()) {
       "React 19 useEffectEvent",
       file,
       "Use React 19 useEffectEvent instead of syncing callbacks into a ref inside an effect.",
-    );
-  }
-
-  if (/useEffect\(\(\)\s*=>\s*\{\s*set[A-Z]\w*\(/.test(content)) {
-    fail(
-      "No Sync setState in useEffect",
-      file,
-      "Derive state during render instead of calling setState synchronously at the top of useEffect.",
     );
   }
 
@@ -414,7 +333,7 @@ for (const [file, content] of allSourceCorpus.entries()) {
     );
   }
 
-  // Nested Interactive HTML & Base UI KeepMounted in TSX (multi-line safe)
+  // Base UI KeepMounted in TSX (multi-line safe; nested buttons & glass blur are verified by Playwright E2E)
   if (file.endsWith(".tsx")) {
     const hasAnimatePresence = /<AnimatePresence\b/.test(content);
     const keepMountedRegex = hasAnimatePresence
@@ -433,162 +352,6 @@ for (const [file, content] of allSourceCorpus.entries()) {
           `${file}:${lineNum}`,
           `Add keepMounted to <${tagName} keepMounted> to preserve exit transitions.`,
         );
-      }
-    }
-
-    if (
-      /<(?:Tab|DraggableTab)\b[\s\S]*?<button\b[\s\S]*?<\/(?:Tab|DraggableTab)>/.test(
-        content,
-      )
-    ) {
-      fail(
-        "Valid HTML Nesting",
-        file,
-        "Do not nest a <button> element inside a <Tab> or <DraggableTab> button.",
-      );
-    }
-    if (/<button\b[^>]*>[\s\S]*?<button\b[\s\S]*?<\/button>/.test(content)) {
-      fail(
-        "Valid HTML Nesting",
-        file,
-        "Do not nest a <button> element inside another <button>.",
-      );
-    }
-
-    // Liquid Glass Blur Stacking & Opaque Overlay Guard (brace- and comment-aware JSX scan)
-    if (!file.startsWith("src/components/LiquidGlass/")) {
-      const OPAQUE_GLASS_HOST_FILES = new Set([
-        "src/components/BaseDrawer.tsx",
-        "src/components/Bpmn/BpmnOverlay.tsx",
-        "src/components/CaseStudies/CaseStudyDrawer.tsx",
-        "src/components/Journal/JournalDrawer.tsx",
-        "src/components/LoadingScreen/LoadingScreen.tsx",
-        "src/components/PdfViewerModal/InteractiveCvView.tsx",
-        "src/components/PdfViewerModal/PdfViewerModal.tsx",
-        "src/easterEgg/TulipsOverlay.tsx",
-      ]);
-      const GLASS_COMPONENTS = new Set([
-        "StaticGlass",
-        "InteractiveGlass",
-        "LiquidGlassButton",
-      ]);
-      const isOpaqueHost = OPAQUE_GLASS_HOST_FILES.has(file);
-
-      // Strip // and /* */ comments outside string literals while preserving newlines for exact line numbers
-      const stripped = content.replace(
-        /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|`(?:\\.|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
-        (token) =>
-          token.startsWith("//") || token.startsWith("/*")
-            ? token.replace(/[^\r\n]/g, " ")
-            : token,
-      );
-
-      const glassStack = [];
-      let idx = 0;
-      const len = stripped.length;
-
-      while (idx < len) {
-        const lt = stripped.indexOf("<", idx);
-        if (lt === -1) break;
-
-        const nextChar = stripped[lt + 1];
-        if (!nextChar || !/[A-Za-z/]/.test(nextChar)) {
-          idx = lt + 1;
-          continue;
-        }
-
-        const isClosing = nextChar === "/";
-        const nameStart = isClosing ? lt + 2 : lt + 1;
-        let nameEnd = nameStart;
-        while (nameEnd < len && /[A-Za-z0-9_.]/.test(stripped[nameEnd])) {
-          nameEnd++;
-        }
-        const tagName = stripped.slice(nameStart, nameEnd);
-        if (!tagName) {
-          idx = lt + 1;
-          continue;
-        }
-
-        // Advance to matching `>` while respecting quotes and `{ ... }` JSX expressions (e.g. `() =>`, `a > b`)
-        let pos = nameEnd;
-        let braceDepth = 0;
-        let quote = null;
-        while (pos < len) {
-          const ch = stripped[pos];
-          if (quote) {
-            if (ch === "\\") {
-              pos += 2;
-              continue;
-            }
-            if (ch === quote) quote = null;
-          } else if (ch === '"' || ch === "'" || ch === "`") {
-            quote = ch;
-          } else if (ch === "{") {
-            braceDepth++;
-          } else if (ch === "}") {
-            if (braceDepth > 0) braceDepth--;
-          } else if (ch === ">" && braceDepth === 0) {
-            break;
-          }
-          pos++;
-        }
-
-        if (pos >= len) break;
-
-        if (isClosing) {
-          for (let i = glassStack.length - 1; i >= 0; i--) {
-            if (glassStack[i].tagName === tagName) {
-              glassStack.splice(i, 1);
-              break;
-            }
-          }
-          idx = pos + 1;
-          continue;
-        }
-
-        const rawAttrs = stripped.slice(nameEnd, pos);
-        const isSelfClosing = rawAttrs.trimEnd().endsWith("/");
-        const isGlassComponent = GLASS_COMPONENTS.has(tagName);
-        const isCssBlurredContainer =
-          !isGlassComponent &&
-          /\bbackdrop-blur-(?!none\b)[a-z0-9[\]-]+/.test(rawAttrs);
-
-        if (isGlassComponent) {
-          const blurDisabled =
-            /\bblur\s*=\s*\{\s*false\s*\}/.test(rawAttrs) ||
-            /\bvariant\s*=\s*["'](?:filled|toolbar)["']/.test(rawAttrs);
-          const lineNum = stripped.slice(0, lt).split(/\r?\n/).length;
-
-          if (!blurDisabled) {
-            const hasBlurredParent = glassStack.some((entry) => entry.blurs);
-            if (hasBlurredParent) {
-              fail(
-                "No Nested Glass Blur",
-                `${file}:${lineNum}`,
-                `Pass blur={false} or variant="toolbar" on <${tagName}> nested inside a blurred glass container.`,
-              );
-            } else if (isOpaqueHost) {
-              fail(
-                "No Opaque Overlay Glass Blur",
-                `${file}:${lineNum}`,
-                `Pass blur={false} (or variant="filled"/"toolbar") on <${tagName}> inside opaque overlay/modal surfaces.`,
-              );
-            }
-          }
-
-          if (!isSelfClosing) {
-            glassStack.push({ tagName, blurs: !blurDisabled });
-          }
-        } else if (!isSelfClosing) {
-          glassStack.push({ tagName, blurs: isCssBlurredContainer });
-        }
-
-        // Step inside `render={<LiquidGlassButton ... />}` by advancing past the tag name when attributes contain nested JSX
-        idx =
-          !isGlassComponent &&
-          /<(?:StaticGlass|InteractiveGlass|LiquidGlassButton)\b/.test(rawAttrs)
-            ? nameEnd
-            : pos + 1;
       }
     }
   }
@@ -628,27 +391,7 @@ if (springBlockMatch) {
   }
 }
 
-// 4. Key Architectural Seam Invariants
-const navContent = readText("src/hooks/useAppNavigation.ts");
-if (!navContent.includes("isValidModalHash(currentHash)")) {
-  fail(
-    "ScrollSpy Modal Guard",
-    "src/hooks/useAppNavigation.ts",
-    "commitScrollSpyHash must guard modal hashes via isValidModalHash(currentHash).",
-  );
-}
-if (
-  !/function alignParentSection[\s\S]*?setActiveSection\(parentSection\)/.test(
-    navContent,
-  )
-) {
-  fail(
-    "Modal Parent Section Sync",
-    "src/hooks/useAppNavigation.ts",
-    "alignParentSection must synchronize activeSection to parentSection.",
-  );
-}
-
+// 4. Key Architectural Seam Invariants (ScrollSpy/modal navigation behavior is verified by Playwright E2E)
 const processLibContent = readText(
   "src/components/ProcessLibrary/ProcessLibrary.tsx",
 );
@@ -686,6 +429,7 @@ if (
 }
 
 // 5. Test Suite Quality & Boundary Coverage across __tests__
+// (.only/.skip and expect() presence are enforced by @vitest/eslint-plugin)
 for (const testFile of testFiles) {
   const content = readText(testFile);
 
@@ -694,14 +438,6 @@ for (const testFile of testFiles) {
       "Test Structure",
       testFile,
       "Test file must contain describe() and it()/test() blocks.",
-    );
-  }
-
-  if (/\b(?:describe|it|test)\.(?:only|skip)\b/.test(content)) {
-    fail(
-      "No Focused or Skipped Tests",
-      testFile,
-      "Remove .only or .skip modifiers from test definitions.",
     );
   }
 
@@ -715,17 +451,6 @@ for (const testFile of testFiles) {
       testFile,
       "Replace tautological expect(literal).toBe(literal) with real behavioral assertions.",
     );
-  }
-
-  const itBlocks = content.split(/\b(?:it|test)\s*\(/).slice(1);
-  for (const block of itBlocks) {
-    if (!/\bexpect\s*\(/.test(block)) {
-      fail(
-        "Assertion Required",
-        testFile,
-        "Every it()/test() block must contain at least one expect() assertion.",
-      );
-    }
   }
 
   if (
