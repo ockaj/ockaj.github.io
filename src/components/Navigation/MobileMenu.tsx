@@ -73,12 +73,20 @@ function MobileMenu({
 }: Readonly<MobileMenuProps>) {
   const isMotionReduced = usePrefersReducedMotion();
   const [isHidden, setIsHidden] = useState(!isOpen);
+  const [syncedActive, setSyncedActive] = useState(active);
+  const [isTabAnimEnabled, setIsTabAnimEnabled] = useState(isOpen);
 
   if (isOpen && isHidden) {
     setIsHidden(false);
   }
 
   const isSettledHidden = !isOpen && isHidden;
+  if (!isSettledHidden && syncedActive !== active) {
+    setSyncedActive(active);
+  }
+  if (isSettledHidden && isTabAnimEnabled) {
+    setIsTabAnimEnabled(false);
+  }
   let surfaceAnimate: "visible" | "hidden" | "exit" = "exit";
   if (isOpen) {
     surfaceAnimate = "visible";
@@ -109,7 +117,11 @@ function MobileMenu({
     const captureStartY = () => {
       startY = window.scrollY;
     };
+    const enableTabAnim = () => {
+      setIsTabAnimEnabled(true);
+    };
     frame.read(captureStartY);
+    frame.postRender(enableTabAnim);
 
     const checkScroll = () => {
       if (startY === null) {
@@ -137,6 +149,7 @@ function MobileMenu({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("scroll", handleScroll);
       cancelFrame(captureStartY);
+      cancelFrame(enableTabAnim);
       cancelFrame(checkScroll);
     };
   }, [isOpen]);
@@ -178,13 +191,13 @@ function MobileMenu({
           />
           <div className="no-scrollbar relative z-10 max-h-mobile-panel w-full overflow-y-auto overscroll-contain p-3">
             <Tabs
-              value={active}
+              value={syncedActive}
               onChange={onChange}
               layoutId="active-mobile-nav-highlight"
               orientation="vertical"
               roundedClass="rounded-xl"
               listRole={null}
-              disableAnimation={isSettledHidden}
+              disableAnimation={isSettledHidden || !isTabAnimEnabled}
               className="flex flex-col gap-1"
             >
               {allLinks.map((link) => {

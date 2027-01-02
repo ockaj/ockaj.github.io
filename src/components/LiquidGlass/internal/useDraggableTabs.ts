@@ -6,10 +6,10 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
-import { useStore } from "zustand";
 import {
   animate,
   cancelFrame,
+  clamp,
   frame,
   useMotionValue,
   useSpring,
@@ -20,8 +20,13 @@ import {
 import { SPRING } from "../../../utils/springConfig";
 import type { TabsPhysicsController } from "./liquidGlassStore";
 import {
+  computeConcentricBorderRadius,
+  resolveBaseRadiusPx,
+} from "./liquidGlassUtils";
+import {
   selectPillTargetValue,
   type TabGeometry,
+  type TabsPhysicsState,
   type TabValue,
 } from "./tabScaleMath";
 import {
@@ -29,10 +34,14 @@ import {
   BASE_PILL_HEIGHT,
   BASE_PILL_WIDTH,
   DRAG_THRESHOLD_PX,
+  areTabsUniformSize,
   clampPillCenterForEdgePull,
+  clampPillScaleXForTrack,
   computeBoundarySquish,
+  computeDragAccelerationStretch,
   createVelocitySampler,
   interpolateTabField,
+  measureElementBoxInContainer,
   projectMomentum,
   resolveContainerTransformScale,
   resolveNearestTab,
@@ -43,6 +52,10 @@ import {
 const LIVE_PILL_HIT_SLOP = 8;
 const CLICK_SUPPRESS_MS = 120;
 const DRAG_STRETCH_REF_VELOCITY = 900;
+const DRAG_STRETCH_X = 0.12;
+const DRAG_STRETCH_Y = 0.07;
+const RADIUS_SETTLE_EPSILON = 0.004;
+const RIPPLE_ACTIVE_OPACITY_EPSILON = 0.001;
 
 function computeOverdragDistance(
   rawCenter: number,
@@ -93,10 +106,12 @@ function resolveCommitDistance(
 function shouldCarryFlickStretch(
   overdragPx: number,
   velocity: number,
+  remainingPx: number,
   isMotionReduced: boolean,
 ): boolean {
   return (
-    !isMotionReduced && (Math.abs(velocity) > 35 || Math.abs(overdragPx) > 0.5)
+    !isMotionReduced &&
+    (Math.abs(velocity) > 35 || Math.abs(overdragPx) > 0.5 || remainingPx >= 12)
   );
 }
 
@@ -140,6 +155,7 @@ interface DragStepPillState {
 
 function computeDragStepPillState(
   rawCenter: number,
+  baseWidth: number,
   currentTabs: readonly TabGeometry[],
   isMotionReduced: boolean,
   squishOut: BoundarySquishResult,
@@ -154,7 +170,7 @@ function computeDragStepPillState(
   }
   const squish = computeBoundarySquish(
     rawCenter,
-    BASE_PILL_WIDTH,
+    baseWidth,
     currentTabs,
     squishOut,
   );
@@ -210,11 +226,197 @@ interface DragSession {
   engaged: boolean;
 }
 
+interface UsePillMotionTransformsOptions {
+  getTabGeometries: () => readonly TabGeometry[];
+  isMotionReduced: boolean;
+  enableMobileRadius: boolean;
+  effectiveRoundedClass: string;
+  layoutVersionMv: MotionValue<number>;
+  baseWidthMv: MotionValue<number>;
+  baseHeightMv: MotionValue<number>;
+  pillCenterX: MotionValue<number>;
+  smoothPillWidth: MotionValue<number>;
+  dragStretch: MotionValue<number>;
+  squishScaleX: MotionValue<number>;
+  squishScaleY: MotionValue<number>;
+  wallPinSide: MotionValue<number>;
+  scaleX: MotionValue<number>;
+  scaleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+}
+
+function usePillMotionTransforms({
+  getTabGeometries,
+  isMotionReduced,
+  enableMobileRadius,
+  effectiveRoundedClass,
+  layoutVersionMv,
+  baseWidthMv,
+  baseHeightMv,
+  pillCenterX,
+  smoothPillWidth,
+  dragStretch,
+  squishScaleX,
+  squishScaleY,
+  wallPinSide,
+  scaleX,
+  scaleY,
+  rippleScale,
+  rippleOpacity,
+}: Readonly<UsePillMotionTransformsOptions>) {
+  const totalScaleX = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    const baseW = baseWidthMv.get();
+    const centerX = pillCenterX.get();
+    const morphX = smoothPillWidth.get() / baseW;
+    const pin = wallPinSide.get();
+    const stretchVal = dragStretch.get();
+    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
+    const tabCount = tabs.length;
+    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
+    const stretchX = 1 + s * DRAG_STRETCH_X * countMult;
+    const squishX = squishScaleX.get();
+    const candidate = morphX * scaleX.get() * stretchX * squishX;
+    if (pin !== 0 && tabs.length > 0) {
+      return candidate;
+    }
+    return clampPillScaleXForTrack(centerX, baseW, candidate, tabs);
+  });
+
+  const pillX = useTransform(() => {
+    layoutVersionMv.get();
+    const baseW = baseWidthMv.get();
+    const centerX = pillCenterX.get();
+    const currentScaleX = scaleX.get();
+    const currentTotalScaleX = totalScaleX.get();
+    const pin = wallPinSide.get();
+    if (pin !== 0) {
+      const tabs = getTabGeometries();
+      if (tabs.length > 0) {
+        const halfW = (baseW * currentTotalScaleX) / 2;
+        if (pin < 0) {
+          const first = tabs[0];
+          const overhang = clamp(
+            0,
+            4.5,
+            (first.width * (currentScaleX - 1)) / 2,
+          );
+          return first.left - overhang + halfW - baseW / 2;
+        }
+        const last = tabs[tabs.length - 1];
+        const overhang = clamp(0, 4.5, (last.width * (currentScaleX - 1)) / 2);
+        return last.left + last.width + overhang - halfW - baseW / 2;
+      }
+    }
+    return centerX - baseW / 2;
+  });
+
+  const pillHeight = useTransform(() => {
+    layoutVersionMv.get();
+    const tabs = getTabGeometries();
+    return interpolateTabField(
+      pillCenterX.get(),
+      tabs,
+      "height",
+      baseHeightMv.get(),
+    );
+  });
+
+  const pillY = useTransform(() => {
+    layoutVersionMv.get();
+    const baseH = baseHeightMv.get();
+    const tabs = getTabGeometries();
+    const top = interpolateTabField(pillCenterX.get(), tabs, "top", 0);
+    return top + pillHeight.get() / 2 - baseH / 2;
+  });
+
+  const totalScaleY = useTransform(() => {
+    layoutVersionMv.get();
+    const baseH = baseHeightMv.get();
+    const tabCount = getTabGeometries().length;
+    const morphY = pillHeight.get() / baseH;
+    const pin = wallPinSide.get();
+    const stretchVal = dragStretch.get();
+    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
+    const isBinary = tabCount > 0 && tabCount <= 2;
+    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
+    const stretchY = isBinary ? 1 : 1 - s * DRAG_STRETCH_Y * countMult;
+    const squishY = squishScaleY.get();
+    return morphY * scaleY.get() * stretchY * squishY;
+  });
+
+  const rippleScaleX = useTransform(() => {
+    const opacity = rippleOpacity.get();
+    const rScale = rippleScale.get();
+    const sx = totalScaleX.get();
+    if (opacity <= RIPPLE_ACTIVE_OPACITY_EPSILON) {
+      return 1;
+    }
+    return rScale / Math.max(sx, 0.01);
+  });
+
+  const rippleScaleY = useTransform(() => {
+    const opacity = rippleOpacity.get();
+    const rScale = rippleScale.get();
+    const sy = totalScaleY.get();
+    if (opacity <= RIPPLE_ACTIVE_OPACITY_EPSILON) {
+      return 1;
+    }
+    return rScale / Math.max(sy, 0.01);
+  });
+
+  const baseRadiusPx = resolveBaseRadiusPx(effectiveRoundedClass);
+  const mobileBorderRadius = useTransform(() => {
+    layoutVersionMv.get();
+    const baseW = baseWidthMv.get();
+    const baseH = baseHeightMv.get();
+    const sx = totalScaleX.get();
+    const sy = totalScaleY.get();
+    const ex = scaleX.get();
+    const ey = scaleY.get();
+    if (
+      !enableMobileRadius ||
+      isMotionReduced ||
+      (Math.abs(sx - 1) <= RADIUS_SETTLE_EPSILON &&
+        Math.abs(sy - 1) <= RADIUS_SETTLE_EPSILON)
+    ) {
+      return "";
+    }
+    return computeConcentricBorderRadius(
+      baseRadiusPx,
+      baseW,
+      baseH,
+      sx,
+      sy,
+      ex,
+      ey,
+    );
+  });
+
+  return {
+    totalScaleX,
+    totalScaleY,
+    pillX,
+    pillY,
+    rippleScaleX,
+    rippleScaleY,
+    mobileBorderRadius,
+  };
+}
+
 interface UseDraggableTabsOptions {
   controller: TabsPhysicsController;
   containerRef: RefObject<HTMLDivElement | null>;
+  scaleX: MotionValue<number>;
+  scaleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+  isMobileNav: boolean;
   isTouchDevice: boolean;
   prefersReducedMotion: boolean;
+  effectiveRoundedClass: string;
   onChange?: (value: TabValue) => void;
   triggerRippleAt: (
     x: number,
@@ -228,8 +430,14 @@ interface UseDraggableTabsOptions {
 export function useDraggableTabs({
   controller,
   containerRef,
+  scaleX,
+  scaleY,
+  rippleScale,
+  rippleOpacity,
+  isMobileNav,
   isTouchDevice,
   prefersReducedMotion,
+  effectiveRoundedClass,
   onChange,
   triggerRippleAt,
   releaseRipple,
@@ -246,17 +454,45 @@ export function useDraggableTabs({
   const wallPinSide = useMotionValue(0);
   const dragStretchActiveMv = useMotionValue(0);
   const rawPillVelocity = useVelocity(pillCenterX);
-  const dragRush = useTransform(() => {
+  const dragSpeed = useTransform(() => {
     const active = dragStretchActiveMv.get();
     const speed = Math.abs(rawPillVelocity.get());
     if (isMotionReduced || active === 0 || speed < 35) {
       return 0;
     }
-    return Math.min(1, speed / DRAG_STRETCH_REF_VELOCITY);
+    return speed / DRAG_STRETCH_REF_VELOCITY;
   });
-  const dragStretch = useSpring(dragRush, SPRING.dragStretch);
+  const trailingDragSpeed = useSpring(dragSpeed, SPRING.dragStretch);
+  const dragSpeedAccel = useVelocity(trailingDragSpeed);
+  const dragStretch = useTransform(() => {
+    const accel = dragSpeedAccel.get();
+    return isMotionReduced ? 0 : computeDragAccelerationStretch(accel);
+  });
   const pillOpacity = useMotionValue(0);
   const layoutVersionMv = useMotionValue(0);
+  const baseWidthMv = useMotionValue(BASE_PILL_WIDTH);
+  const baseHeightMv = useMotionValue(BASE_PILL_HEIGHT);
+  const [hasUnequalTabs, setHasUnequalTabs] = useState(false);
+
+  const transforms = usePillMotionTransforms({
+    getTabGeometries: controller.getTabGeometries,
+    isMotionReduced,
+    enableMobileRadius: isMobileNav && !hasUnequalTabs,
+    effectiveRoundedClass,
+    layoutVersionMv,
+    baseWidthMv,
+    baseHeightMv,
+    pillCenterX,
+    smoothPillWidth,
+    dragStretch,
+    squishScaleX,
+    squishScaleY,
+    wallPinSide,
+    scaleX,
+    scaleY,
+    rippleScale,
+    rippleOpacity,
+  });
 
   const [velocitySampler] = useState(() => createVelocitySampler());
 
@@ -310,7 +546,7 @@ export function useDraggableTabs({
     }
   };
 
-  const stopPillAnimation = () => {
+  const stopPillAnimation = (keepAnimatingState = false) => {
     animGenRef.current += 1;
     pendingVelocityRef.current = 0;
     pendingSpringRef.current = null;
@@ -319,7 +555,9 @@ export function useDraggableTabs({
     if (!hasActiveGrabRef.current) {
       dragStretchActiveMv.set(0);
     }
-    controller.setPillAnimating(false);
+    if (!keepAnimatingState) {
+      controller.setPillAnimating(false);
+    }
   };
 
   const animatePillTo = (
@@ -329,11 +567,13 @@ export function useDraggableTabs({
     targetWidth?: number,
     keepDragStretch = false,
   ) => {
-    stopPillAnimation();
+    stopPillAnimation(true);
     if (isMotionReduced) {
       dragStretchActiveMv.jump(0);
+      trailingDragSpeed.jump(0);
       pillCenterX.jump(targetX);
       resetSquishImmediate();
+      controller.setPillAnimating(false);
       return;
     }
     const currentX = pillCenterX.get();
@@ -350,6 +590,7 @@ export function useDraggableTabs({
       dragStretchActiveMv.set(0);
       pillCenterX.jump(targetX);
       resetSquishImmediate();
+      controller.setPillAnimating(false);
       return;
     }
     const gen = ++animGenRef.current;
@@ -430,23 +671,31 @@ export function useDraggableTabs({
 
     const nextTabs: TabGeometry[] = [];
     for (const [val, el] of getTabElements().entries()) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) continue;
-      const left = (rect.left - containerRect.left) / containerScaleX;
-      const top = (rect.top - containerRect.top) / containerScaleY;
-      const width = rect.width / containerScaleX;
-      const height = rect.height / containerScaleY;
+      const box = measureElementBoxInContainer(
+        el,
+        containerRect,
+        containerScaleX,
+        containerScaleY,
+      );
+      if (!box) continue;
       nextTabs.push({
         value: val,
-        left,
-        top,
-        width,
-        height,
-        centerX: left + width / 2,
+        left: box.left,
+        top: box.top,
+        width: box.width,
+        height: box.height,
+        centerX: box.left + box.width / 2,
       });
     }
     nextTabs.sort((a, b) => a.centerX - b.centerX);
     controller.setTabGeometries(nextTabs);
+
+    const isUniform = areTabsUniformSize(nextTabs);
+    const nextBaseW = isUniform ? nextTabs[0].width : BASE_PILL_WIDTH;
+    const nextBaseH = isUniform ? nextTabs[0].height : BASE_PILL_HEIGHT;
+    baseWidthMv.jump(nextBaseW);
+    baseHeightMv.jump(nextBaseH);
+    setHasUnequalTabs(!isUniform && nextTabs.length > 0);
     layoutVersionMv.set(layoutVersionMv.get() + 1);
 
     if (nextTabs.length === 0) return;
@@ -499,12 +748,6 @@ export function useDraggableTabs({
     }
   };
 
-  const pillTargetValue = useStore(controller.store, (state) =>
-    selectPillTargetValue(state, isTouchDevice),
-  );
-
-  const isDragging = useStore(controller.store, (state) => state.isDragging);
-
   const onInitialMeasure = useEffectEvent(measureTabs);
 
   useLayoutEffect(() => {
@@ -536,9 +779,30 @@ export function useDraggableTabs({
   });
 
   useLayoutEffect(() => {
-    if (isDragging) return;
-    onSyncPillTarget(pillTargetValue);
-  }, [isDragging, pillTargetValue, isMotionReduced]);
+    let prevTarget = selectPillTargetValue(
+      controller.store.getState(),
+      isTouchDevice,
+    );
+    let prevDragging = controller.store.getState().isDragging;
+
+    const handleStoreChange = (state: TabsPhysicsState) => {
+      const nextTarget = selectPillTargetValue(state, isTouchDevice);
+      const nextDragging = state.isDragging;
+      const targetChanged = nextTarget !== prevTarget;
+      const dragEnded = prevDragging && !nextDragging;
+      prevTarget = nextTarget;
+      prevDragging = nextDragging;
+      if (!nextDragging && (targetChanged || dragEnded)) {
+        onSyncPillTarget(nextTarget);
+      }
+    };
+
+    if (!prevDragging) {
+      onSyncPillTarget(prevTarget);
+    }
+
+    return controller.store.subscribe(handleStoreChange);
+  }, [controller, isTouchDevice, isMotionReduced]);
 
   const onCleanupDragState = useEffectEvent(() => {
     if (isMeasureScheduledRef.current) {
@@ -549,6 +813,7 @@ export function useDraggableTabs({
     cleanupListenersRef.current = null;
     hasActiveGrabRef.current = false;
     dragStretchActiveMv.jump(0);
+    trailingDragSpeed.jump(0);
     stopPillAnimation();
     resetSquishImmediate();
     controller.cancelDrag();
@@ -610,11 +875,11 @@ export function useDraggableTabs({
     if (canGrab) {
       const visualLeft = containerRect.left + liveCenter - liveWidth / 2;
       const rippleLocalX =
-        ((e.clientX - visualLeft) / Math.max(liveWidth, 1)) * BASE_PILL_WIDTH;
+        ((e.clientX - visualLeft) / Math.max(liveWidth, 1)) * baseWidthMv.get();
       const rippleLocalY =
         ((e.clientY - (containerRect.top + liveTop)) /
           Math.max(liveHeight, 1)) *
-        BASE_PILL_HEIGHT;
+        baseHeightMv.get();
       triggerRippleAt(rippleLocalX, rippleLocalY, liveWidth, liveHeight);
     }
 
@@ -660,6 +925,7 @@ export function useDraggableTabs({
 
       const step = computeDragStepPillState(
         rawCenter,
+        baseWidthMv.get(),
         currentTabs,
         isMotionReduced,
         squishBuf,
@@ -740,7 +1006,7 @@ export function useDraggableTabs({
           ? clampPillCenterForEdgePull(rawInitialCenter, currentTabs)
           : computeBoundarySquish(
               rawInitialCenter,
-              BASE_PILL_WIDTH,
+              baseWidthMv.get(),
               currentTabs,
               squishBuf,
             ).centerX;
@@ -833,6 +1099,7 @@ export function useDraggableTabs({
       const hasFlickCarry = shouldCarryFlickStretch(
         overdragPx,
         handoff.velocity,
+        remainingPx,
         isMotionReduced,
       );
 
@@ -896,15 +1163,17 @@ export function useDraggableTabs({
   const isGrabActive = () => hasActiveGrabRef.current;
 
   return {
-    pillCenterX,
-    smoothPillWidth,
-    squishScaleX,
-    squishScaleY,
-    wallPinSide,
-    dragStretch,
+    pillX: transforms.pillX,
+    pillY: transforms.pillY,
+    totalScaleX: transforms.totalScaleX,
+    totalScaleY: transforms.totalScaleY,
+    rippleScaleX: transforms.rippleScaleX,
+    rippleScaleY: transforms.rippleScaleY,
+    mobileBorderRadius: transforms.mobileBorderRadius,
     pillOpacity,
-    layoutVersionMv,
-    pillTargetValue,
+    hasUnequalTabs,
+    baseWidthMv,
+    baseHeightMv,
     isGrabActive,
     measureTabs,
     registerTabElement,

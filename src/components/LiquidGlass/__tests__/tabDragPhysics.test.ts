@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   BASE_PILL_WIDTH,
   computeBoundarySquish,
+  computeDragAccelerationStretch,
   resolveContainerTransformScale,
   resolveReleaseRecoilVelocity,
   MAX_BOUNDARY_SQUISH_SCALE_X,
@@ -202,6 +203,17 @@ describe("tabDragPhysics boundary collision squish & recoil oscillator", () => {
       expect(scaleY).toBeCloseTo(0.95, 4);
     });
 
+    it("recovers subtle modal enter scale (0.988) even on compact 32-44px tall tab bars", () => {
+      const { scaleX, scaleY } = resolveContainerTransformScale(
+        196 * 0.988,
+        44 * 0.988,
+        196,
+        44,
+      );
+      expect(scaleX).toBeCloseTo(0.988, 4);
+      expect(scaleY).toBeCloseTo(0.988, 4);
+    });
+
     it("returns 1 within subpixel rounding tolerance for unscaled containers", () => {
       expect(resolveContainerTransformScale(279.33, 48.0, 279, 48)).toEqual({
         scaleX: 1,
@@ -222,6 +234,41 @@ describe("tabDragPhysics boundary collision squish & recoil oscillator", () => {
         scaleX: 1,
         scaleY: 1,
       });
+    });
+  });
+
+  describe("computeDragAccelerationStretch", () => {
+    it("stays neutral at steady velocity (within deadzone) and for invalid inputs", () => {
+      expect(computeDragAccelerationStretch(0)).toBe(0);
+      expect(computeDragAccelerationStretch(0.015)).toBe(0);
+      expect(computeDragAccelerationStretch(-0.015)).toBe(0);
+      expect(computeDragAccelerationStretch(NaN)).toBe(0);
+      expect(computeDragAccelerationStretch(Infinity)).toBe(0);
+    });
+
+    it("stretches positively on takeoff acceleration and saturates smoothly below +1.0", () => {
+      const mild = computeDragAccelerationStretch(2);
+      const strong = computeDragAccelerationStretch(8);
+      const extreme = computeDragAccelerationStretch(100);
+
+      expect(mild).toBeGreaterThan(0);
+      expect(strong).toBeGreaterThan(mild);
+      expect(extreme).toBeGreaterThan(strong);
+      expect(extreme).toBeLessThanOrEqual(1);
+    });
+
+    it("contracts gently on braking deceleration and saturates smoothly above -0.6", () => {
+      const mild = computeDragAccelerationStretch(-2);
+      const strong = computeDragAccelerationStretch(-8);
+      const extreme = computeDragAccelerationStretch(-100);
+
+      expect(mild).toBeLessThan(0);
+      expect(strong).toBeLessThan(mild);
+      expect(extreme).toBeLessThan(strong);
+      expect(extreme).toBeGreaterThanOrEqual(-0.6);
+      expect(Math.abs(extreme)).toBeLessThan(
+        computeDragAccelerationStretch(100),
+      );
     });
   });
 });

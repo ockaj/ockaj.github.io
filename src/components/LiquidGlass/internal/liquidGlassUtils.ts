@@ -28,6 +28,41 @@ export const HIGHLIGHT_TARGET_RADIUS =
 export const HIGHLIGHT_RADIUS =
   "calc(var(--target-radius) / var(--scale-x)) / calc(var(--target-radius) / var(--scale-y))";
 
+const MAX_NUMERIC_BASE_RADIUS_PX = 9999;
+
+/**
+ * Pure numeric mirror of HIGHLIGHT_TARGET_RADIUS / HIGHLIGHT_RADIUS for mobile
+ * concentric corner compensation without CSS custom property or calc() cascades.
+ */
+export function computeConcentricBorderRadius(
+  baseRadiusPx: number,
+  pillWidth: number,
+  pillHeight: number,
+  totalScaleX: number,
+  totalScaleY: number,
+  expandScaleX: number,
+  expandScaleY: number,
+): string {
+  const safeBase = Number.isFinite(baseRadiusPx)
+    ? Math.min(MAX_NUMERIC_BASE_RADIUS_PX, Math.max(0, baseRadiusPx))
+    : 8;
+  const safeW = Number.isFinite(pillWidth) && pillWidth > 0 ? pillWidth : 120;
+  const safeH = Number.isFinite(pillHeight) && pillHeight > 0 ? pillHeight : 36;
+  const sx = Number.isFinite(totalScaleX) ? Math.max(totalScaleX, 0.01) : 1;
+  const sy = Number.isFinite(totalScaleY) ? Math.max(totalScaleY, 0.01) : 1;
+  const ex = Number.isFinite(expandScaleX) ? expandScaleX : 1;
+  const ey = Number.isFinite(expandScaleY) ? expandScaleY : 1;
+
+  const expandPx = Math.max(
+    0,
+    Math.min(safeW * (ex - 1), safeH * (ey - 1)) / 2,
+  );
+  const targetRadius = safeBase + expandPx;
+  const rx = (targetRadius / sx).toFixed(2);
+  const ry = (targetRadius / sy).toFixed(2);
+  return `${rx}px / ${ry}px`;
+}
+
 export const TAP_PRESS_TRANSITION = SPRING.glassTouchPress;
 
 export const TAP_RELEASE_TRANSITION = SPRING.glassTouchRelease;
@@ -416,6 +451,19 @@ const RADIUS_TOKEN_MAP: ReadonlyMap<string, string> = new Map([
   ["rounded-full", "9999px"],
 ]);
 
+const RADIUS_TOKEN_PX_MAP: ReadonlyMap<string, number> = new Map([
+  ["rounded-none", 0],
+  ["rounded-xs", 2],
+  ["rounded-sm", 4],
+  ["rounded-md", 6],
+  ["rounded-lg", 8],
+  ["rounded-xl", 12],
+  ["rounded-2xl", 16],
+  ["rounded-3xl", 24],
+  ["rounded-4xl", 32],
+  ["rounded-full", MAX_NUMERIC_BASE_RADIUS_PX],
+]);
+
 const ARBITRARY_RADIUS_REGEX = /^rounded-\[([^\]]+)\]$/;
 
 export function resolveBaseRadius(roundedClass: string): string {
@@ -433,6 +481,30 @@ export function resolveBaseRadius(roundedClass: string): string {
     }
   }
   return resolved ?? "var(--radius-lg)";
+}
+
+/** Resolves a Tailwind rounded-* class to numeric CSS pixels without DOM style reads. */
+export function resolveBaseRadiusPx(roundedClass: string): number {
+  let resolved: number | undefined;
+  for (const token of roundedClass.trim().split(/\s+/)) {
+    if (!token || token.includes(":")) continue;
+    const mapped = RADIUS_TOKEN_PX_MAP.get(token);
+    if (mapped !== undefined) {
+      resolved = mapped;
+      continue;
+    }
+    const arbitrary = ARBITRARY_RADIUS_REGEX.exec(token);
+    const raw = arbitrary?.[1]?.trim();
+    if (!raw) continue;
+    const value = Number.parseFloat(raw);
+    if (!Number.isFinite(value)) continue;
+    if (raw.endsWith("rem")) {
+      resolved = value * 16;
+    } else if (raw.endsWith("px") || value === 0) {
+      resolved = value;
+    }
+  }
+  return resolved ?? 8;
 }
 
 export function computeOuterHighlightStyle(

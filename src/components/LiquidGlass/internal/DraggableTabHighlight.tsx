@@ -1,13 +1,7 @@
 import { useEffect, useLayoutEffect, type CSSProperties } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
-import {
-  animate,
-  clamp,
-  m,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
+import { animate, m, type MotionValue } from "motion/react";
 import { cn } from "cn";
 import Ripple from "./Ripple";
 import type { RippleWillChange } from "./useRipple";
@@ -21,37 +15,150 @@ import type { TabOrientation } from "./types";
 import type { ReadonlyTabsStore } from "./liquidGlassStore";
 import {
   computeTabSnapshotFromSlice,
-  selectTabSnapshotSlice,
-  type TabGeometry,
+  selectHighlightSnapshotSlice,
   type TabValue,
 } from "./tabScaleMath";
-import {
-  BASE_PILL_HEIGHT,
-  BASE_PILL_WIDTH,
-  clampPillScaleXForTrack,
-  interpolateTabField,
-} from "./tabDragPhysics";
 
-const DRAG_STRETCH_X = 0.12;
-const DRAG_STRETCH_Y = 0.07;
+interface PillInnerSharedProps {
+  innerClass: string;
+  contextHighlightStyle?: CSSProperties;
+  willChange: boolean;
+  isMotionReduced: boolean;
+  totalScaleX: MotionValue<number>;
+  totalScaleY: MotionValue<number>;
+  rippleX: MotionValue<number>;
+  rippleY: MotionValue<number>;
+  rippleScale: MotionValue<number>;
+  rippleOpacity: MotionValue<number>;
+  rippleWillChange: MotionValue<RippleWillChange>;
+  rippleScaleX: MotionValue<number>;
+  rippleScaleY: MotionValue<number>;
+}
+
+interface MobileCompositorPillInnerProps extends PillInnerSharedProps {
+  mobileBorderRadius: MotionValue<string>;
+}
+
+function MobileCompositorPillInner({
+  innerClass,
+  contextHighlightStyle,
+  willChange,
+  isMotionReduced,
+  mobileBorderRadius,
+  totalScaleX,
+  totalScaleY,
+  rippleX,
+  rippleY,
+  rippleScale,
+  rippleOpacity,
+  rippleWillChange,
+  rippleScaleX,
+  rippleScaleY,
+}: Readonly<MobileCompositorPillInnerProps>) {
+  const innerStyle = {
+    scaleX: totalScaleX,
+    scaleY: totalScaleY,
+    borderRadius: mobileBorderRadius,
+    transformOrigin: "center center",
+    willChange: willChange ? "transform" : "auto",
+    ...contextHighlightStyle,
+  } as unknown as CSSProperties;
+
+  return (
+    <m.span className={innerClass} style={innerStyle}>
+      {!isMotionReduced ? (
+        <Ripple
+          rippleX={rippleX}
+          rippleY={rippleY}
+          rippleScale={rippleScale}
+          rippleOpacity={rippleOpacity}
+          rippleWillChange={rippleWillChange}
+          rippleScaleX={rippleScaleX}
+          rippleScaleY={rippleScaleY}
+        />
+      ) : null}
+    </m.span>
+  );
+}
+
+interface CounterScaledPillInnerProps extends PillInnerSharedProps {
+  effectiveRoundedClass: string;
+  scaleX: MotionValue<number>;
+  scaleY: MotionValue<number>;
+  pillWidth: number;
+  pillHeight: number;
+}
+
+function CounterScaledPillInner({
+  innerClass,
+  contextHighlightStyle,
+  willChange,
+  isMotionReduced,
+  effectiveRoundedClass,
+  scaleX,
+  scaleY,
+  pillWidth,
+  pillHeight,
+  totalScaleX,
+  totalScaleY,
+  rippleX,
+  rippleY,
+  rippleScale,
+  rippleOpacity,
+  rippleWillChange,
+  rippleScaleX,
+  rippleScaleY,
+}: Readonly<CounterScaledPillInnerProps>) {
+  const innerStyle = {
+    "--base-radius": resolveBaseRadius(effectiveRoundedClass),
+    "--pill-w": `${pillWidth}px`,
+    "--pill-h": `${pillHeight}px`,
+    "--scale-x": totalScaleX,
+    "--scale-y": totalScaleY,
+    "--expand-x": scaleX,
+    "--expand-y": scaleY,
+    "--target-radius": HIGHLIGHT_TARGET_RADIUS,
+    scaleX: totalScaleX,
+    scaleY: totalScaleY,
+    borderRadius: HIGHLIGHT_RADIUS,
+    transformOrigin: "center center",
+    willChange: willChange ? "transform" : "auto",
+    ...contextHighlightStyle,
+  } as unknown as CSSProperties;
+
+  return (
+    <m.span className={innerClass} style={innerStyle}>
+      {!isMotionReduced ? (
+        <Ripple
+          rippleX={rippleX}
+          rippleY={rippleY}
+          rippleScale={rippleScale}
+          rippleOpacity={rippleOpacity}
+          rippleWillChange={rippleWillChange}
+          rippleScaleX={rippleScaleX}
+          rippleScaleY={rippleScaleY}
+        />
+      ) : null}
+    </m.span>
+  );
+}
 
 interface DraggableTabHighlightProps {
   store: ReadonlyTabsStore;
-  getTabGeometries: () => readonly TabGeometry[];
   orientation: TabOrientation;
   isMobileNav: boolean;
   isTouchDevice: boolean;
-  pillTargetValue: TabValue;
-  pillCenterX: MotionValue<number>;
-  smoothPillWidth: MotionValue<number>;
-  dragStretch: MotionValue<number>;
+  pillX: MotionValue<number>;
+  pillY: MotionValue<number>;
+  totalScaleX: MotionValue<number>;
+  totalScaleY: MotionValue<number>;
+  mobileBorderRadius: MotionValue<string>;
   pillOpacity: MotionValue<number>;
-  layoutVersionMv: MotionValue<number>;
-  squishScaleX?: MotionValue<number>;
-  squishScaleY?: MotionValue<number>;
-  wallPinSide?: MotionValue<number>;
   scaleX: MotionValue<number>;
   scaleY: MotionValue<number>;
+  hasUnequalTabs: boolean;
+  baseWidthMv: MotionValue<number>;
+  baseHeightMv: MotionValue<number>;
   getTabDimensionsForValue: (val: TabValue) => {
     width: number;
     height: number;
@@ -65,25 +172,26 @@ interface DraggableTabHighlightProps {
   rippleScale: MotionValue<number>;
   rippleOpacity: MotionValue<number>;
   rippleWillChange: MotionValue<RippleWillChange>;
+  rippleScaleX: MotionValue<number>;
+  rippleScaleY: MotionValue<number>;
 }
 
 function DraggableTabHighlight({
   store,
-  getTabGeometries,
   orientation,
   isMobileNav,
   isTouchDevice,
-  pillTargetValue,
-  pillCenterX,
-  smoothPillWidth,
-  dragStretch,
+  pillX,
+  pillY,
+  totalScaleX,
+  totalScaleY,
+  mobileBorderRadius,
   pillOpacity,
-  layoutVersionMv,
-  squishScaleX,
-  squishScaleY,
-  wallPinSide,
   scaleX,
   scaleY,
+  hasUnequalTabs,
+  baseWidthMv,
+  baseHeightMv,
   getTabDimensionsForValue,
   effectiveRoundedClass,
   contextHighlightClass,
@@ -94,17 +202,17 @@ function DraggableTabHighlight({
   rippleScale,
   rippleOpacity,
   rippleWillChange,
+  rippleScaleX,
+  rippleScaleY,
 }: Readonly<DraggableTabHighlightProps>) {
   const isMotionReduced = Boolean(prefersReducedMotion);
-  const snapshotSlice = useStore(
+  const highlightSlice = useStore(
     store,
-    useShallow((state) =>
-      selectTabSnapshotSlice(state, pillTargetValue, isTouchDevice),
-    ),
+    useShallow((state) => selectHighlightSnapshotSlice(state, isTouchDevice)),
   );
 
-  const dimensions = getTabDimensionsForValue(pillTargetValue);
-  const snapshot = computeTabSnapshotFromSlice(snapshotSlice, dimensions, {
+  const dimensions = getTabDimensionsForValue(highlightSlice.pillTargetValue);
+  const snapshot = computeTabSnapshotFromSlice(highlightSlice, dimensions, {
     orientation,
     isMobileNav,
     prefersReducedMotion: isMotionReduced,
@@ -147,120 +255,20 @@ function DraggableTabHighlight({
     snapshot.scaleSpringY,
   ]);
 
-  const totalScaleX = useTransform(() => {
-    layoutVersionMv.get();
-    const tabs = getTabGeometries();
-    const centerX = pillCenterX.get();
-    const morphX = smoothPillWidth.get() / BASE_PILL_WIDTH;
-    const pin = wallPinSide ? wallPinSide.get() : 0;
-    const stretchVal = dragStretch.get();
-    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
-    const tabCount = tabs.length;
-    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
-    const stretchX = 1 + s * DRAG_STRETCH_X * countMult;
-    const squishX = squishScaleX ? squishScaleX.get() : 1;
-    const candidate = morphX * scaleX.get() * stretchX * squishX;
-    if (pin !== 0 && tabs.length > 0) {
-      return candidate;
-    }
-    return clampPillScaleXForTrack(centerX, BASE_PILL_WIDTH, candidate, tabs);
-  });
-
-  const pillX = useTransform(() => {
-    layoutVersionMv.get();
-    const centerX = pillCenterX.get();
-    const currentScaleX = scaleX.get();
-    const currentTotalScaleX = totalScaleX.get();
-    const pin = wallPinSide ? wallPinSide.get() : 0;
-    if (pin !== 0) {
-      const tabs = getTabGeometries();
-      if (tabs.length > 0) {
-        const halfW = (BASE_PILL_WIDTH * currentTotalScaleX) / 2;
-        if (pin < 0) {
-          const first = tabs[0];
-          const overhang = clamp(
-            0,
-            4.5,
-            (first.width * (currentScaleX - 1)) / 2,
-          );
-          return first.left - overhang + halfW - BASE_PILL_WIDTH / 2;
-        }
-        const last = tabs[tabs.length - 1];
-        const overhang = clamp(0, 4.5, (last.width * (currentScaleX - 1)) / 2);
-        return last.left + last.width + overhang - halfW - BASE_PILL_WIDTH / 2;
-      }
-    }
-    return centerX - BASE_PILL_WIDTH / 2;
-  });
-
-  const pillHeight = useTransform(() => {
-    layoutVersionMv.get();
-    const tabs = getTabGeometries();
-    return interpolateTabField(
-      pillCenterX.get(),
-      tabs,
-      "height",
-      BASE_PILL_HEIGHT,
-    );
-  });
-
-  const pillY = useTransform(() => {
-    layoutVersionMv.get();
-    const tabs = getTabGeometries();
-    const top = interpolateTabField(pillCenterX.get(), tabs, "top", 0);
-    return top + pillHeight.get() / 2 - BASE_PILL_HEIGHT / 2;
-  });
-
-  const totalScaleY = useTransform(() => {
-    layoutVersionMv.get();
-    const tabCount = getTabGeometries().length;
-    const morphY = pillHeight.get() / BASE_PILL_HEIGHT;
-    const pin = wallPinSide ? wallPinSide.get() : 0;
-    const stretchVal = dragStretch.get();
-    const s = isMotionReduced || pin !== 0 ? 0 : stretchVal;
-    const isBinary = tabCount > 0 && tabCount <= 2;
-    const countMult = tabCount > 0 ? clamp(0.4, 1, (tabCount - 1) / 3) : 1;
-    const stretchY = isBinary ? 1 : 1 - s * DRAG_STRETCH_Y * countMult;
-    const squishY = squishScaleY ? squishScaleY.get() : 1;
-    return morphY * scaleY.get() * stretchY * squishY;
-  });
-
-  const rippleScaleX = useTransform(
-    () => rippleScale.get() / Math.max(totalScaleX.get(), 0.01),
-  );
-  const rippleScaleY = useTransform(
-    () => rippleScale.get() / Math.max(totalScaleY.get(), 0.01),
-  );
-
   const resolvedClass = resolveContextHighlightClass(
     contextHighlightClass,
     snapshot.isNavbarActive,
   );
 
+  const skipRadiusCounterScale = isMobileNav && !hasUnequalTabs;
+
   const outerStyle = {
-    width: BASE_PILL_WIDTH,
-    height: BASE_PILL_HEIGHT,
+    width: baseWidthMv,
+    height: baseHeightMv,
     x: pillX,
     y: pillY,
     opacity: pillOpacity,
     willChange: snapshot.willChange ? "transform" : "auto",
-  } as unknown as CSSProperties;
-
-  const innerStyle = {
-    "--base-radius": resolveBaseRadius(effectiveRoundedClass),
-    "--pill-w": `${dimensions.width}px`,
-    "--pill-h": `${dimensions.height}px`,
-    "--scale-x": totalScaleX,
-    "--scale-y": totalScaleY,
-    "--expand-x": scaleX,
-    "--expand-y": scaleY,
-    "--target-radius": HIGHLIGHT_TARGET_RADIUS,
-    scaleX: totalScaleX,
-    scaleY: totalScaleY,
-    borderRadius: HIGHLIGHT_RADIUS,
-    transformOrigin: "center center",
-    willChange: snapshot.willChange ? "transform" : "auto",
-    ...contextHighlightStyle,
   } as unknown as CSSProperties;
 
   const innerClass = cn(
@@ -269,28 +277,46 @@ function DraggableTabHighlight({
     resolvedClass,
   );
 
+  const sharedInnerProps: PillInnerSharedProps = {
+    innerClass,
+    contextHighlightStyle,
+    willChange: snapshot.willChange,
+    isMotionReduced,
+    totalScaleX,
+    totalScaleY,
+    rippleX,
+    rippleY,
+    rippleScale,
+    rippleOpacity,
+    rippleWillChange,
+    rippleScaleX,
+    rippleScaleY,
+  };
+
   return (
     <m.span
       aria-hidden="true"
       className={cn(
-        "pointer-events-none absolute top-0 left-0 z-0 hidden md:block",
+        "pointer-events-none absolute top-0 left-0 z-0",
         effectiveRoundedClass,
       )}
       style={outerStyle}
     >
-      <m.span className={innerClass} style={innerStyle}>
-        {!isMotionReduced ? (
-          <Ripple
-            rippleX={rippleX}
-            rippleY={rippleY}
-            rippleScale={rippleScale}
-            rippleOpacity={rippleOpacity}
-            rippleWillChange={rippleWillChange}
-            rippleScaleX={rippleScaleX}
-            rippleScaleY={rippleScaleY}
-          />
-        ) : null}
-      </m.span>
+      {skipRadiusCounterScale ? (
+        <MobileCompositorPillInner
+          {...sharedInnerProps}
+          mobileBorderRadius={mobileBorderRadius}
+        />
+      ) : (
+        <CounterScaledPillInner
+          {...sharedInnerProps}
+          effectiveRoundedClass={effectiveRoundedClass}
+          scaleX={scaleX}
+          scaleY={scaleY}
+          pillWidth={dimensions.width}
+          pillHeight={dimensions.height}
+        />
+      )}
     </m.span>
   );
 }

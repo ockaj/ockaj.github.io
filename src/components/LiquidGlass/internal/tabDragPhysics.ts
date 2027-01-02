@@ -3,6 +3,53 @@ import { REF_VELOCITY, type TabGeometry, type TabValue } from "./tabScaleMath";
 
 export const BASE_PILL_WIDTH = 100;
 export const BASE_PILL_HEIGHT = 42;
+const UNIFORM_TAB_TOLERANCE_PX = 1;
+
+/** Returns true when all measured tabs share identical dimensions within tolerance. */
+export function areTabsUniformSize(
+  tabs: readonly TabGeometry[],
+  tolerancePx = UNIFORM_TAB_TOLERANCE_PX,
+): boolean {
+  if (tabs.length === 0) return false;
+  const first = tabs[0];
+  if (first.width <= 0 || first.height <= 0) return false;
+  for (let i = 1; i < tabs.length; i++) {
+    const tab = tabs[i];
+    if (
+      tab.width <= 0 ||
+      tab.height <= 0 ||
+      Math.abs(tab.width - first.width) > tolerancePx ||
+      Math.abs(tab.height - first.height) > tolerancePx
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export interface MeasuredTabBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** Measures an element's untransformed container-local box preserving sub-pixel precision. */
+export function measureElementBoxInContainer(
+  el: HTMLElement,
+  containerRect: DOMRect,
+  containerScaleX: number,
+  containerScaleY: number,
+): MeasuredTabBox | null {
+  const rect = el.getBoundingClientRect();
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  return {
+    left: (rect.left - containerRect.left) / containerScaleX,
+    top: (rect.top - containerRect.top) / containerScaleY,
+    width: rect.width / containerScaleX,
+    height: rect.height / containerScaleY,
+  };
+}
 export const DRAG_THRESHOLD_PX = 10;
 export const DECELERATION_RATE = 0.998;
 export const TAB_BAR_DECELERATION_RATE = 0.992;
@@ -380,21 +427,49 @@ export function resolveContainerTransformScale(
   layoutWidth: number,
   layoutHeight: number,
 ): { scaleX: number; scaleY: number } {
+  const tolX = Math.min(LAYOUT_ROUNDING_TOLERANCE_PX, layoutWidth * 0.005);
+  const tolY = Math.min(LAYOUT_ROUNDING_TOLERANCE_PX, layoutHeight * 0.005);
   const scaleX =
     layoutWidth > 0 &&
     Number.isFinite(rectWidth) &&
     rectWidth > 0 &&
-    Math.abs(rectWidth - layoutWidth) > LAYOUT_ROUNDING_TOLERANCE_PX
+    Math.abs(rectWidth - layoutWidth) > tolX
       ? rectWidth / layoutWidth
       : 1;
   const scaleY =
     layoutHeight > 0 &&
     Number.isFinite(rectHeight) &&
     rectHeight > 0 &&
-    Math.abs(rectHeight - layoutHeight) > LAYOUT_ROUNDING_TOLERANCE_PX
+    Math.abs(rectHeight - layoutHeight) > tolY
       ? rectHeight / layoutHeight
       : 1;
   return { scaleX, scaleY };
+}
+
+const DRAG_ACCEL_DEADZONE = 0.02;
+const DRAG_ACCEL_GAIN = 0.11;
+const DRAG_ACCEL_MAX_COMPRESS = 0.6;
+
+/**
+ * Maps the rate of change of spring-smoothed drag speed (normalized speed / s)
+ * to a bounded bidirectional stretch factor in [-0.6, +1.0]:
+ * stretches on acceleration (takeoff), stays neutral during steady velocity,
+ * and gently contracts on deceleration (arrival/stop).
+ */
+export function computeDragAccelerationStretch(
+  speedAcceleration: number,
+): number {
+  if (
+    !Number.isFinite(speedAcceleration) ||
+    Math.abs(speedAcceleration) < DRAG_ACCEL_DEADZONE
+  ) {
+    return 0;
+  }
+  const maxMagnitude = speedAcceleration > 0 ? 1 : DRAG_ACCEL_MAX_COMPRESS;
+  return (
+    maxMagnitude *
+    Math.tanh((speedAcceleration * DRAG_ACCEL_GAIN) / maxMagnitude)
+  );
 }
 
 export function computeDragVelocityScaleY(

@@ -1,13 +1,21 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { SPRING } from "../../../utils/springConfig";
 import {
+  computeConcentricBorderRadius,
   computeOuterHighlightStyle,
   resolveBaseRadius,
+  resolveBaseRadiusPx,
 } from "../internal/liquidGlassUtils";
 import { createTabsController } from "../internal/liquidGlassStore";
 import {
   computeVelocityScales,
   computeDragVelocityScaleX,
+  DRAGGABLE_TAB_ACTIVE_BIT,
+  DRAGGABLE_TAB_LABEL_ACTIVE_BIT,
+  DRAGGABLE_TAB_LABEL_PREVIEW_BIT,
+  DRAGGABLE_TAB_TOUCH_DRAG_BIT,
+  selectDraggableTabMask,
+  selectHighlightSnapshotSlice,
   REF_VELOCITY,
   SETTLE_SPRING,
   FLIGHT_SETTLE_MS,
@@ -16,7 +24,9 @@ import {
   type TabGeometry,
 } from "../internal/tabScaleMath";
 import {
+  areTabsUniformSize,
   computeDragVelocityScaleY,
+  measureElementBoxInContainer,
   projectMomentum,
   clampPillCenterForEdgePull,
   clampPillScaleXForTrack,
@@ -245,6 +255,7 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
 
       mobile.pressTab("t1", "touch");
       const pressedMobile = mobile.getTabSnapshot("t1", dimensions);
+      expect(pressedMobile.isNavbarActive).toBe(true);
       expect(pressedMobile.targetScaleX).toBeGreaterThan(1);
       expect(pressedMobile.targetScaleY).toBeGreaterThan(1);
       expect(pressedMobile.targetScaleX).toBeLessThan(
@@ -254,6 +265,9 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
       mobile.releaseTab("t1", "touch");
       expect(mobile.store.getState().hoveredValue).toBeNull();
       expect(mobile.store.getState().pressedValue).toBeNull();
+      expect(mobile.getTabSnapshot("t1", dimensions).isNavbarActive).toBe(
+        false,
+      );
 
       desktop.destroy();
       mobile.destroy();
@@ -582,6 +596,44 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
         "--pill-h": "36px",
         willChange: "auto",
       });
+    });
+
+    it("computes concentric counter-scaled border-radius during drag and wall-squish", () => {
+      // Rest state (scale 1, 1) preserves exact 8px corners
+      expect(computeConcentricBorderRadius(8, 127.5, 32, 1, 1, 1, 1)).toBe(
+        "8.00px / 8.00px",
+      );
+
+      // Mobile right-wall overdrag: scaleX compresses to 0.94 while scaleY stretches to 1.195
+      // Visual corners after transform remain circular (~10.49px x 10.49px) and concentric with 12px track
+      const result = computeConcentricBorderRadius(
+        8,
+        127.5,
+        32,
+        0.94,
+        1.195,
+        1.039,
+        1.156,
+      );
+      const [rxRaw, ryRaw] = result.split(" / ");
+      const visualX = Number.parseFloat(rxRaw) * 0.94;
+      const visualY = Number.parseFloat(ryRaw) * 1.195;
+      expect(visualX).toBeCloseTo(10.49, 1);
+      expect(visualY).toBeCloseTo(10.49, 1);
+      expect(Math.abs(visualX - visualY)).toBeLessThan(0.05);
+    });
+
+    it("resolves Tailwind rounded-* classes to numeric pixels without DOM reads", () => {
+      expect(resolveBaseRadiusPx("rounded-none")).toBe(0);
+      expect(resolveBaseRadiusPx("rounded-lg")).toBe(8);
+      expect(resolveBaseRadiusPx("rounded-xl")).toBe(12);
+      expect(resolveBaseRadiusPx("rounded-2xl")).toBe(16);
+      expect(resolveBaseRadiusPx("rounded-full")).toBe(9999);
+      expect(resolveBaseRadiusPx("rounded-[28px]")).toBe(28);
+      expect(resolveBaseRadiusPx("rounded-[0.625rem]")).toBe(10);
+      expect(resolveBaseRadiusPx("rounded-xl rounded-lg")).toBe(8);
+      expect(resolveBaseRadiusPx("rounded-lg md:rounded-2xl")).toBe(8);
+      expect(resolveBaseRadiusPx("unknown")).toBe(8);
     });
   });
 
@@ -952,6 +1004,131 @@ describe("LiquidGlassTabs Physics Controller & Anisotropic Dynamics", () => {
         clampPillScaleXForTrack(441.5, 100, 0.95, narrowLastTabs, 4.5),
       ).toBeCloseTo(0.86, 5);
       expect(clampPillScaleXForTrack(100, 100, 1.2, [])).toBeCloseTo(1.2, 5);
+    });
+
+    it("detects uniform-size tab bars and rejects unequal or degenerate geometries", () => {
+      const uniformTabs: TabGeometry[] = [
+        {
+          value: "source",
+          left: 4,
+          top: 4,
+          width: 127.5,
+          height: 32,
+          centerX: 67.75,
+        },
+        {
+          value: "optimized",
+          left: 131.5,
+          top: 4,
+          width: 127.5,
+          height: 32,
+          centerX: 195.25,
+        },
+      ];
+      expect(areTabsUniformSize(uniformTabs)).toBe(true);
+      expect(areTabsUniformSize(mockTabs)).toBe(false);
+      expect(areTabsUniformSize([])).toBe(false);
+      expect(
+        areTabsUniformSize([
+          { value: "a", left: 0, top: 0, width: 0, height: 32, centerX: 0 },
+        ]),
+      ).toBe(false);
+    });
+
+    it("measures untransformed container-local tab boxes preserving sub-pixel precision", () => {
+      const mockEl = {
+        getBoundingClientRect: () => ({
+          left: 147.92,
+          top: 211.76,
+          width: 196,
+          height: 39.2,
+        }),
+      } as unknown as HTMLElement;
+      const containerRect = {
+        left: 147.92,
+        top: 82.4,
+      } as DOMRect;
+
+      // Ancestor scaled to 0.98 (e.g., MobileMenu opening)
+      const box = measureElementBoxInContainer(
+        mockEl,
+        containerRect,
+        0.98,
+        0.98,
+      );
+      expect(box).not.toBeNull();
+      expect(box?.left).toBeCloseTo(0, 4);
+      expect(box?.top).toBeCloseTo(132, 4);
+      expect(box?.width).toBeCloseTo(200, 4);
+      expect(box?.height).toBeCloseTo(40, 4);
+
+      const zeroEl = {
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 32,
+        }),
+      } as unknown as HTMLElement;
+      expect(
+        measureElementBoxInContainer(zeroEl, containerRect, 1, 1),
+      ).toBeNull();
+    });
+
+    it("keeps draggable tab button bitmasks invariant on hover and isolates drag preview transitions", () => {
+      const controller = createTabsController({ initialValue: "home" });
+      for (const tab of mockTabs) {
+        controller.registerTab(tab.value);
+      }
+
+      const initialState = controller.store.getState();
+      const homeIdleMask = selectDraggableTabMask(initialState, "home");
+      const workIdleMask = selectDraggableTabMask(initialState, "work");
+      const faqIdleMask = selectDraggableTabMask(initialState, "faq");
+
+      expect(homeIdleMask).toBe(
+        DRAGGABLE_TAB_ACTIVE_BIT |
+          DRAGGABLE_TAB_TOUCH_DRAG_BIT |
+          DRAGGABLE_TAB_LABEL_ACTIVE_BIT,
+      );
+      expect(workIdleMask).toBe(0);
+      expect(faqIdleMask).toBe(0);
+
+      // Hovering another tab must not change any tab button's bitmask (0 hover re-renders)
+      controller.hoverTab("work");
+      const hoveredState = controller.store.getState();
+      expect(selectDraggableTabMask(hoveredState, "home")).toBe(homeIdleMask);
+      expect(selectDraggableTabMask(hoveredState, "work")).toBe(0);
+      expect(selectDraggableTabMask(hoveredState, "faq")).toBe(0);
+      expect(
+        selectHighlightSnapshotSlice(hoveredState, false).pillTargetValue,
+      ).toBe("work");
+
+      // Starting drag on home must leave unrelated inactive tabs (work, faq) untouched at 0
+      controller.pressTab("home", "mouse");
+      controller.startDrag("home");
+      const dragHomeState = controller.store.getState();
+      expect(selectDraggableTabMask(dragHomeState, "home")).toBe(
+        DRAGGABLE_TAB_ACTIVE_BIT | DRAGGABLE_TAB_LABEL_PREVIEW_BIT,
+      );
+      expect(selectDraggableTabMask(dragHomeState, "work")).toBe(0);
+      expect(selectDraggableTabMask(dragHomeState, "faq")).toBe(0);
+
+      // Crossing over faq updates only home (dimmed) and faq (previewed), leaving work untouched
+      controller.setDragPreview("faq");
+      const dragFaqState = controller.store.getState();
+      expect(selectDraggableTabMask(dragFaqState, "home")).toBe(
+        DRAGGABLE_TAB_ACTIVE_BIT,
+      );
+      expect(selectDraggableTabMask(dragFaqState, "work")).toBe(0);
+      expect(selectDraggableTabMask(dragFaqState, "faq")).toBe(
+        DRAGGABLE_TAB_LABEL_PREVIEW_BIT,
+      );
+      expect(
+        selectHighlightSnapshotSlice(dragFaqState, true).pillTargetValue,
+      ).toBe("faq");
+
+      controller.destroy();
     });
   });
 });

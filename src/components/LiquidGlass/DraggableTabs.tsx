@@ -84,8 +84,14 @@ function DraggableTabsController({
   const draggable = useDraggableTabs({
     controller,
     containerRef,
+    scaleX,
+    scaleY,
+    rippleScale: draggableRipple.rippleScale,
+    rippleOpacity: draggableRipple.rippleOpacity,
+    isMobileNav,
     isTouchDevice,
     prefersReducedMotion,
+    effectiveRoundedClass,
     onChange,
     triggerRippleAt: draggableRipple.triggerAt,
     releaseRipple: draggableRipple.release,
@@ -116,21 +122,20 @@ function DraggableTabsController({
   return (
     <DraggableTabHighlight
       store={controller.store}
-      getTabGeometries={controller.getTabGeometries}
       orientation={orientation}
       isMobileNav={isMobileNav}
       isTouchDevice={isTouchDevice}
-      pillTargetValue={draggable.pillTargetValue}
-      pillCenterX={draggable.pillCenterX}
-      smoothPillWidth={draggable.smoothPillWidth}
-      dragStretch={draggable.dragStretch}
+      pillX={draggable.pillX}
+      pillY={draggable.pillY}
+      totalScaleX={draggable.totalScaleX}
+      totalScaleY={draggable.totalScaleY}
+      mobileBorderRadius={draggable.mobileBorderRadius}
       pillOpacity={draggable.pillOpacity}
-      layoutVersionMv={draggable.layoutVersionMv}
-      squishScaleX={draggable.squishScaleX}
-      squishScaleY={draggable.squishScaleY}
-      wallPinSide={draggable.wallPinSide}
       scaleX={scaleX}
       scaleY={scaleY}
+      hasUnequalTabs={draggable.hasUnequalTabs}
+      baseWidthMv={draggable.baseWidthMv}
+      baseHeightMv={draggable.baseHeightMv}
       getTabDimensionsForValue={draggable.getTabDimensionsForValue}
       effectiveRoundedClass={effectiveRoundedClass}
       contextHighlightClass={highlightClassName}
@@ -141,6 +146,8 @@ function DraggableTabsController({
       rippleScale={draggableRipple.rippleScale}
       rippleOpacity={draggableRipple.rippleOpacity}
       rippleWillChange={draggableRipple.rippleWillChange}
+      rippleScaleX={draggable.rippleScaleX}
+      rippleScaleY={draggable.rippleScaleY}
     />
   );
 }
@@ -168,9 +175,7 @@ function DraggableTabs<T extends TabValue>({
     disableAnimation,
   });
 
-  const isDraggable = Boolean(
-    orientation === "horizontal" && !shell.isMobileNav,
-  );
+  const isDraggable = orientation === "horizontal";
   const bridgeRef = useRef<DraggableTabBridge | null>(null);
 
   const registerBridge = (bridge: DraggableTabBridge | null) => {

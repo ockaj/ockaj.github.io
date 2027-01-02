@@ -48,6 +48,7 @@ export interface TabsContextValue {
   };
   actions: {
     registerTab: TabsPhysicsController["registerTab"];
+    registerTabElement?: (val: TabValue, el: HTMLButtonElement | null) => void;
     pressTab: TabsPhysicsController["pressTab"];
     releaseTab: TabsPhysicsController["releaseTab"];
     cancelTabPress: TabsPhysicsController["cancelTabPress"];

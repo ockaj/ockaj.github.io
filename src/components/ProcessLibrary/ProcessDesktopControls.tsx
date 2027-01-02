@@ -82,9 +82,8 @@ function ProcessDesktopControls() {
   return (
     <div className="flex w-full flex-col justify-center lg:col-span-5">
       <div className="relative w-full">
-        <m.div
+        <div
           ref={containerRef}
-          layoutScroll
           className="no-scrollbar process-tabs-mask -mx-4 max-h-140 overflow-y-auto px-4 py-6"
         >
           <Tabs
@@ -150,7 +149,7 @@ function ProcessDesktopControls() {
                   type="button"
                   onClick={handleShowMore}
                   roundedClass="rounded-full"
-                  className="group/more-btn control-min-h flex cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
+                  className="group/more-btn flex control-min-h cursor-pointer items-center justify-center p-optical-compact-2.5 text-sm font-semibold whitespace-nowrap text-text-primary transition-colors pill-icon-end"
                 >
                   <span className="flex items-center gap-1.5">
                     <span>
@@ -167,7 +166,7 @@ function ProcessDesktopControls() {
               </m.div>
             ) : null}
           </AnimatePresence>
-        </m.div>
+        </div>
       </div>
     </div>
   );

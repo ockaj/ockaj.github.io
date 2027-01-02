@@ -26,7 +26,6 @@ export interface TabButtonBaseProps extends Omit<
   children?: ReactNode;
   activeClassName?: string;
   roundedClass?: string;
-  highlightClassName?: string;
 }
 
 export const TAB_BUTTON_BASE_CLASS =
@@ -114,16 +113,4 @@ export function resolveTabRole(
     return undefined;
   }
   return "tab";
-}
-
-export function resolveTabLabelClass(
-  hasDragPreview: boolean,
-  isDragPreview: boolean,
-  isActive: boolean,
-  activeClassName: string,
-): string {
-  if (hasDragPreview) {
-    return isDragPreview ? "text-text-primary" : "";
-  }
-  return isActive ? activeClassName : "";
 }

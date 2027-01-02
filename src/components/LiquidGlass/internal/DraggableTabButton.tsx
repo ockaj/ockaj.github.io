@@ -5,27 +5,26 @@ import {
   type PointerEvent,
 } from "react";
 import { useStore } from "zustand";
-import { useShallow } from "zustand/react/shallow";
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useResizeObserver } from "../../../hooks/useResizeObserver";
 import { cn } from "cn";
 import { getEntryDimensions } from "./liquidGlassUtils";
 import {
-  computeTabSnapshotFromSlice,
-  selectDraggableTabSnapshotSlice,
+  DRAGGABLE_TAB_ACTIVE_BIT,
+  DRAGGABLE_TAB_LABEL_ACTIVE_BIT,
+  DRAGGABLE_TAB_LABEL_PREVIEW_BIT,
+  DRAGGABLE_TAB_TOUCH_DRAG_BIT,
+  selectDraggableTabMask,
 } from "./tabScaleMath";
 import { useTabsContext } from "./useTabsShell";
 import {
   TAB_BUTTON_BASE_CLASS,
   computeTabAriaProps,
   handleOrientedTabKeyDown,
-  resolveTabLabelClass,
   resolveTabRole,
   type DraggableTabBridge,
   type TabButtonBaseProps,
 } from "./tabButtonShared";
-
-const DEFAULT_TAB_DIMENSIONS = { width: 120, height: 36 } as const;
 
 interface DraggableTabButtonProps extends TabButtonBaseProps {
   dragBridge: DraggableTabBridge;
@@ -37,20 +36,13 @@ export function DraggableTabButton({
   className = "",
   activeClassName = "",
   roundedClass: _tabRoundedClass,
-  highlightClassName: _highlightClassName,
   onClick,
   disabled = false,
   dragBridge,
   ...rest
 }: Readonly<DraggableTabButtonProps>) {
   const { state, actions, meta } = useTabsContext();
-  const {
-    orientation,
-    isMobileNav,
-    isTouchDevice,
-    role: parentRole,
-    prefersReducedMotion,
-  } = state;
+  const { orientation, isMobileNav, role: parentRole } = state;
   const {
     registerTab,
     releaseTab,
@@ -66,10 +58,11 @@ export function DraggableTabButton({
     return registerTab(value);
   }, [registerTab, value]);
 
-  const snapshotSlice = useStore(
-    store,
-    useShallow((s) => selectDraggableTabSnapshotSlice(s, value, isTouchDevice)),
-  );
+  const tabMask = useStore(store, (s) => selectDraggableTabMask(s, value));
+  const isActive = (tabMask & DRAGGABLE_TAB_ACTIVE_BIT) !== 0;
+  const canTouchDrag = (tabMask & DRAGGABLE_TAB_TOUCH_DRAG_BIT) !== 0;
+  const isLabelActive = (tabMask & DRAGGABLE_TAB_LABEL_ACTIVE_BIT) !== 0;
+  const isDragPreview = (tabMask & DRAGGABLE_TAB_LABEL_PREVIEW_BIT) !== 0;
 
   const buttonRef = useRef<HTMLButtonElement | null>(null);
 
@@ -81,19 +74,12 @@ export function DraggableTabButton({
     };
   }, [dragBridge, value]);
 
-  useResizeObserver(buttonRef, (entry) => {
+  useResizeObserver(isMobileNav ? null : buttonRef, (entry) => {
     const { width, height } = getEntryDimensions(entry);
     if (width > 0 && height > 0) {
       dragBridge.measureTabs();
     }
   });
-
-  const { isActive, isDragPreview, hasDragPreview, showHighlight } =
-    computeTabSnapshotFromSlice(snapshotSlice, DEFAULT_TAB_DIMENSIONS, {
-      orientation,
-      isMobileNav,
-      prefersReducedMotion,
-    });
 
   const handlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -138,13 +124,16 @@ export function DraggableTabButton({
       isActive,
     );
 
-  const resolvedLabelClass = resolveTabLabelClass(
-    hasDragPreview,
-    isDragPreview,
-    isActive,
-    activeClassName,
-  );
+  let resolvedLabelClass: string;
+  if (isDragPreview) {
+    resolvedLabelClass = "text-text-primary";
+  } else if (isLabelActive) {
+    resolvedLabelClass = activeClassName;
+  } else {
+    resolvedLabelClass = "";
+  }
 
+  const inactiveTouchAction = isMobileNav ? "touch-pan-xy" : "touch-pan-y";
   const buttonProps = mergeProps<"button">(rest, {
     disabled,
     onClick: selectOption,
@@ -155,7 +144,7 @@ export function DraggableTabButton({
     onMouseEnter: handleMouseEnter,
     className: cn(
       TAB_BUTTON_BASE_CLASS,
-      showHighlight ? "touch-none" : "touch-pan-y",
+      canTouchDrag ? "touch-none" : inactiveTouchAction,
       className,
       resolvedLabelClass,
     ),

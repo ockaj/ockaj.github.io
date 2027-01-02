@@ -7,11 +7,11 @@ import {
   type ReactNode,
 } from "react";
 import { mergeProps } from "@base-ui/react/merge-props";
-import { LayoutGroup } from "motion/react";
 import { cn } from "cn";
 import type { TabValue } from "./tabScaleMath";
 import { getDefaultTabRadius } from "./liquidGlassUtils";
 import { DEFAULT_STYLE, type TabOrientation, type TabVariant } from "./types";
+import { TabHighlight } from "./TabHighlight";
 import { useRipple } from "./useRipple";
 import {
   TabsContext,
@@ -95,6 +95,20 @@ function TabsProviderBody({
   } = shell;
 
   const effectiveRoundedClass = roundedClass ?? getDefaultTabRadius(variant);
+  const rendersPersistentHighlight = !isRelative;
+  const tabElementsRef = useRef<Map<TabValue, HTMLButtonElement> | null>(null);
+  const measureCallbackRef = useRef<(() => void) | null>(null);
+
+  const getTabElements = (): ReadonlyMap<TabValue, HTMLButtonElement> => {
+    if (!tabElementsRef.current) {
+      tabElementsRef.current = new Map<TabValue, HTMLButtonElement>();
+    }
+    return tabElementsRef.current;
+  };
+
+  const registerMeasureCallback = (fn: (() => void) | null) => {
+    measureCallbackRef.current = fn;
+  };
 
   const contextValue = useMemo<TabsContextValue>(
     () => ({
@@ -112,6 +126,19 @@ function TabsProviderBody({
       },
       actions: {
         registerTab: controller.registerTab,
+        registerTabElement: rendersPersistentHighlight
+          ? (val, el) => {
+              if (!tabElementsRef.current) {
+                tabElementsRef.current = new Map<TabValue, HTMLButtonElement>();
+              }
+              if (el) {
+                tabElementsRef.current.set(val, el);
+              } else {
+                tabElementsRef.current.delete(val);
+              }
+              measureCallbackRef.current?.();
+            }
+          : undefined,
         pressTab: controller.pressTab,
         releaseTab: controller.releaseTab,
         cancelTabPress: controller.cancelTabPress,
@@ -141,6 +168,7 @@ function TabsProviderBody({
       prefersReducedMotion,
       disableAnimation,
       controller,
+      rendersPersistentHighlight,
       onChange,
       layoutId,
       scaleX,
@@ -172,23 +200,40 @@ function TabsProviderBody({
     role: role ?? undefined,
     "aria-orientation": role === "tablist" ? orientation : undefined,
     tabIndex: role === "tablist" ? -1 : undefined,
-    className: cn("flex", isRelative && "relative", className),
+    className: cn("relative flex", className),
     style,
     onMouseMove: handleContainerMouseMove,
   });
 
   return (
     <TabsContext value={contextValue}>
-      <LayoutGroup id={layoutId} inherit={false}>
-        <div
-          ref={containerRef}
-          {...containerProps}
-          onMouseLeave={handleContainerMouseLeave}
-          onClickCapture={handleContainerClickCapture}
-        >
-          {children}
-        </div>
-      </LayoutGroup>
+      <div
+        ref={containerRef}
+        {...containerProps}
+        onMouseLeave={handleContainerMouseLeave}
+        onClickCapture={handleContainerClickCapture}
+      >
+        {rendersPersistentHighlight ? (
+          <TabHighlight
+            controller={controller}
+            containerRef={containerRef}
+            getTabElements={getTabElements}
+            registerMeasureCallback={registerMeasureCallback}
+            orientation={orientation}
+            isMobileNav={isMobileNav}
+            isTouchDevice={isTouchDevice}
+            prefersReducedMotion={prefersReducedMotion}
+            disableAnimation={disableAnimation}
+            effectiveRoundedClass={effectiveRoundedClass}
+            contextHighlightClass={highlightClassName}
+            contextHighlightStyle={highlightStyle}
+            scaleX={scaleX}
+            scaleY={scaleY}
+            ripple={ripple}
+          />
+        ) : null}
+        {children}
+      </div>
     </TabsContext>
   );
 }

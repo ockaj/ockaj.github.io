@@ -437,38 +437,52 @@ export function selectPillTargetValue(
   return state.activeValue;
 }
 
-/** Minimal bitmask selector for draggable tabs whose highlight pill is rendered externally. */
-export function selectDraggableTabSnapshotSlice(
+export const DRAGGABLE_TAB_ACTIVE_BIT = 1;
+export const DRAGGABLE_TAB_TOUCH_DRAG_BIT = 2;
+export const DRAGGABLE_TAB_LABEL_ACTIVE_BIT = 4;
+export const DRAGGABLE_TAB_LABEL_PREVIEW_BIT = 8;
+
+/**
+ * Minimal primitive bitmask selector for draggable tab buttons:
+ * zero object allocations, zero hover re-renders, and inactive tabs stay untouched on drag start/end.
+ */
+export function selectDraggableTabMask(
   state: TabsPhysicsState,
   val: TabValue,
-  isTouchDevice: boolean,
-): TabSnapshotSlice {
+): number {
   const isActive = state.activeValue === val;
-  const isHovered =
-    !isTouchDevice && !state.isDragging && state.hoveredValue === val;
-  const showHighlight =
-    !state.isDragging &&
-    shouldShowTabHighlight(
-      isActive,
-      isHovered,
-      state.hoveredValue,
-      isTouchDevice,
-    );
-  const isDragPreview = state.isDragging && state.dragPreviewValue === val;
+  const canTouchDrag = !state.isDragging && isActive;
   const hasDragPreview = state.dragPreviewValue !== null;
-  const mask =
-    (isActive ? 1 : 0) |
-    (showHighlight ? 16 : 0) |
-    (isDragPreview ? 128 : 0) |
-    (hasDragPreview ? 256 : 0);
+  const isDragPreview = state.isDragging && state.dragPreviewValue === val;
+  const isLabelActive = !hasDragPreview && isActive;
 
+  return (
+    (isActive ? DRAGGABLE_TAB_ACTIVE_BIT : 0) |
+    (canTouchDrag ? DRAGGABLE_TAB_TOUCH_DRAG_BIT : 0) |
+    (isLabelActive ? DRAGGABLE_TAB_LABEL_ACTIVE_BIT : 0) |
+    (isDragPreview ? DRAGGABLE_TAB_LABEL_PREVIEW_BIT : 0)
+  );
+}
+
+export interface HighlightSnapshotSlice extends TabSnapshotSlice {
+  pillTargetValue: TabValue;
+}
+
+/** Flat primitive selector combining pill target and highlight snapshot for shallow store subscriptions. */
+export function selectHighlightSnapshotSlice(
+  state: TabsPhysicsState,
+  isTouchDevice: boolean,
+): HighlightSnapshotSlice {
+  const pillTargetValue = selectPillTargetValue(state, isTouchDevice);
+  const slice = selectTabSnapshotSlice(state, pillTargetValue, isTouchDevice);
   return {
-    mask,
-    effectiveDistance: 0,
-    tabCount: 0,
-    hoverVelocity: 0,
-    isDragging: false,
-    isPillAnimating: false,
+    pillTargetValue,
+    mask: slice.mask,
+    effectiveDistance: slice.effectiveDistance,
+    tabCount: slice.tabCount,
+    hoverVelocity: slice.hoverVelocity,
+    isDragging: slice.isDragging,
+    isPillAnimating: slice.isPillAnimating,
   };
 }
 
@@ -557,7 +571,7 @@ export function computeTabSnapshotFromSlice(
     isDragPreview,
     hasDragPreview,
     showHighlight,
-    isNavbarActive: isHoverActive,
+    isNavbarActive: isHoverActive || isPressed,
     willChange:
       !config.prefersReducedMotion &&
       (isHoverActive || isPressed || slice.isDragging || slice.isPillAnimating),

@@ -102,7 +102,6 @@ function DesktopNavbarCapsule({
         <DraggableTab
           value="home"
           tabIndex={0}
-          highlightClassName="hidden md:block"
           className="relative z-10 flex items-center gap-2 rounded-full py-1.5 pr-3 pl-1.5 text-sm text-muted transition-colors duration-200 select-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:outline-none focus-visible:ring-inset md:py-2.5 md:pr-4 md:pl-2.5"
           activeClassName="text-text-primary"
           aria-label="Ondrej Michal Očkaj, Home"
