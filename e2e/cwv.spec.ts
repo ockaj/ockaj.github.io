@@ -141,7 +141,7 @@ test.describe("Core Web Vitals (LCP & INP)", () => {
       const processes = page.locator("#processes");
       await processes.scrollIntoViewIfNeeded();
 
-      const cardImg = processes.locator('img[src$=".svg"]').first();
+      const cardImg = processes.locator('img[src$=".webp"]').first();
       await expect(cardImg).toBeVisible();
       await expect
         .poll(() =>

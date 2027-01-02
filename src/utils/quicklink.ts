@@ -32,6 +32,35 @@ export async function prefetchAsset(url: string): Promise<void> {
 }
 
 /**
+ * Warm both HTTP and off-thread image decode caches for an interactive visual
+ * asset (such as a full-resolution Lightbox SVG) upon user intent signals.
+ */
+export function prefetchImage(url: string): void {
+  if (typeof Image === "undefined") return;
+  const normalizedUrl = url.trim();
+  if (
+    !normalizedUrl ||
+    prefetchedSet.has(normalizedUrl) ||
+    isConnectionConstrained()
+  ) {
+    return;
+  }
+
+  prefetchedSet.add(normalizedUrl);
+  const img = new Image();
+  img.decoding = "async";
+  img.onerror = () => {
+    prefetchedSet.delete(normalizedUrl);
+  };
+  img.src = normalizedUrl;
+  if (typeof img.decode === "function") {
+    void img.decode().catch(() => {
+      prefetchedSet.delete(normalizedUrl);
+    });
+  }
+}
+
+/**
  * Prefetch a list of static assets with a concurrency cap so background fetches
  * do not saturate bandwidth or compete with critical resources.
  * Returns a cancel function that stops queued (not yet started) prefetches.

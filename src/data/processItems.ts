@@ -1,6 +1,67 @@
+const THUMBNAIL_WIDTHS = [512, 768, 1024] as const;
+type ThumbnailWidth = (typeof THUMBNAIL_WIDTHS)[number];
+
+export const PROCESS_CARD_IMAGE_SIZES =
+  "(min-width: 1280px) 491px, (min-width: 1024px) 383px, (min-width: 768px) 72vw, 65vw";
+
+function buildThumbnailStem(svgPath: string): string {
+  return svgPath.replace(/\.svg$/i, "");
+}
+
+function createVariantAsset(
+  svgPath: string,
+  width: number,
+  height: number,
+): Pick<
+  ProcessModelVariant,
+  "image" | "thumbnail" | "thumbnailSrcSet" | "width" | "height"
+> {
+  const stem = buildThumbnailStem(svgPath);
+  return {
+    image: svgPath,
+    thumbnail: `${stem}_768w.webp`,
+    thumbnailSrcSet: THUMBNAIL_WIDTHS.map(
+      (w) => `${stem}_${w}w.webp ${w}w`,
+    ).join(", "),
+    width,
+    height,
+  };
+}
+
+export function getPreferredThumbnailUrl(
+  svgPath: string,
+  viewportWidth: number,
+  dpr = 1,
+): string {
+  let cssWidth: number;
+  if (viewportWidth >= 1280) {
+    cssWidth = 491;
+  } else if (viewportWidth >= 1024) {
+    cssWidth = 383;
+  } else if (viewportWidth >= 768) {
+    cssWidth = viewportWidth * 0.72;
+  } else {
+    cssWidth = viewportWidth * 0.65;
+  }
+
+  const physicalTarget = cssWidth * Math.max(1, dpr);
+  let chosen: ThumbnailWidth = 1024;
+  if (physicalTarget <= 512) {
+    chosen = 512;
+  } else if (physicalTarget <= 768) {
+    chosen = 768;
+  }
+
+  return `${buildThumbnailStem(svgPath)}_${chosen}w.webp`;
+}
+
 interface ProcessModelVariant {
   description: string;
   image: string;
+  thumbnail: string;
+  thumbnailSrcSet: string;
+  width: number;
+  height: number;
   specTags?: string[];
 }
 
@@ -29,7 +90,11 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
     source: {
       description:
         "Original process captured directly from legacy staff notes, showing missing decision gateways and unhandled escalation loops.",
-      image: "/BPMN_models/riesenie_situacii/situacie_v1.svg",
+      ...createVariantAsset(
+        "/BPMN_models/riesenie_situacii/situacie_v1.svg",
+        1024,
+        422,
+      ),
       specTags: [
         "Raw Legacy Blueprint",
         "Unoptimized Gateways",
@@ -39,7 +104,11 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
     optimized: {
       description:
         "Refactored process flow with explicit XOR decision gateways, defined SLA escalation limits, and clear role swimlanes.",
-      image: "/BPMN_models/riesenie_situacii/situacie_v2.svg",
+      ...createVariantAsset(
+        "/BPMN_models/riesenie_situacii/situacie_v2.svg",
+        1024,
+        422,
+      ),
       specTags: [
         "Syntax Validation",
         "Gateway Logic Corrected",
@@ -55,13 +124,21 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
     source: {
       description:
         "Legacy coordination flow with redundant handoffs between managers, untracked review delays, and missing error boundary events.",
-      image: "/BPMN_models/koordinacia_projektu/projekt_v1.svg",
+      ...createVariantAsset(
+        "/BPMN_models/koordinacia_projektu/projekt_v1.svg",
+        1024,
+        333,
+      ),
       specTags: ["Unbounded Loops", "Redundant Handoffs", "Legacy Sequence"],
     },
     optimized: {
       description:
         "Streamlined workflow using parallel gateways (AND) for concurrent reviews and intermediate timer events to prevent project stalls.",
-      image: "/BPMN_models/koordinacia_projektu/projekt_v2.svg",
+      ...createVariantAsset(
+        "/BPMN_models/koordinacia_projektu/projekt_v2.svg",
+        1024,
+        303,
+      ),
       specTags: ["Handoff Streamlining", "Parallel Gateways", "Error Boundary"],
     },
   },
@@ -73,7 +150,7 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
     source: {
       description:
         "Initial scheduling procedure based on unstructured spreadsheets, causing room allocation conflicts and unverified contract workloads.",
-      image: "/BPMN_models/rozvrh/rozvrh_v1.svg",
+      ...createVariantAsset("/BPMN_models/rozvrh/rozvrh_v1.svg", 1024, 503),
       specTags: [
         "Manual Scheduling Overlaps",
         "Implicit Constraints",
@@ -83,7 +160,7 @@ export const PROCESS_TOPICS: ProcessTopic[] = [
     optimized: {
       description:
         "Validated timetable pipeline in ADONIS with automated generation constraints, dual review lanes, and contractor workload checks.",
-      image: "/BPMN_models/rozvrh/rozvrh_v2.svg",
+      ...createVariantAsset("/BPMN_models/rozvrh/rozvrh_v2.svg", 1024, 375),
       specTags: [
         "Resource Allocation",
         "Validation Loop",

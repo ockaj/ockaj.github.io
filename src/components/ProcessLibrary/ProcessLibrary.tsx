@@ -3,13 +3,14 @@ import {
   PROCESS_TOPICS,
   PROCESS_ITEMS,
   PROCESS_ITEMS_BY_ID,
+  getPreferredThumbnailUrl,
   getProcessItem,
   type ProcessViewMode,
 } from "../../data/processItems";
 import { useEntityModal } from "../../hooks/useEntityModal";
 import ProcessLightbox from "../ProcessLightbox/ProcessLightbox";
 import { StaticGlass } from "../LiquidGlass/StaticGlass";
-import { prefetchAssets } from "../../utils/quicklink";
+import { prefetchAssets, prefetchImage } from "../../utils/quicklink";
 import { requestIdle, cancelIdle } from "../../utils/idleCallback";
 import { isConnectionConstrained } from "../../utils/connection";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
@@ -47,16 +48,36 @@ function ProcessLibrary() {
   useEffect(() => {
     if (selectedLightboxItem) {
       useProcessStore.getState().syncModal(selectedLightboxItem);
+      const siblingMode: ProcessViewMode =
+        selectedLightboxItem.mode === "source" ? "optimized" : "source";
+      const siblingItem = getProcessItem(
+        selectedLightboxItem.topicId,
+        siblingMode,
+      );
+      if (siblingItem) {
+        prefetchImage(siblingItem.image);
+      }
     }
   }, [selectedLightboxItem]);
 
   useEffect(() => {
-    if (PREFETCH_TOPIC_URLS.length === 0 || isConnectionConstrained()) return;
+    if (
+      !isDesktop ||
+      PREFETCH_TOPIC_URLS.length === 0 ||
+      isConnectionConstrained()
+    ) {
+      return;
+    }
 
     let cancelPrefetch: (() => void) | undefined;
     const handle = requestIdle(
       () => {
-        cancelPrefetch = prefetchAssets(PREFETCH_TOPIC_URLS, {
+        const viewportWidth = window.innerWidth;
+        const dpr = window.devicePixelRatio || 1;
+        const thumbnailUrls = PREFETCH_TOPIC_URLS.map((svgUrl) =>
+          getPreferredThumbnailUrl(svgUrl, viewportWidth, dpr),
+        );
+        cancelPrefetch = prefetchAssets(thumbnailUrls, {
           concurrency: 2,
         });
       },
@@ -67,7 +88,7 @@ function ProcessLibrary() {
       cancelIdle(handle);
       cancelPrefetch?.();
     };
-  }, []);
+  }, [isDesktop]);
 
   if (PROCESS_TOPICS.length === 0) {
     return (

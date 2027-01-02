@@ -6,7 +6,9 @@ import { subscribeResizeObserver } from "../../hooks/useResizeObserver";
 import { SPRING } from "../../utils/springConfig";
 import { REDUCED_MOTION_TRANSITION } from "../../utils/motionVariants";
 import { cn } from "cn";
+import { prefetchImage } from "../../utils/quicklink";
 import {
+  PROCESS_CARD_IMAGE_SIZES,
   PROCESS_VIEW_MODES,
   getProcessItem,
   type ProcessItem,
@@ -64,6 +66,10 @@ function DiagramCanvasItem({
     ? REDUCED_MOTION_TRANSITION
     : activeStageSpring;
 
+  const warmLightboxSvg = () => {
+    prefetchImage(variant.image);
+  };
+
   return (
     <m.div
       aria-hidden={!isSelected}
@@ -81,17 +87,22 @@ function DiagramCanvasItem({
         tabIndex={isSelected ? 0 : -1}
         className="flex size-full min-h-11 cursor-zoom-in items-center justify-center p-3 transition-transform duration-100 ease-out focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none active:scale-97 motion-reduce:transform-none motion-reduce:transition-none sm:p-5 md:p-6"
         onClick={() => onOpen(mode)}
+        onPointerEnter={warmLightboxSvg}
+        onFocus={warmLightboxSvg}
+        onTouchStart={warmLightboxSvg}
         aria-label={`Zoom diagram: ${title}`}
       >
         <img
-          src={variant.image}
+          src={variant.thumbnail}
+          srcSet={variant.thumbnailSrcSet}
+          sizes={PROCESS_CARD_IMAGE_SIZES}
           alt={title}
-          width={800}
-          height={500}
+          width={variant.width}
+          height={variant.height}
           className="notranslate pointer-events-none size-full rounded-lg object-contain transition-transform duration-300 ease-out select-none group-hover/canvas:scale-diagram-hover motion-reduce:transform-none motion-reduce:transition-none"
           translate="no"
           draggable={false}
-          loading={isSelected ? "eager" : "lazy"}
+          loading="eager"
           fetchPriority={isPriority && isSelected ? "auto" : "low"}
           decoding="async"
         />

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "optimize-svgs": "svgo -r -f public/BPMN_models",
+    "generate-bpmn-thumbs": "node scripts/generate-bpmn-thumbnails.mjs",
     "gate": "node scripts/verify-gate.mjs",
     "check": "npm run gate && npm run typecheck",
     "verify": "npm run gate && npx vitest run --reporter=minimal && npm run typecheck && npm run lint && npm run compiler && npm run doctor:changed && npm run knip && npm run build",
