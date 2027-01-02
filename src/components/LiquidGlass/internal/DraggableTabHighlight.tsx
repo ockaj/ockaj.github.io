@@ -36,7 +36,8 @@ interface PillInnerSharedProps {
 }
 
 interface MobileCompositorPillInnerProps extends PillInnerSharedProps {
-  mobileBorderRadius: MotionValue<string>;
+  effectiveRoundedClass: string;
+  mobileActiveBorderRadius: MotionValue<string>;
 }
 
 function MobileCompositorPillInner({
@@ -44,7 +45,8 @@ function MobileCompositorPillInner({
   contextHighlightStyle,
   willChange,
   isMotionReduced,
-  mobileBorderRadius,
+  effectiveRoundedClass,
+  mobileActiveBorderRadius,
   totalScaleX,
   totalScaleY,
   rippleX,
@@ -58,25 +60,34 @@ function MobileCompositorPillInner({
   const innerStyle = {
     scaleX: totalScaleX,
     scaleY: totalScaleY,
-    borderRadius: mobileBorderRadius,
     transformOrigin: "center center",
     willChange: willChange ? "transform" : "auto",
     ...contextHighlightStyle,
   } as unknown as CSSProperties;
 
+  const activeSurfaceStyle = {
+    borderRadius: mobileActiveBorderRadius,
+  } as unknown as CSSProperties;
+
   return (
     <m.span className={innerClass} style={innerStyle}>
-      {!isMotionReduced ? (
-        <Ripple
-          rippleX={rippleX}
-          rippleY={rippleY}
-          rippleScale={rippleScale}
-          rippleOpacity={rippleOpacity}
-          rippleWillChange={rippleWillChange}
-          rippleScaleX={rippleScaleX}
-          rippleScaleY={rippleScaleY}
-        />
-      ) : null}
+      <m.span
+        aria-hidden="true"
+        className={cn("highlight-pill-active-surface", effectiveRoundedClass)}
+        style={activeSurfaceStyle}
+      >
+        {!isMotionReduced ? (
+          <Ripple
+            rippleX={rippleX}
+            rippleY={rippleY}
+            rippleScale={rippleScale}
+            rippleOpacity={rippleOpacity}
+            rippleWillChange={rippleWillChange}
+            rippleScaleX={rippleScaleX}
+            rippleScaleY={rippleScaleY}
+          />
+        ) : null}
+      </m.span>
     </m.span>
   );
 }
@@ -152,7 +163,7 @@ interface DraggableTabHighlightProps {
   pillY: MotionValue<number>;
   totalScaleX: MotionValue<number>;
   totalScaleY: MotionValue<number>;
-  mobileBorderRadius: MotionValue<string>;
+  mobileActiveBorderRadius: MotionValue<string>;
   pillOpacity: MotionValue<number>;
   scaleX: MotionValue<number>;
   scaleY: MotionValue<number>;
@@ -185,7 +196,7 @@ function DraggableTabHighlight({
   pillY,
   totalScaleX,
   totalScaleY,
-  mobileBorderRadius,
+  mobileActiveBorderRadius,
   pillOpacity,
   scaleX,
   scaleY,
@@ -272,7 +283,8 @@ function DraggableTabHighlight({
   } as unknown as CSSProperties;
 
   const innerClass = cn(
-    "absolute inset-0 highlight-pill overflow-hidden",
+    "absolute inset-0 highlight-pill",
+    skipRadiusCounterScale ? "highlight-pill-dual" : "overflow-hidden",
     effectiveRoundedClass,
     resolvedClass,
   );
@@ -305,7 +317,8 @@ function DraggableTabHighlight({
       {skipRadiusCounterScale ? (
         <MobileCompositorPillInner
           {...sharedInnerProps}
-          mobileBorderRadius={mobileBorderRadius}
+          effectiveRoundedClass={effectiveRoundedClass}
+          mobileActiveBorderRadius={mobileActiveBorderRadius}
         />
       ) : (
         <CounterScaledPillInner

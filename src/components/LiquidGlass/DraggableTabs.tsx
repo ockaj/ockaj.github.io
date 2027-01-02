@@ -129,7 +129,7 @@ function DraggableTabsController({
       pillY={draggable.pillY}
       totalScaleX={draggable.totalScaleX}
       totalScaleY={draggable.totalScaleY}
-      mobileBorderRadius={draggable.mobileBorderRadius}
+      mobileActiveBorderRadius={draggable.mobileActiveBorderRadius}
       pillOpacity={draggable.pillOpacity}
       scaleX={scaleX}
       scaleY={scaleY}

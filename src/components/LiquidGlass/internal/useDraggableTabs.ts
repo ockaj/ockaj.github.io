@@ -18,6 +18,7 @@ import {
   type MotionValue,
 } from "motion/react";
 import { SPRING } from "../../../utils/springConfig";
+import { scaleDeltas } from "./config";
 import type { TabsPhysicsController } from "./liquidGlassStore";
 import {
   computeConcentricBorderRadius,
@@ -54,7 +55,6 @@ const CLICK_SUPPRESS_MS = 120;
 const DRAG_STRETCH_REF_VELOCITY = 900;
 const DRAG_STRETCH_X = 0.12;
 const DRAG_STRETCH_Y = 0.07;
-const RADIUS_SETTLE_EPSILON = 0.004;
 const RIPPLE_ACTIVE_OPACITY_EPSILON = 0.001;
 
 function computeOverdragDistance(
@@ -368,30 +368,23 @@ function usePillMotionTransforms({
   });
 
   const baseRadiusPx = resolveBaseRadiusPx(effectiveRoundedClass);
-  const mobileBorderRadius = useTransform(() => {
+  const mobileActiveBorderRadius = useTransform(() => {
     layoutVersionMv.get();
-    const baseW = baseWidthMv.get();
-    const baseH = baseHeightMv.get();
-    const sx = totalScaleX.get();
-    const sy = totalScaleY.get();
-    const ex = scaleX.get();
-    const ey = scaleY.get();
-    if (
-      !enableMobileRadius ||
-      isMotionReduced ||
-      (Math.abs(sx - 1) <= RADIUS_SETTLE_EPSILON &&
-        Math.abs(sy - 1) <= RADIUS_SETTLE_EPSILON)
-    ) {
+    if (!enableMobileRadius || isMotionReduced) {
       return "";
     }
+    const baseW = baseWidthMv.get();
+    const baseH = baseHeightMv.get();
+    const pressScaleX = 1 + (2 * scaleDeltas.tap.mobile) / baseW;
+    const pressScaleY = 1 + (2 * scaleDeltas.tap.mobile) / baseH;
     return computeConcentricBorderRadius(
       baseRadiusPx,
       baseW,
       baseH,
-      sx,
-      sy,
-      ex,
-      ey,
+      pressScaleX,
+      pressScaleY,
+      pressScaleX,
+      pressScaleY,
     );
   });
 
@@ -402,7 +395,7 @@ function usePillMotionTransforms({
     pillY,
     rippleScaleX,
     rippleScaleY,
-    mobileBorderRadius,
+    mobileActiveBorderRadius,
   };
 }
 
@@ -1169,7 +1162,7 @@ export function useDraggableTabs({
     totalScaleY: transforms.totalScaleY,
     rippleScaleX: transforms.rippleScaleX,
     rippleScaleY: transforms.rippleScaleY,
-    mobileBorderRadius: transforms.mobileBorderRadius,
+    mobileActiveBorderRadius: transforms.mobileActiveBorderRadius,
     pillOpacity,
     hasUnequalTabs,
     baseWidthMv,

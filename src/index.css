@@ -269,9 +269,6 @@ p {
     oklab(0.61 0.022 -0.1 / 0.08) 0%,
     oklab(0.543 0.021 -0.103 / 0.08) 100%
   );
-  transition:
-    background-color 260ms var(--ease-expo-out),
-    box-shadow 260ms var(--ease-expo-out);
 }
 
 /* Isolated vertical specular rim + chromatic dispersion so the vertical mask only shapes the rim, never the pill fill */
@@ -288,25 +285,83 @@ p {
   transition: opacity 260ms var(--ease-expo-out);
 }
 
-/* Flat state when navbar is stationary - solid rgba(122, 123, 191, 0.13), inset border without CSS border */
-.highlight-pill:where(.navbar-highlight-flat) {
-  background: rgba(122, 123, 191, 0.13);
+/* Base fill + inset ring shared by single-layer flat and active pills; flat-state delta fades via GPU opacity on ::before */
+.highlight-pill:where(.navbar-highlight-flat, .navbar-highlight-active) {
+  background: rgba(122, 123, 191, 0.08);
   border: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.065);
+}
+
+/* Unmasked flat-fill delta (0.08 + 0.92 * 0.05435 = 0.13); parent overflow-hidden clips corners without inheriting border-radius */
+.highlight-pill:where(
+    .navbar-highlight-flat,
+    .navbar-highlight-active
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(122, 123, 191, 0.05435);
+  transition: opacity 260ms var(--ease-expo-out);
+}
+
+.highlight-pill:where(.navbar-highlight-flat)::before {
+  opacity: 1;
 }
 
 .highlight-pill:where(.navbar-highlight-flat)::after {
   opacity: 0;
 }
 
-/* Active state (hovering, scrolling, transitioning) - solid rgba(122, 123, 191, 0.08) with vertical specular rim */
-.highlight-pill:where(.navbar-highlight-active) {
-  background: rgba(122, 123, 191, 0.08);
-  border: none;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+.highlight-pill:where(.navbar-highlight-active)::before {
+  opacity: 0;
 }
 
 .highlight-pill:where(.navbar-highlight-active)::after {
+  opacity: 1;
+}
+
+/* Dual-layer mobile pill: flat rest layer (::before) and pre-compensated active surface crossfade purely via GPU opacity */
+.highlight-pill:where(.highlight-pill-dual) {
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.highlight-pill:where(.highlight-pill-dual)::before {
+  border-radius: inherit;
+  background: rgba(122, 123, 191, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.highlight-pill:where(.highlight-pill-dual)::after {
+  display: none;
+}
+
+.highlight-pill-active-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(122, 123, 191, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-expo-out);
+}
+
+.highlight-pill-active-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: var(--shadow-inner-glass);
+  -webkit-mask-image: var(--mask-vertical-rim);
+  mask-image: var(--mask-vertical-rim);
+}
+
+.highlight-pill:where(.navbar-highlight-active)
+  > .highlight-pill-active-surface {
   opacity: 1;
 }
 
@@ -1140,6 +1195,11 @@ p {
 }
 
 @media (prefers-reduced-transparency: reduce) {
+  .highlight-pill::before,
+  .highlight-pill-active-surface {
+    display: none;
+  }
+
   .highlight-pill {
     background-image: none;
   }
@@ -1278,9 +1338,15 @@ p {
 
 @media (prefers-contrast: more) {
   .liquid-glass-vertical-rim,
-  .highlight-pill::after {
+  .highlight-pill::after,
+  .highlight-pill-active-surface::after {
     -webkit-mask-image: none;
     mask-image: none;
+  }
+
+  .highlight-pill::before,
+  .highlight-pill-active-surface {
+    display: none;
   }
 
   .highlight-pill {
