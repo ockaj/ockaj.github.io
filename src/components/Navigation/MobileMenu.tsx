@@ -18,6 +18,7 @@ import {
 import { Tabs, Tab } from "../LiquidGlass/Tabs";
 import { mobileMenuPanelVariants } from "../../utils/motionVariants";
 import { usePrefersReducedMotion } from "../../hooks/useMediaQuery";
+import { useAppStore } from "../../store/useAppStore";
 
 interface NavIconMap {
   readonly [key: string]: ComponentType<{ size?: number; className?: string }>;
@@ -40,7 +41,6 @@ interface NavLinkItem {
 
 interface MobileMenuProps {
   isOpen: boolean;
-  active: string;
   navLinks: readonly NavLinkItem[];
   onClose: () => void;
   onChange: (value: string) => void;
@@ -65,7 +65,6 @@ const PANEL_HIDDEN_STYLE = {
 
 function MobileMenu({
   isOpen,
-  active,
   navLinks,
   onClose,
   onChange,
@@ -73,15 +72,20 @@ function MobileMenu({
 }: Readonly<MobileMenuProps>) {
   const isMotionReduced = usePrefersReducedMotion();
   const [isHidden, setIsHidden] = useState(!isOpen);
-  const [syncedActive, setSyncedActive] = useState(active);
+  const [syncedActive, setSyncedActive] = useState(
+    () => useAppStore.getState().activeSection,
+  );
   const [isTabAnimEnabled, setIsTabAnimEnabled] = useState(isOpen);
+
+  const isSettledHidden = !isOpen && isHidden;
+  const active = useAppStore((state) =>
+    isSettledHidden ? null : state.activeSection,
+  );
 
   if (isOpen && isHidden) {
     setIsHidden(false);
   }
-
-  const isSettledHidden = !isOpen && isHidden;
-  if (!isSettledHidden && syncedActive !== active) {
+  if (active !== null && syncedActive !== active) {
     setSyncedActive(active);
   }
   if (isSettledHidden && isTabAnimEnabled) {
@@ -165,7 +169,7 @@ function MobileMenu({
       {isOpen ? (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-40 md:hidden"
+          className="pointer-events-auto fixed inset-0 z-40 md:hidden"
           onClick={() => {
             onClose();
             returnFocusRef?.current?.focus();

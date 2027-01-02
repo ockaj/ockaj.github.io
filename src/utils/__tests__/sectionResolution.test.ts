@@ -40,7 +40,6 @@ describe("sectionResolution", () => {
       expect(resolveSectionFromHash("#unknown-section")).toBe("home");
       expect(resolveSectionFromHash("#cv")).toBe("home");
       expect(resolveSectionFromHash("#bpmn")).toBe("home");
-      expect(resolveSectionFromHash("#nav")).toBe("home");
     });
   });
 
@@ -48,8 +47,6 @@ describe("sectionResolution", () => {
     it("should recognize valid modal hashes", () => {
       expect(isValidModalHash("#cv")).toBe(true);
       expect(isValidModalHash("#bpmn")).toBe(true);
-      expect(isValidModalHash("#nav")).toBe(true);
-      expect(isValidModalHash("#menu")).toBe(true);
       expect(isValidModalHash("#case-study-1")).toBe(true);
       expect(isValidModalHash("#article-2")).toBe(true);
       expect(isValidModalHash("#lightbox-0")).toBe(true);
@@ -58,6 +55,8 @@ describe("sectionResolution", () => {
     it("should reject invalid modal hashes", () => {
       expect(isValidModalHash("")).toBe(false);
       expect(isValidModalHash("#home")).toBe(false);
+      expect(isValidModalHash("#nav")).toBe(false);
+      expect(isValidModalHash("#menu")).toBe(false);
       expect(isValidModalHash("#case-study-")).toBe(false);
       expect(isValidModalHash("#article-")).toBe(false);
       expect(isValidModalHash("#lightbox-abc")).toBe(false);

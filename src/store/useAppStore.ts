@@ -5,7 +5,6 @@ import { isReducedMotionPreferred } from "../hooks/useMediaQuery";
 import {
   resolveSectionFromHash,
   isValidModalHash,
-  isTransientModalHash,
   normalizeHash,
 } from "../utils/sectionResolution";
 
@@ -56,7 +55,7 @@ const getInitialActiveModal = (): string | null => {
   }
   try {
     const raw = window.location.hash;
-    if (!raw || !isValidModalHash(raw) || isTransientModalHash(raw)) {
+    if (!raw || !isValidModalHash(raw)) {
       return null;
     }
     return normalizeHash(raw);

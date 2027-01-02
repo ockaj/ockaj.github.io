@@ -237,15 +237,8 @@ describe("useAppNavigation", () => {
       expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#home");
     });
 
-    it("clears transient modal hashes like #nav and #menu", () => {
+    it("closes active modal and replaces state with #home for unknown fragment", () => {
       useAppStore.getState().openModal("cv");
-      applyHashNavigation("#nav", false, "smooth");
-
-      expect(useAppStore.getState().activeModal).toBeNull();
-      expect(replaceStateSpy).toHaveBeenCalledWith(null, "", "#home");
-    });
-
-    it("replaces state with #home for unknown fragment", () => {
       applyHashNavigation("#unknown-route", false, "smooth");
 
       expect(useAppStore.getState().activeModal).toBeNull();

@@ -662,15 +662,6 @@ if (
   );
 }
 
-const navbarContent = readText("src/components/Navigation/Navbar.tsx");
-if (!navbarContent.includes('useModal("nav")')) {
-  fail(
-    "Navbar Modal Seam",
-    "src/components/Navigation/Navbar.tsx",
-    'Navbar must manage mobile menu modal state via useModal("nav").',
-  );
-}
-
 const pdfModalContent = readText(
   "src/components/PdfViewerModal/PdfViewerModal.tsx",
 );

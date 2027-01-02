@@ -8,8 +8,8 @@ import {
   useIsMobile,
   usePrefersReducedMotion,
 } from "../../hooks/useMediaQuery";
-import { useModal, navigateTo } from "../../hooks/useAppNavigation";
-import { useAppStore } from "../../store/useAppStore";
+import { navigateTo } from "../../hooks/useAppNavigation";
+import { selectIsAnyModalOpen, useAppStore } from "../../store/useAppStore";
 import { cn } from "cn";
 import { PRIMARY_NAV_LINKS } from "../../constants/sections";
 import { preloadSectionChunk } from "../../lazyComponents";
@@ -75,14 +75,14 @@ function setCapsuleScrolling(
 function DesktopNavbarCapsule({
   capsuleRef,
   scrolled,
-  active,
   onNav,
 }: Readonly<{
   capsuleRef: React.RefObject<HTMLDivElement | null>;
   scrolled: boolean;
-  active: string;
   onNav: (id: string) => void;
 }>) {
+  const active = useAppStore((state) => state.activeSection);
+
   return (
     <div
       ref={capsuleRef}
@@ -148,7 +148,6 @@ function MobileNavbarCapsules({
   barRef,
   toggleButtonRef,
   scrolled,
-  active,
   isOpen,
   isMotionReduced,
   onNav,
@@ -157,12 +156,13 @@ function MobileNavbarCapsules({
   barRef: React.RefObject<HTMLDivElement | null>;
   toggleButtonRef: React.RefObject<HTMLButtonElement | null>;
   scrolled: boolean;
-  active: string;
   isOpen: boolean;
   isMotionReduced: boolean;
   onNav: (id: string) => void;
   onToggle: () => void;
 }>) {
+  const isHome = useAppStore((state) => state.activeSection === "home");
+
   return (
     <div
       ref={barRef}
@@ -175,10 +175,10 @@ function MobileNavbarCapsules({
         onClick={() => onNav("home")}
         data-scrolled={scrolled ? "true" : undefined}
         aria-label="Ondrej Michal Očkaj, Home"
-        aria-current={active === "home" ? "page" : undefined}
+        aria-current={isHome ? "page" : undefined}
         className={cn(
           "navbar-glass-btn pointer-events-auto relative z-50 control-min-h min-w-0 py-0 pr-4.5 pl-3 text-sm backdrop-blur-md backdrop-saturate-150",
-          active === "home" ? "text-text-primary" : "text-muted",
+          isHome ? "text-text-primary" : "text-muted",
         )}
         innerClassName="flex min-w-0 items-center gap-2"
       >
@@ -231,24 +231,19 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
   const capsuleRef = useRef<HTMLDivElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
 
-  const active = useAppStore((state) => state.activeSection);
   const isLoading = useAppStore((state) => state.isLoading);
-  const {
-    isOpen: isNavModalOpen,
-    open: openNavModal,
-    close: closeNavModal,
-  } = useModal("nav");
-  const isOpen = isMobile && isNavModalOpen;
+  const isAnyModalOpen = useAppStore(selectIsAnyModalOpen);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  if ((!isMobile || isAnyModalOpen) && isMenuOpen) {
+    setIsMenuOpen(false);
+  }
+
+  const isOpen = isMobile && !isAnyModalOpen && isMenuOpen;
 
   const [scrolled, setScrolled] = useState(false);
 
   const isScrollingRef = useRef(false);
-
-  useEffect(() => {
-    if (!isMobile && isNavModalOpen) {
-      closeNavModal();
-    }
-  }, [isMobile, isNavModalOpen, closeNavModal]);
 
   useEffect(() => {
     if (!isMobile) return;
@@ -299,16 +294,16 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
     return () => observer.disconnect();
   }, []);
 
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
   const handleToggle = () => {
-    if (isOpen) {
-      closeNavModal();
-    } else {
-      openNavModal();
-    }
+    setIsMenuOpen((prev) => !prev);
   };
 
   const handleNav = (id: string) => {
-    closeNavModal();
+    setIsMenuOpen(false);
     navigateTo(id);
   };
 
@@ -328,7 +323,6 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
             barRef={capsuleRef}
             toggleButtonRef={toggleButtonRef}
             scrolled={scrolled}
-            active={active}
             isOpen={isOpen}
             isMotionReduced={isMotionReduced}
             onNav={handleNav}
@@ -338,7 +332,6 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
           <DesktopNavbarCapsule
             capsuleRef={capsuleRef}
             scrolled={scrolled}
-            active={active}
             onNav={handleNav}
           />
         )}
@@ -347,9 +340,8 @@ export default function Navbar({ inert }: Readonly<{ inert?: boolean }>) {
         {isMobile && (!isLoading || isOpen) ? (
           <MobileMenu
             isOpen={isOpen}
-            active={active}
             navLinks={PRIMARY_NAV_LINKS}
-            onClose={closeNavModal}
+            onClose={closeMenu}
             onChange={handleNav}
             returnFocusRef={toggleButtonRef}
           />

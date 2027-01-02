@@ -15,7 +15,6 @@ import {
 import {
   resolveSectionFromHash,
   isValidModalHash,
-  isTransientModalHash,
   normalizeHash,
   safeDecodeFragment,
   findIndicatedElement,
@@ -246,14 +245,6 @@ function handleModalNavigation(
   isMobile: boolean,
   behavior: ScrollBehavior,
 ): boolean {
-  if (isTransientModalHash(clean)) {
-    startTransition(() => {
-      useAppStore.getState().closeModal();
-    });
-    safeReplaceState("#home");
-    return true;
-  }
-
   if (clean === "bpmn") {
     if (isMobile) {
       startTransition(() => {
@@ -692,8 +683,6 @@ export interface ModalController {
   close: () => void;
 }
 
-const URGENT_MODAL_IDS = new Set(["nav"]);
-
 /**
  * Universal hook to control any modal or overlay in the application.
  * Selects derived boolean open state from useAppStore and synchronizes
@@ -701,26 +690,17 @@ const URGENT_MODAL_IDS = new Set(["nav"]);
  */
 export function useModal(id: string): ModalController {
   const isOpen = useAppStore((state) => state.activeModal === id);
-  const urgent = URGENT_MODAL_IDS.has(id);
 
   const open = () => {
-    if (urgent) {
+    startTransition(() => {
       useAppStore.getState().openModal(id);
-    } else {
-      startTransition(() => {
-        useAppStore.getState().openModal(id);
-      });
-    }
+    });
   };
 
   const close = () => {
-    if (urgent) {
+    startTransition(() => {
       useAppStore.getState().closeModal();
-    } else {
-      startTransition(() => {
-        useAppStore.getState().closeModal();
-      });
-    }
+    });
   };
 
   useOverlay(isOpen, close, id);

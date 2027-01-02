@@ -93,13 +93,7 @@ export function resolveSectionFromHash(hash: string): SectionId {
   if (clean.startsWith("lightbox-")) {
     return "processes";
   }
-  if (
-    clean === "cv" ||
-    clean === "bpmn" ||
-    clean === "bpmn-process" ||
-    clean === "nav" ||
-    clean === "menu"
-  ) {
+  if (clean === "cv" || clean === "bpmn" || clean === "bpmn-process") {
     return "home";
   }
 
@@ -113,13 +107,7 @@ export function isValidModalHash(hash: string): boolean {
   const clean = normalizeHash(hash);
   if (!clean) return false;
 
-  if (
-    clean === "cv" ||
-    clean === "bpmn" ||
-    clean === "bpmn-process" ||
-    clean === "nav" ||
-    clean === "menu"
-  ) {
+  if (clean === "cv" || clean === "bpmn" || clean === "bpmn-process") {
     return true;
   }
   if (clean.startsWith("case-study-") && clean.length > "case-study-".length) {
@@ -136,12 +124,4 @@ export function isValidModalHash(hash: string): boolean {
   }
 
   return false;
-}
-
-/**
- * Check if a modal hash is transient and must dismiss on reload.
- */
-export function isTransientModalHash(hash: string): boolean {
-  const clean = normalizeHash(hash);
-  return clean === "nav" || clean === "menu";
 }
